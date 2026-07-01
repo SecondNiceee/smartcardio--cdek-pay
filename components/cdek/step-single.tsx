@@ -12,6 +12,8 @@ import {
   Search,
   HelpCircle,
   Mail,
+  CreditCard,
+  Banknote,
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -83,6 +85,8 @@ export function StepSingle({
   courierLocation,
   onCourierChange,
   onDeliveryChange,
+  paymentMethod,
+  onPaymentMethodChange,
   onSubmit,
   loading,
   error,
@@ -97,6 +101,8 @@ export function StepSingle({
   onCourierChange: (loc: CourierLocation | null) => void
   // Сообщает родителю итоговую стоимость и тариф доставки
   onDeliveryChange: (sum: number, tariffCode: number) => void
+  paymentMethod: "cod" | "online" | null
+  onPaymentMethodChange: (method: "cod" | "online") => void
   onSubmit: (withCase: boolean, discountPercent: number, promocodeId: string | null) => void
   loading: boolean
   error: string | null
@@ -309,6 +315,7 @@ export function StepSingle({
     !!data.cityCode &&
     !!deliveryType &&
     deliveryReady &&
+    !!paymentMethod &&
     data.consent &&
     !loading &&
     !isChecking
@@ -655,6 +662,39 @@ export function StepSingle({
         )}
       </div>
 
+      {/* Способ оплаты */}
+      <div className="flex flex-col gap-1.5">
+        <Label>
+          Способ оплаты <span className="text-destructive">*</span>
+        </Label>
+        <div className="grid grid-cols-2 gap-3">
+          {(
+            [
+              { method: "cod" as const, Icon: Banknote, title: "При получении" },
+              { method: "online" as const, Icon: CreditCard, title: "Сейчас онлайн" },
+            ]
+          ).map(({ method, Icon, title }) => {
+            const isSelected = paymentMethod === method
+            return (
+              <button
+                key={method}
+                type="button"
+                onClick={() => onPaymentMethodChange(method)}
+                className={cn(
+                  "flex items-center justify-center gap-2 rounded-xl border-2 px-4 py-3 text-sm font-medium transition-all",
+                  isSelected
+                    ? "border-primary bg-primary/5 text-foreground"
+                    : "border-border text-muted-foreground hover:border-primary/40 hover:bg-muted/50",
+                )}
+              >
+                <Icon className={cn("h-5 w-5", isSelected ? "text-primary" : "text-muted-foreground")} />
+                {title}
+              </button>
+            )
+          })}
+        </div>
+      </div>
+
       {/* Итоги */}
       <div className="flex items-center justify-between rounded-xl border border-border bg-muted/40 px-4 py-3">
         <span className="text-sm font-medium text-foreground">{itemName}</span>
@@ -704,7 +744,11 @@ export function StepSingle({
       >
         <span className="text-base font-semibold">
           Итого к оплате{" "}
-          <span className="font-medium text-green-600 dark:text-green-400">(при получении)</span>
+          {paymentMethod === "online" ? (
+            <span className="font-medium text-primary">(онлайн)</span>
+          ) : paymentMethod === "cod" ? (
+            <span className="font-medium text-muted-foreground">(при получении)</span>
+          ) : null}
         </span>
         <span className={cn("text-base font-bold", isValid ? "text-green-600 dark:text-green-400" : "text-primary")}>
           {totalPrice.toLocaleString("ru-RU")} ₽
@@ -737,7 +781,12 @@ export function StepSingle({
         {loading ? (
           <>
             <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-            Оформление...
+            {paymentMethod === "online" ? "Перенаправление на оплату..." : "Оформление..."}
+          </>
+        ) : paymentMethod === "online" ? (
+          <>
+            <CreditCard className="mr-2 h-4 w-4" />
+            Оформить и оплатить онлайн
           </>
         ) : (
           "Оформить заказ"
