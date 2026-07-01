@@ -61,6 +61,7 @@ export function CdekOrderDialog({
   const [courierLocation, setCourierLocation] = useState<CourierLocation | null>(null)
   const [deliverySum, setDeliverySum] = useState(0)
   const [deliveryTariffCode, setDeliveryTariffCode] = useState(TARIFF_PVZ_TO_PVZ)
+  const [paymentMethod, setPaymentMethod] = useState<"cod" | "online" | null>(null)
   const [submitting, setSubmitting] = useState(false)
   const [submitError, setSubmitError] = useState<string | null>(null)
 
@@ -75,6 +76,7 @@ export function CdekOrderDialog({
         setCourierLocation(null)
         setDeliverySum(0)
         setDeliveryTariffCode(138)
+        setPaymentMethod(null)
         setSubmitting(false)
         setSubmitError(null)
       }, 300)
@@ -146,6 +148,7 @@ export function CdekOrderDialog({
           }
 
     try {
+      // Step 1: Create CDEK delivery order
       const res = await fetch("/api/cdek/order", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -159,6 +162,7 @@ export function CdekOrderDialog({
         return
       }
 
+      // Step 2: Mark promocode as used (if applicable)
       if (promocodeId !== null) {
         try {
           const saleRes = await fetch(`/api/sales/create?promocodeId=${promocodeId}`, {
@@ -175,7 +179,35 @@ export function CdekOrderDialog({
         }
       }
 
-      window.location.href = "/congratulation"
+      // Step 3: Branch on payment method
+      if (paymentMethod === "online") {
+        // Generate CDEK Pay payment link and redirect
+        const origin = typeof window !== "undefined" ? window.location.origin : ""
+        const payRes = await fetch("/api/cdek-pay/create", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            amountRub: itemPrice + deliveryCost,
+            payFor: `Заказ СмартКардио® (СДЭК ${json.uuid ?? ""})`,
+            userPhone: formData.phone.replace(/\D/g, ""),
+            userEmail: formData.email || undefined,
+            returnUrlSuccess: `${origin}/congratulation`,
+            returnUrlFail: `${origin}/congratulation?payment=failed`,
+          }),
+        })
+
+        const payJson = (await payRes.json()) as { link?: string; error?: string }
+
+        if (!payRes.ok || payJson.error || !payJson.link) {
+          setSubmitError(payJson.error ?? "Не удалось создать платёжную ссылку")
+          return
+        }
+
+        window.location.href = payJson.link
+      } else {
+        // COD — go straight to congratulation
+        window.location.href = "/congratulation"
+      }
     } catch {
       setSubmitError("Ошибка соединения с сервером. Попробуйте ещё раз.")
     } finally {
@@ -224,6 +256,8 @@ export function CdekOrderDialog({
                   setDeliverySum(sum)
                   setDeliveryTariffCode(tariffCode)
                 }}
+                paymentMethod={paymentMethod}
+                onPaymentMethodChange={setPaymentMethod}
                 onSubmit={(withCase, discountPercent, promocodeId) =>
                   handleSubmitOrder(withCase, discountPercent, promocodeId)
                 }
