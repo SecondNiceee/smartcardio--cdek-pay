@@ -1,19 +1,18 @@
 import { createHash } from "crypto"
 
-// ─── Test credentials (hardcoded for now) ────────────────────────────────────
+// ─── Test credentials (hardcoded for now) ─────────────────────────────────────
 const CDEK_PAY_LOGIN = "test"
 const CDEK_PAY_SECRET = "secret_key_123"
 const CDEK_PAY_BASE = "https://secure.cdekfin.ru"
 
-// Currency: TST = test (no real charges), RUR = production
+// TST = тестовая валюта (реальных списаний нет), RUR = prod
 const CDEK_PAY_CURRENCY = "TST"
 
-// ─── Signature helpers ────────────────────────────────────────────────────────
+// ─── Signature ─────────────────────────────────────────────────────────────────
 
 /**
- * Flatten a nested object to dot-notation keys (handles arrays of objects).
- * e.g. { receipt_details: [{ id: 1, name: "x" }] }
- *   => { "receipt_details.0.id": 1, "receipt_details.0.name": "x" }
+ * Flatten a nested object to dot-notation keys.
+ * Arrays of objects → "key.0.field", "key.1.field", etc.
  */
 function flattenObject(obj: Record<string, unknown>, prefix = ""): Record<string, unknown> {
   return Object.entries(obj).reduce<Record<string, unknown>>((acc, [key, val]) => {
@@ -36,36 +35,33 @@ function flattenObject(obj: Record<string, unknown>, prefix = ""): Record<string
 }
 
 /**
- * Build the CDEK Pay signature from a payment_order object.
- * Algorithm:
- *   1. Flatten the payment_order object
+ * Build the CDEK Pay SHA256 signature from the payment_order object.
+ *
+ * Algorithm (from docs):
+ *   1. Flatten payment_order to dot-notation keys
  *   2. Sort keys alphabetically
  *   3. Concatenate values with "|"
  *   4. Append secret key with "|"
- *   5. SHA256 hex uppercase
+ *   5. SHA256 hex UPPERCASE
  */
-export function buildSignature(paymentOrder: Record<string, unknown>): string {
+function buildSignature(paymentOrder: Record<string, unknown>): string {
   const flat = flattenObject(paymentOrder)
   const sortedKeys = Object.keys(flat).sort()
   const values = sortedKeys.map((k) => String(flat[k]))
   const str = [...values, CDEK_PAY_SECRET].join("|")
-  return createHash("sha256").update(str).digest("hex").toUpperCase()
+  return createHash("sha256").update(str, "utf8").digest("hex").toUpperCase()
 }
 
-// ─── Types ────────────────────────────────────────────────────────────────────
+// ─── Types ─────────────────────────────────────────────────────────────────────
 
 export interface CdekPayOrderParams {
-  /** Назначение платежа */
   payFor: string
-  /** Сумма в рублях (будет переведена в копейки) */
+  /** Сумма в рублях — будет переведена в копейки (*100) */
   amountRub: number
-  /** Телефон в формате 7XXXXXXXXXX (11 цифр) */
+  /** 11 цифр, начинается с 7 или 8, например 79001234567 */
   userPhone?: string
-  /** Email плательщика */
   userEmail?: string
-  /** URL редиректа при успехе */
   returnUrlSuccess?: string
-  /** URL редиректа при ошибке */
   returnUrlFail?: string
 }
 
@@ -75,21 +71,27 @@ export interface CdekPayLinkResponse {
   access_key: string
 }
 
-// ─── Main function ─────────────────────────────────────────────────────────────
+// ─── Main ──────────────────────────────────────────────────────────────────────
 
-/**
- * Create a CDEK Pay payment order and return the payment link.
- */
 export async function createCdekPayLink(params: CdekPayOrderParams): Promise<CdekPayLinkResponse> {
+  // Build payment_order — only include fields that are actually provided
   const paymentOrder: Record<string, unknown> = {
-    pay_for: params.payFor,
-    pay_amount: Math.round(params.amountRub * 100), // rub → kopecks
     currency: CDEK_PAY_CURRENCY,
-    ...(params.userPhone ? { user_phone: params.userPhone.replace(/\D/g, "") } : {}),
-    ...(params.userEmail ? { user_email: params.userEmail } : {}),
-    ...(params.returnUrlSuccess ? { return_url_success: params.returnUrlSuccess } : {}),
-    ...(params.returnUrlFail ? { return_url_fail: params.returnUrlFail } : {}),
+    pay_amount: Math.round(params.amountRub * 100), // rub → kopecks (min 100 kopecks)
+    pay_for: params.payFor.slice(0, 100),
   }
+
+  if (params.userPhone) {
+    // Strip non-digits, must be 11 chars starting with 7 or 8
+    const digits = params.userPhone.replace(/\D/g, "")
+    if (/^[78]\d{10}$/.test(digits)) {
+      paymentOrder.user_phone = digits
+    }
+  }
+
+  if (params.userEmail) paymentOrder.user_email = params.userEmail
+  if (params.returnUrlSuccess) paymentOrder.return_url_success = params.returnUrlSuccess
+  if (params.returnUrlFail) paymentOrder.return_url_fail = params.returnUrlFail
 
   const signature = buildSignature(paymentOrder)
 
@@ -99,17 +101,22 @@ export async function createCdekPayLink(params: CdekPayOrderParams): Promise<Cde
     payment_order: paymentOrder,
   }
 
+  console.log("[v0] CDEK Pay request body:", JSON.stringify(body, null, 2))
+
   const res = await fetch(`${CDEK_PAY_BASE}/merchant_api/payment_orders`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(body),
   })
 
+  const responseText = await res.text()
+  console.log("[v0] CDEK Pay response status:", res.status)
+  console.log("[v0] CDEK Pay response body:", responseText)
+
   if (!res.ok) {
-    const text = await res.text()
-    throw new Error(`CDEK Pay API error ${res.status}: ${text}`)
+    throw new Error(`CDEK Pay API error ${res.status}: ${responseText}`)
   }
 
-  const data = (await res.json()) as CdekPayLinkResponse
+  const data = JSON.parse(responseText) as CdekPayLinkResponse
   return data
 }
