@@ -130,3 +130,74 @@ export async function createCdekPayLink(params: CdekPayOrderParams): Promise<Cde
   const data = JSON.parse(responseText) as CdekPayLinkResponse
   return data
 }
+
+// ─── Payment status check ────────────────────────────────────────────────────
+
+/**
+ * Build the SHA256 signature for a GET request (payments list).
+ *
+ * Algorithm (from docs):
+ *   строка формируется путём конкатенации значений параметров объектов p, o и q,
+ *   отсортированных по названию ключа, и секретного ключа через "|".
+ */
+function buildQuerySignature(params: Record<string, string | number>): string {
+  const sortedKeys = Object.keys(params).sort()
+  const values = sortedKeys.map((k) => String(params[k]))
+  const str = [...values, CDEK_PAY_SECRET].join("|")
+  return createHash("sha256").update(str, "utf8").digest("hex").toUpperCase()
+}
+
+interface CdekPayment {
+  id: number
+  order_id: number
+  access_key: string
+  currency: string
+  pay_amount: number
+  status: "success" | "cancellation_requested" | "success_cancellation" | "cancelled"
+  payment_time: number
+  paysystem_type: string
+}
+
+/**
+ * Проверяет, оплачен ли заказ по его order_id.
+ * Возвращает true, если по заказу есть успешный платёж (status === "success").
+ */
+export async function isCdekPayOrderPaid(orderId: number): Promise<boolean> {
+  if (!CDEK_PAY_LOGIN || !CDEK_PAY_SECRET) {
+    throw new Error(
+      "[cdek-pay] CDEK_PAY_LOGIN / CDEK_PAY_SECRET не заданы. Добавьте их в переменные окружения.",
+    )
+  }
+
+  // Параметры объектов p, o, q — участвуют в подписи (по названию ключа)
+  const signedParams: Record<string, string | number> = {
+    "o[column]": "payment_time",
+    "o[direction]": "DESC",
+    "p[page]": 1,
+    "p[per_page]": 100,
+    "q[order_id]": orderId,
+  }
+
+  const signature = buildQuerySignature(signedParams)
+
+  const qs = new URLSearchParams()
+  qs.set("login", CDEK_PAY_LOGIN)
+  for (const [key, val] of Object.entries(signedParams)) qs.set(key, String(val))
+  qs.set("signature", signature)
+
+  const res = await fetch(`${CDEK_PAY_BASE}/merchant_api/payments?${qs.toString()}`, {
+    method: "GET",
+    headers: { Accept: "application/json" },
+  })
+
+  const responseText = await res.text()
+  console.log("[v0] CDEK Pay status check:", res.status, responseText)
+
+  if (!res.ok) {
+    throw new Error(`CDEK Pay payments API error ${res.status}: ${responseText}`)
+  }
+
+  const data = JSON.parse(responseText) as { payments?: CdekPayment[] }
+  const payments = data.payments ?? []
+  return payments.some((p) => p.order_id === orderId && p.status === "success")
+}
