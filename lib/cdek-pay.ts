@@ -1,12 +1,16 @@
 import { createHash } from "crypto"
 
-// ─── Test credentials (hardcoded for now) ─────────────────────────────────────
-const CDEK_PAY_LOGIN = "test"
-const CDEK_PAY_SECRET = "secret_key_123"
-const CDEK_PAY_BASE = "https://secure.cdekfin.ru"
+// ─── Credentials (из переменных окружения) ────────────────────────────────────
+// Логин и секретный ключ магазина берутся со страницы https://secure.cdekfin.ru/stores
+// Значения "test" / "secret_key_123" — это ПРИМЕР из документации и НЕ работают
+// с реальным API (вернётся 403). Обязательно задайте реальные значения в env.
+const CDEK_PAY_LOGIN = process.env.CDEK_PAY_LOGIN ?? ""
+const CDEK_PAY_SECRET = process.env.CDEK_PAY_SECRET ?? ""
+const CDEK_PAY_BASE = process.env.CDEK_PAY_BASE_URL ?? "https://secure.cdekfin.ru"
 
-// TST = тестовая валюта (реальных списаний нет), RUR = prod
-const CDEK_PAY_CURRENCY = "TST"
+// TST = тестовая валюта (реальных списаний нет), RUR = production.
+// Управляется тем же флагом, что и остальной СДЭК-функционал.
+const CDEK_PAY_CURRENCY = process.env.CDEK_IS_PRODUCTION === "true" ? "RUR" : "TST"
 
 // ─── Signature ─────────────────────────────────────────────────────────────────
 
@@ -74,6 +78,12 @@ export interface CdekPayLinkResponse {
 // ─── Main ──────────────────────────────────────────────────────────────────────
 
 export async function createCdekPayLink(params: CdekPayOrderParams): Promise<CdekPayLinkResponse> {
+  if (!CDEK_PAY_LOGIN || !CDEK_PAY_SECRET) {
+    throw new Error(
+      "[cdek-pay] CDEK_PAY_LOGIN / CDEK_PAY_SECRET не заданы. Добавьте их в переменные окружения.",
+    )
+  }
+
   // Build payment_order — only include fields that are actually provided
   const paymentOrder: Record<string, unknown> = {
     currency: CDEK_PAY_CURRENCY,
