@@ -147,65 +147,76 @@ export function CdekOrderDialog({
             },
           }
 
+    // Полные данные заказа доставки (без shipment_point — его добавит сервер)
+    const orderPayload = { ...basePayload, ...deliveryFields }
+
     try {
-      // Step 1: Create CDEK delivery order
-      const res = await fetch("/api/cdek/order", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ...basePayload, ...deliveryFields }),
-      })
-
-      const json = (await res.json()) as { uuid?: string; error?: string }
-
-      if (!res.ok || json.error) {
-        setSubmitError(json.error ?? "Неизвестная ошибка при создании заказа")
-        return
-      }
-
-      // Step 2: Mark promocode as used (if applicable)
-      if (promocodeId !== null) {
-        try {
-          const saleRes = await fetch(`/api/sales/create?promocodeId=${promocodeId}`, {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-          })
-          if (!saleRes.ok) {
-            logwarn("[order] sales/create returned non-OK: " + saleRes.status)
-          } else {
-            log("[order] sales/create OK for promocodeId: " + promocodeId)
-          }
-        } catch (saleErr) {
-          logerr2("[order] sales/create failed:", saleErr)
-        }
-      }
-
-      // Step 3: Branch on payment method
       if (paymentMethod === "online") {
-        // Generate CDEK Pay payment link and redirect
+        // ─── Онлайн-оплата: сначала оплата, заказ доставки создаётся в вебхуке ───
+        // Заказ доставки и списание промокода НЕ делаем здесь — только после
+        // подтверждения оплаты (webhook /api/cdek-pay/notify). Это исключает
+        // создание неоплаченных заказов и «сгорание» промокодов без оплаты.
         const origin = typeof window !== "undefined" ? window.location.origin : ""
         const payRes = await fetch("/api/cdek-pay/create", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
             amountRub: itemPrice + deliveryCost,
-            payFor: `Заказ СмартКардио® (СДЭК ${json.uuid ?? ""})`,
+            payFor: "Заказ СмартКардио®",
             userPhone: formData.phone.replace(/\D/g, ""),
             userEmail: formData.email || undefined,
             returnUrlSuccess: `${origin}/congratulation`,
             returnUrlFail: `${origin}/congratulation?payment=failed`,
+            orderPayload,
+            promocodeId,
           }),
         })
 
-        const payJson = (await payRes.json()) as { link?: string; error?: string }
+        const payJson = (await payRes.json()) as { link?: string; order_id?: number; error?: string }
 
         if (!payRes.ok || payJson.error || !payJson.link) {
           setSubmitError(payJson.error ?? "Не удалось создать платёжную ссылку")
           return
         }
 
+        // Сохраняем order_id, чтобы страница «Спасибо» могла проверить статус оплаты
+        if (typeof window !== "undefined" && payJson.order_id) {
+          window.sessionStorage.setItem("cdek_pay_order_id", String(payJson.order_id))
+        }
+
         window.location.href = payJson.link
       } else {
-        // COD — go straight to congratulation
+        // ─── Наложенный платёж (COD): заказ доставки создаём сразу ───
+        const res = await fetch("/api/cdek/order", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(orderPayload),
+        })
+
+        const json = (await res.json()) as { uuid?: string; error?: string }
+
+        if (!res.ok || json.error) {
+          setSubmitError(json.error ?? "Неизвестная ошибка при создании заказа")
+          return
+        }
+
+        // Промокод отмечаем использованным
+        if (promocodeId !== null) {
+          try {
+            const saleRes = await fetch(`/api/sales/create?promocodeId=${promocodeId}`, {
+              method: "POST",
+              headers: { "Content-Type": "application/json" },
+            })
+            if (!saleRes.ok) {
+              logwarn("[order] sales/create returned non-OK: " + saleRes.status)
+            } else {
+              log("[order] sales/create OK for promocodeId: " + promocodeId)
+            }
+          } catch (saleErr) {
+            logerr2("[order] sales/create failed:", saleErr)
+          }
+        }
+
         window.location.href = "/congratulation"
       }
     } catch {

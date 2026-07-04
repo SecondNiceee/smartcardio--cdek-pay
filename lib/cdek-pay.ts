@@ -147,6 +147,38 @@ function buildQuerySignature(params: Record<string, string | number>): string {
   return createHash("sha256").update(str, "utf8").digest("hex").toUpperCase()
 }
 
+// ─── Webhook (callback) signature ────────────────────────────────────────────
+
+export interface CdekPayCallbackPayment {
+  pay_amount: number
+  order_id: number
+  access_key: string
+  id: number
+  currency: string
+}
+
+/**
+ * Проверяет подпись входящего вебхука CDEK Pay.
+ *
+ * Алгоритм (из доки, CallbackPaymentRequest):
+ *   строка формируется путём конкатенации значений параметров объекта payment,
+ *   отсортированных по названию ключа, и секретного ключа через "|",
+ *   затем SHA256 в hex ВЕРХНЕМ регистре.
+ */
+export function verifyCallbackSignature(
+  payment: Record<string, unknown>,
+  signature: string,
+): boolean {
+  if (!CDEK_PAY_SECRET) {
+    throw new Error("[cdek-pay] CDEK_PAY_SECRET не задан.")
+  }
+  const sortedKeys = Object.keys(payment).sort()
+  const values = sortedKeys.map((k) => String(payment[k]))
+  const str = [...values, CDEK_PAY_SECRET].join("|")
+  const expected = createHash("sha256").update(str, "utf8").digest("hex").toUpperCase()
+  return expected === String(signature).toUpperCase()
+}
+
 interface CdekPayment {
   id: number
   order_id: number
