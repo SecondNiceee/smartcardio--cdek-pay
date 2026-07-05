@@ -4,22 +4,18 @@ import { createHash } from "crypto"
 // Логин и секретный ключ магазина берутся со страницы https://secure.cdekfin.ru/stores
 // Значения "test" / "secret_key_123" — это ПРИМЕР из документации и НЕ работают
 // с реальным API (вернётся 403). Обязательно задайте реальные значения в env.
-const CDEK_PAY_LOGIN = process.env.CDEK_PAY_LOGIN ?? ""
-const CDEK_PAY_SECRET = process.env.CDEK_PAY_SECRET ?? ""
-// ВАЖНО: API живёт на api.cdekfin.ru. Хост secure.cdekfin.ru — это статический
-// личный кабинет (SPA на S3), обращение к нему возвращает XML "MethodNotAllowed".
-const CDEK_PAY_BASE = process.env.CDEK_PAY_BASE_URL ?? "https://api.cdekfin.ru"
+const CDEK_PAY_LOGIN = process.env.CDEK_PAY_LOGIN
+const CDEK_PAY_SECRET = process.env.CDEK_PAY_SECRET
+// Базовый URL берётся из спеки (servers: https://secure.cdekfin.ru/).
+// Заглушки нет: если переменная не задана — сборку прервёт scripts/check-env.js.
+const CDEK_PAY_BASE = process.env.CDEK_PAY_BASE_URL
 
 const CDEK_IS_PRODUCTION = process.env.CDEK_IS_PRODUCTION === "true"
 
-// TST = тестовая валюта (реальных списаний нет), RUR = production.
-// Управляется тем же флагом, что и остальной СДЭК-функционал.
+// Тест и прод отличаются ТОЛЬКО валютой (и тестовым ключом магазина):
+//   TST = тестовая валюта (реальных списаний нет), RUR = production.
+// Путь при этом всегда /merchant_api/... — отдельного тестового префикса нет.
 const CDEK_PAY_CURRENCY = CDEK_IS_PRODUCTION ? "RUR" : "TST"
-
-// Префикс пути отличается для теста и прода:
-//   prod → /merchant_api/...
-//   test → /test_merchant_api/...
-const CDEK_API_PREFIX = CDEK_IS_PRODUCTION ? "merchant_api" : "test_merchant_api"
 
 // ─── Signature ─────────────────────────────────────────────────────────────────
 
@@ -122,7 +118,7 @@ export async function createCdekPayLink(params: CdekPayOrderParams): Promise<Cde
 
   console.log("[v0] CDEK Pay request body:", JSON.stringify(body, null, 2))
 
-  const res = await fetch(`${CDEK_PAY_BASE}/${CDEK_API_PREFIX}/payment_orders`, {
+  const res = await fetch(`${CDEK_PAY_BASE}/merchant_api/payment_orders`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(body),
@@ -226,7 +222,7 @@ export async function isCdekPayOrderPaid(orderId: number): Promise<boolean> {
   for (const [key, val] of Object.entries(signedParams)) qs.set(key, String(val))
   qs.set("signature", signature)
 
-  const res = await fetch(`${CDEK_PAY_BASE}/${CDEK_API_PREFIX}/payments?${qs.toString()}`, {
+  const res = await fetch(`${CDEK_PAY_BASE}/merchant_api/payments?${qs.toString()}`, {
     method: "GET",
     headers: { Accept: "application/json" },
   })
