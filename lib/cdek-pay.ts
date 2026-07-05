@@ -6,9 +6,11 @@ import { createHash } from "crypto"
 // с реальным API (вернётся 403). Обязательно задайте реальные значения в env.
 const CDEK_PAY_LOGIN = process.env.CDEK_PAY_LOGIN ?? ""
 const CDEK_PAY_SECRET = process.env.CDEK_PAY_SECRET ?? ""
-// ВАЖНО: API живёт на api.cdekfin.ru. Хост secure.cdekfin.ru — это статический
-// личный кабинет (SPA на S3), обращение к нему возвращает XML "MethodNotAllowed".
-const CDEK_PAY_BASE = process.env.CDEK_PAY_BASE_URL ?? "https://api.cdekfin.ru"
+// Единственный боевой хост API CDEK Pay (подтверждён живым ответом Rails-бэкенда).
+// Тест и прод отличаются НЕ хостом и НЕ путём, а валютой (TST/RUR) и кредами магазина.
+// ВНИМАНИЕ: не переопределяйте CDEK_PAY_BASE_URL на адрес фронтенда/личного кабинета —
+// оттуда прилетит XML "MethodNotAllowed" со статик-хостинга.
+const CDEK_PAY_BASE = process.env.CDEK_PAY_BASE_URL ?? "https://secure.cdekfin.ru"
 
 const CDEK_IS_PRODUCTION = process.env.CDEK_IS_PRODUCTION === "true"
 
@@ -16,10 +18,8 @@ const CDEK_IS_PRODUCTION = process.env.CDEK_IS_PRODUCTION === "true"
 // Управляется тем же флагом, что и остальной СДЭК-функционал.
 const CDEK_PAY_CURRENCY = CDEK_IS_PRODUCTION ? "RUR" : "TST"
 
-// Префикс пути отличается для теста и прода:
-//   prod → /merchant_api/...
-//   test → /test_merchant_api/...
-const CDEK_API_PREFIX = CDEK_IS_PRODUCTION ? "merchant_api" : "test_merchant_api"
+// Путь один и тот же для теста и прода.
+const CDEK_API_PREFIX = "merchant_api"
 
 // ─── Signature ─────────────────────────────────────────────────────────────────
 
