@@ -10,12 +10,20 @@ const CDEK_PAY_SECRET = process.env.CDEK_PAY_SECRET
 // Заглушки нет: если переменная не задана — сборку прервёт scripts/check-env.js.
 const CDEK_PAY_BASE = process.env.CDEK_PAY_BASE_URL
 
-const CDEK_IS_PRODUCTION = process.env.CDEK_IS_PRODUCTION === "true"
-
-// Тест и прод отличаются ТОЛЬКО валютой (и тестовым ключом магазина):
-//   TST = тестовая валюта (реальных списаний нет), RUR = production.
+// ВАЖНО: валюта CDEK Pay управляется ОТДЕЛЬНЫМ флагом CDEK_PAY_IS_PRODUCTION,
+// а не CDEK_IS_PRODUCTION. CDEK_IS_PRODUCTION отвечает только за домен создания
+// заказа доставки и никак не связан с приёмом платежей.
+//
+// Тест и прод CDEK Pay отличаются ТОЛЬКО валютой (и ключом магазина):
+//   TST = тестовая валюта (реальных списаний нет) — работает с тестовыми кредами,
+//   RUR = production — требует продовый ключ магазина.
 // Путь при этом всегда /merchant_api/... — отдельного тестового префикса нет.
-const CDEK_PAY_CURRENCY = CDEK_IS_PRODUCTION ? "RUR" : "TST"
+//
+// По умолчанию (переменная не задана) используется TST, чтобы тестовые
+// креды не падали с 403. Для боевого приёма платежей задайте
+// CDEK_PAY_IS_PRODUCTION=true.
+const CDEK_PAY_IS_PRODUCTION = process.env.CDEK_PAY_IS_PRODUCTION === "true"
+const CDEK_PAY_CURRENCY = CDEK_PAY_IS_PRODUCTION ? "RUR" : "TST"
 
 // ─── Signature ─────────────────────────────────────────────────────────────────
 
