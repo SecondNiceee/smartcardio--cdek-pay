@@ -63,6 +63,22 @@ function buildSignature(paymentOrder: Record<string, unknown>): string {
 
 // ─── Types ─────────────────────────────────────────────────────────────────────
 
+/** Позиция чека. Обязательна, если в ЛК СДЭК включена отправка чеков. */
+export interface CdekReceiptItem {
+  /** Уникальный id позиции в рамках чека */
+  id: string
+  name: string
+  /** Цена за единицу в рублях — будет переведена в копейки */
+  priceRub: number
+  /** Количество (по умолчанию 1) */
+  quantity?: number
+  /**
+   * Признак предмета расчёта. 1 = реализуемый товар (по умолчанию),
+   * 4 = услуга, 10 = аванс/предоплата. Полный список — в документации.
+   */
+  paymentObject?: number
+}
+
 export interface CdekPayOrderParams {
   payFor: string
   /** Сумма в рублях — будет переведена в копейки (*100) */
@@ -72,6 +88,11 @@ export interface CdekPayOrderParams {
   userEmail?: string
   returnUrlSuccess?: string
   returnUrlFail?: string
+  /**
+   * Список товаров для чека. Обязателен, если в ЛК СДЭК включена отправка чеков.
+   * Если не передан — формируется одна позиция из pay_for на всю сумму заказа.
+   */
+  receiptItems?: CdekReceiptItem[]
 }
 
 export interface CdekPayLinkResponse {
@@ -107,6 +128,37 @@ export async function createCdekPayLink(params: CdekPayOrderParams): Promise<Cde
   if (params.userEmail) paymentOrder.user_email = params.userEmail
   if (params.returnUrlSuccess) paymentOrder.return_url_success = params.returnUrlSuccess
   if (params.returnUrlFail) paymentOrder.return_url_fail = params.returnUrlFail
+
+  // receipt_details — обязателен при включённой кассе. Если позиции не переданы,
+  // формируем одну позицию из pay_for на всю сумму заказа.
+  const totalKopecks = paymentOrder.pay_amount as number
+  const items: CdekReceiptItem[] =
+    params.receiptItems && params.receiptItems.length > 0
+      ? params.receiptItems
+      : [{ id: "1", name: params.payFor.slice(0, 128), priceRub: params.amountRub, quantity: 1 }]
+
+  const receiptDetails = items.map((item, idx) => {
+    const quantity = item.quantity ?? 1
+    const priceKopecks = Math.round(item.priceRub * 100)
+    return {
+      id: item.id || String(idx + 1),
+      name: item.name.slice(0, 128),
+      price: priceKopecks,
+      quantity,
+      sum: priceKopecks * quantity,
+      payment_object: item.paymentObject ?? 1, // 1 = реализуемый товар
+    }
+  })
+
+  // Если позиции формируются автоматически из одной суммы — гарантируем,
+  // что сумма позиций точно совпадает с pay_amount (страхуемся от округления).
+  if (receiptDetails.length === 1) {
+    receiptDetails[0].price = totalKopecks
+    receiptDetails[0].quantity = 1
+    receiptDetails[0].sum = totalKopecks
+  }
+
+  paymentOrder.receipt_details = receiptDetails
 
   const signature = buildSignature(paymentOrder)
 
