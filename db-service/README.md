@@ -1,8 +1,9 @@
 # cdek-pay-db-service
 
 Отдельный HTTP-сервис, инкапсулирующий все обращения к Postgres для CDEK Pay.
-Next.js больше не держит `pg.Pool` — он ходит в этот сервис по HTTP с заголовком `X-API-KEY`
-(тот же паттерн, что и `lib/partner.ts` с партнёрским API).
+Next.js больше не держит `pg.Pool` — он ходит в этот сервис по HTTP.
+Сервис должен быть доступен только внутри приватной сети (не публиковать наружу),
+поэтому отдельная авторизация не используется.
 
 ## Зачем
 
@@ -14,26 +15,24 @@ Next.js больше не держит `pg.Pool` — он ходит в этот
 ## Запуск
 
 ```bash
-cp .env.example .env   # заполните DATABASE_URL и DB_SERVICE_API_KEY
+cp .env.example .env   # заполните DATABASE_URL
 npm install
 npm run dev            # разработка (tsx watch)
 # или
 npm run build && npm start   # прод
 ```
 
-## Аутентификация
+## Доступ
 
-Все ручки (кроме `/health`) требуют заголовок:
-
-```
-X-API-KEY: <DB_SERVICE_API_KEY>
-```
+Сервис не имеет собственной авторизации и рассчитан на работу в изолированной
+сети (VPC / внутренний хост / firewall). **Не выставляйте его в публичный интернет.**
+Next.js обращается к нему по адресу из `CDEK_PAY_API_DB_URL`.
 
 ## Ручки
 
 | Метод  | Путь                        | Функция `lib/db.ts`     |
 | ------ | --------------------------- | ----------------------- |
-| GET    | `/health`                   | healthcheck (без авторизации) |
+| GET    | `/health`                   | healthcheck             |
 | POST   | `/orders/draft`             | `saveDraftOrder`        |
 | GET    | `/orders/:orderId`          | `getDraftOrder`         |
 | POST   | `/orders/:orderId/claim`    | `claimForFulfillment`   |
@@ -75,25 +74,14 @@ X-API-KEY: <DB_SERVICE_API_KEY>
 ```
 → `{ "ok": true }`
 
-## Как переключить Next.js на этот сервис
+## Подключение из Next.js
 
-В `lib/db.ts` замените тела 4 функций на `fetch` к этому сервису:
+Главное приложение уже переключено: `lib/db.ts` — это HTTP-клиент к этому сервису.
+Нужна только переменная окружения в Next.js-проекте:
 
-```ts
-const BASE = process.env.DB_SERVICE_URL!
-const KEY = process.env.DB_SERVICE_API_KEY!
-const headers = { "Content-Type": "application/json", "X-API-KEY": KEY }
-
-export async function claimForFulfillment(orderId: number, paymentId?: number) {
-  const res = await fetch(`${BASE}/orders/${orderId}/claim`, {
-    method: "POST",
-    headers,
-    body: JSON.stringify({ paymentId }),
-  })
-  if (!res.ok) throw new Error(`db-service claim failed: ${res.status}`)
-  const { claimed } = await res.json()
-  return claimed
-}
+```
+CDEK_PAY_API_DB_URL=http://db-service-host:4000
 ```
 
-Сигнатуры функций не меняются, поэтому `order-fulfillment.ts` и роуты `app/api/cdek-pay/*` трогать не нужно.
+Сигнатуры функций `lib/db.ts` не изменились, поэтому `order-fulfillment.ts`
+и роуты `app/api/cdek-pay/*` трогать не пришлось.

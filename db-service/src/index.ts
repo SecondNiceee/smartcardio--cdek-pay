@@ -9,11 +9,6 @@ import {
 } from "./db.js"
 
 const PORT = Number(process.env.PORT ?? 4000)
-const API_KEY = process.env.DB_SERVICE_API_KEY ?? ""
-
-if (!API_KEY) {
-  throw new Error("[server] DB_SERVICE_API_KEY не задан. Задайте общий секрет для аутентификации.")
-}
 
 const app = express()
 app.use(express.json({ limit: "1mb" }))
@@ -25,22 +20,10 @@ function asyncHandler(fn: (req: Request, res: Response) => Promise<void>) {
   }
 }
 
-/** Проверка X-API-KEY (тот же паттерн, что в lib/partner.ts). */
-function requireApiKey(req: Request, res: Response, next: NextFunction) {
-  const key = req.header("X-API-KEY")
-  if (!key || key !== API_KEY) {
-    res.status(401).json({ error: "unauthorized" })
-    return
-  }
-  next()
-}
-
-// Healthcheck без авторизации
+// Healthcheck
 app.get("/health", (_req, res) => {
   res.json({ ok: true })
 })
-
-app.use(requireApiKey)
 
 const VALID_STATUSES: OrderStatus[] = ["pending", "paid", "processing", "fulfilled", "failed"]
 
