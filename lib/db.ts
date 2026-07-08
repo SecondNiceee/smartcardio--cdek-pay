@@ -1,65 +1,55 @@
 import "server-only"
-import { Pool } from "pg"
 import { log, logerr2 } from "lib/utils"
 
 /**
- * Postgres pool (ваш VPS). Строка подключения — DATABASE_URL.
- * Пул кэшируется в globalThis, чтобы hot-reload в dev не плодил новые пулы.
+ * HTTP-клиент к изолированному сервису БД (db-service/).
+ * Next.js больше НЕ ходит в Postgres напрямую — вся работа с БД идёт через
+ * ручки этого сервиса. Базовый URL берётся из CDEK_PAY_API_DB_URL.
+ *
+ * Сервис доступен только внутри приватной сети, поэтому X-API-KEY не нужен.
  */
-const connectionString = process.env.DATABASE_URL ?? ""
+const baseUrl = (process.env.CDEK_PAY_API_DB_URL ?? "").replace(/\/+$/, "")
 
-declare global {
-  // eslint-disable-next-line no-var
-  var __pgPool: Pool | undefined
-  // eslint-disable-next-line no-var
-  var __pgInit: Promise<void> | undefined
-}
-
-function getPool(): Pool {
-  if (!connectionString) {
-    throw new Error("[db] DATABASE_URL не задан. Добавьте строку подключения в переменные окружения.")
+function getBaseUrl(): string {
+  if (!baseUrl) {
+    throw new Error("[db] CDEK_PAY_API_DB_URL не задан. Добавьте URL сервиса БД в переменные окружения.")
   }
-  if (!global.__pgPool) {
-    global.__pgPool = new Pool({
-      connectionString,
-      // Включаем SSL только если в строке подключения есть sslmode=require
-      ssl: /sslmode=require/.test(connectionString) ? { rejectUnauthorized: false } : undefined,
-      max: 5,
-    })
-  }
-  return global.__pgPool
+  return baseUrl
 }
 
 /**
- * Создаёт таблицу заказов CDEK Pay при первом обращении (idempotent).
- * Вызывается лениво, результат кэшируется, чтобы не дёргать БД на каждый запрос.
+ * Обёртка над fetch к сервису БД с единой обработкой ошибок.
+ * Прокидывает JSON, кидает на неожиданных статусах.
+ */
+async function dbFetch<T>(
+  path: string,
+  init: { method: string; body?: unknown } = { method: "GET" },
+): Promise<{ status: number; data: T }> {
+  const res = await fetch(getBaseUrl() + path, {
+    method: init.method,
+    headers: init.body !== undefined ? { "Content-Type": "application/json" } : undefined,
+    body: init.body !== undefined ? JSON.stringify(init.body) : undefined,
+    // Данные заказов не кэшируем никогда
+    cache: "no-store",
+  })
+  let data: unknown = null
+  const text = await res.text()
+  if (text) {
+    try {
+      data = JSON.parse(text)
+    } catch {
+      data = text
+    }
+  }
+  return { status: res.status, data: data as T }
+}
+
+/**
+ * Схема создаётся и поддерживается самим сервисом БД при старте.
+ * Оставлено как no-op для обратной совместимости сигнатуры.
  */
 export function ensureSchema(): Promise<void> {
-  if (!global.__pgInit) {
-    global.__pgInit = (async () => {
-      await getPool().query(`
-        CREATE TABLE IF NOT EXISTS cdek_pay_orders (
-          order_id        BIGINT PRIMARY KEY,
-          access_key      TEXT NOT NULL,
-          status          TEXT NOT NULL DEFAULT 'pending',
-          amount_kopecks  BIGINT NOT NULL,
-          order_payload   JSONB NOT NULL,
-          promocode_id    TEXT,
-          cdek_order_uuid TEXT,
-          payment_id      BIGINT,
-          error           TEXT,
-          created_at      TIMESTAMPTZ NOT NULL DEFAULT now(),
-          updated_at      TIMESTAMPTZ NOT NULL DEFAULT now()
-        )
-      `)
-    })().catch((err) => {
-      // Сбрасываем кэш, чтобы следующая попытка пересоздала схему
-      global.__pgInit = undefined
-      logerr2("[db] ensureSchema failed:", err)
-      throw err
-    })
-  }
-  return global.__pgInit
+  return Promise.resolve()
 }
 
 export type OrderStatus = "pending" | "paid" | "processing" | "fulfilled" | "failed"
@@ -84,48 +74,31 @@ export async function saveDraftOrder(params: {
   orderPayload: Record<string, unknown>
   promocodeId: string | null
 }): Promise<void> {
-  await ensureSchema()
-  await getPool().query(
-    `INSERT INTO cdek_pay_orders (order_id, access_key, amount_kopecks, order_payload, promocode_id)
-     VALUES ($1, $2, $3, $4, $5)
-     ON CONFLICT (order_id) DO UPDATE
-       SET access_key = EXCLUDED.access_key,
-           amount_kopecks = EXCLUDED.amount_kopecks,
-           order_payload = EXCLUDED.order_payload,
-           promocode_id = EXCLUDED.promocode_id,
-           updated_at = now()`,
-    [params.orderId, params.accessKey, params.amountKopecks, JSON.stringify(params.orderPayload), params.promocodeId],
-  )
+  const { status, data } = await dbFetch<{ error?: string }>("/orders/draft", {
+    method: "POST",
+    body: params,
+  })
+  if (status < 200 || status >= 300) {
+    logerr2("[db] saveDraftOrder failed:", status, data)
+    throw new Error("[db] saveDraftOrder failed: " + status)
+  }
   log("[db] draft saved for order_id " + params.orderId)
 }
 
 export async function getDraftOrder(orderId: number): Promise<DraftOrder | null> {
-  await ensureSchema()
-  const res = await getPool().query<DraftOrder>(
-    `SELECT order_id, access_key, status, amount_kopecks, order_payload,
-            promocode_id, cdek_order_uuid, payment_id, error
-       FROM cdek_pay_orders WHERE order_id = $1`,
-    [orderId],
-  )
-  const row = res.rows[0]
-  if (!row) return null
-  // pg возвращает BIGINT как строку — приводим к числам
-  return {
-    ...row,
-    order_id: Number(row.order_id),
-    amount_kopecks: Number(row.amount_kopecks),
-    payment_id: row.payment_id !== null ? Number(row.payment_id) : null,
+  const { status, data } = await dbFetch<DraftOrder | { error?: string }>(`/orders/${orderId}`)
+  if (status === 404) return null
+  if (status < 200 || status >= 300) {
+    logerr2("[db] getDraftOrder failed:", status, data)
+    throw new Error("[db] getDraftOrder failed: " + status)
   }
+  return data as DraftOrder
 }
 
 /**
- * Атомарно «захватывает» заказ для создания доставки, переводя его в статус
- * 'processing'. Возвращает строку ТОЛЬКО тому вызывающему, кто выиграл гонку —
- * это исключает двойное создание заказа в СДЭК, когда вебхук и страница
- * «Спасибо» срабатывают одновременно.
- *
- * Захват разрешён, если заказ ещё не выполнен и им сейчас никто не занимается
- * (либо предыдущий 'processing' «завис» более чем на 2 минуты — тогда повтор).
+ * Атомарно «захватывает» заказ для создания доставки (статус 'processing').
+ * Захват атомарен на стороне сервиса БД (один UPDATE ... RETURNING), поэтому
+ * гонка вебхука и страницы «Спасибо» решается одним запросом, а не двумя.
  *
  * @returns захваченный черновик или null, если захватить не удалось.
  */
@@ -133,27 +106,15 @@ export async function claimForFulfillment(
   orderId: number,
   paymentId?: number,
 ): Promise<DraftOrder | null> {
-  await ensureSchema()
-  const res = await getPool().query<DraftOrder>(
-    `UPDATE cdek_pay_orders
-        SET status = 'processing',
-            payment_id = COALESCE($2, payment_id),
-            updated_at = now()
-      WHERE order_id = $1
-        AND status <> 'fulfilled'
-        AND (status <> 'processing' OR updated_at < now() - interval '2 minutes')
-      RETURNING order_id, access_key, status, amount_kopecks, order_payload,
-                promocode_id, cdek_order_uuid, payment_id, error`,
-    [orderId, paymentId ?? null],
+  const { status, data } = await dbFetch<{ claimed: DraftOrder | null }>(
+    `/orders/${orderId}/claim`,
+    { method: "POST", body: { paymentId } },
   )
-  const row = res.rows[0]
-  if (!row) return null
-  return {
-    ...row,
-    order_id: Number(row.order_id),
-    amount_kopecks: Number(row.amount_kopecks),
-    payment_id: row.payment_id !== null ? Number(row.payment_id) : null,
+  if (status < 200 || status >= 300) {
+    logerr2("[db] claimForFulfillment failed:", status, data)
+    throw new Error("[db] claimForFulfillment failed: " + status)
   }
+  return data.claimed ?? null
 }
 
 export async function updateOrderStatus(
@@ -161,15 +122,12 @@ export async function updateOrderStatus(
   status: OrderStatus,
   fields: { paymentId?: number; cdekOrderUuid?: string; error?: string } = {},
 ): Promise<void> {
-  await ensureSchema()
-  await getPool().query(
-    `UPDATE cdek_pay_orders
-        SET status = $2,
-            payment_id = COALESCE($3, payment_id),
-            cdek_order_uuid = COALESCE($4, cdek_order_uuid),
-            error = $5,
-            updated_at = now()
-      WHERE order_id = $1`,
-    [orderId, status, fields.paymentId ?? null, fields.cdekOrderUuid ?? null, fields.error ?? null],
+  const { status: httpStatus, data } = await dbFetch<{ error?: string }>(
+    `/orders/${orderId}/status`,
+    { method: "PATCH", body: { status, ...fields } },
   )
+  if (httpStatus < 200 || httpStatus >= 300) {
+    logerr2("[db] updateOrderStatus failed:", httpStatus, data)
+    throw new Error("[db] updateOrderStatus failed: " + httpStatus)
+  }
 }
