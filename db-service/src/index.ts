@@ -13,6 +13,14 @@ const PORT = Number(process.env.PORT ?? 4000)
 const app = express()
 app.use(express.json({ limit: "1mb" }))
 
+/**
+ * Ключ авторизации. Если задан CDEK_PAY_API_DB_KEY — все ручки (кроме /health)
+ * требуют совпадающий заголовок X-DB-API-KEY. Это позволяет безопасно выставить
+ * сервис за reverse proxy на публичном домене.
+ * Если ключ не задан — авторизация выключена (совместимость с приватной сетью).
+ */
+const API_KEY = process.env.CDEK_PAY_API_DB_KEY ?? ""
+
 /** Оборачивает async-хендлер, чтобы ошибки уходили в error middleware. */
 function asyncHandler(fn: (req: Request, res: Response) => Promise<void>) {
   return (req: Request, res: Response, next: NextFunction) => {
@@ -20,9 +28,23 @@ function asyncHandler(fn: (req: Request, res: Response) => Promise<void>) {
   }
 }
 
-// Healthcheck
+// Healthcheck — без авторизации, чтобы прокси/мониторинг могли пинговать
 app.get("/health", (_req, res) => {
   res.json({ ok: true })
+})
+
+// Авторизация по ключу (применяется ко всем ручкам ниже /health)
+app.use((req: Request, res: Response, next: NextFunction) => {
+  if (!API_KEY) {
+    next()
+    return
+  }
+  const provided = req.header("X-DB-API-KEY")
+  if (provided !== API_KEY) {
+    res.status(401).json({ error: "unauthorized" })
+    return
+  }
+  next()
 })
 
 const VALID_STATUSES: OrderStatus[] = ["pending", "paid", "processing", "fulfilled", "failed"]

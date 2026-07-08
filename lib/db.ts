@@ -6,9 +6,12 @@ import { log, logerr2 } from "lib/utils"
  * Next.js больше НЕ ходит в Postgres напрямую — вся работа с БД идёт через
  * ручки этого сервиса. Базовый URL берётся из CDEK_PAY_API_DB_URL.
  *
- * Сервис доступен только внутри приватной сети, поэтому X-API-KEY не нужен.
+ * Если сервис выставлен за пределы приватной сети (например, публичный домен
+ * через reverse proxy), задайте CDEK_PAY_API_DB_KEY — он будет отправляться в
+ * заголовке X-DB-API-KEY и должен совпадать с ключом в db-service.
  */
 const baseUrl = (process.env.CDEK_PAY_API_DB_URL ?? "").replace(/\/+$/, "")
+const apiKey = process.env.CDEK_PAY_API_DB_KEY ?? ""
 
 function getBaseUrl(): string {
   if (!baseUrl) {
@@ -25,9 +28,12 @@ async function dbFetch<T>(
   path: string,
   init: { method: string; body?: unknown } = { method: "GET" },
 ): Promise<{ status: number; data: T }> {
+  const headers: Record<string, string> = {}
+  if (init.body !== undefined) headers["Content-Type"] = "application/json"
+  if (apiKey) headers["X-DB-API-KEY"] = apiKey
   const res = await fetch(getBaseUrl() + path, {
     method: init.method,
-    headers: init.body !== undefined ? { "Content-Type": "application/json" } : undefined,
+    headers: Object.keys(headers).length > 0 ? headers : undefined,
     body: init.body !== undefined ? JSON.stringify(init.body) : undefined,
     // Данные заказов не кэшируем никогда
     cache: "no-store",
