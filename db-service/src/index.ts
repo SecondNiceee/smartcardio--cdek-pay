@@ -1,3 +1,5 @@
+// Загружаем .env ДО любых других импортов, чтобы db.js увидел DATABASE_URL при инициализации.
+import "dotenv/config"
 import express, { type NextFunction, type Request, type Response } from "express"
 import {
   claimForFulfillment,
