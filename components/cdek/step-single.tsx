@@ -103,7 +103,12 @@ export function StepSingle({
   onDeliveryChange: (sum: number, tariffCode: number) => void
   paymentMethod: "cod" | "online" | null
   onPaymentMethodChange: (method: "cod" | "online") => void
-  onSubmit: (withCase: boolean, discountPercent: number, promocodeId: string | null) => void
+  onSubmit: (
+    withCase: boolean,
+    discountPercent: number,
+    promocodeId: string | null,
+    promoCode: string | null,
+  ) => void
   loading: boolean
   error: string | null
 }) {
@@ -329,7 +334,12 @@ export function StepSingle({
     if (deliveryType === "courier") {
       onCourierChange({ address: courierAddress.trim() })
     }
-    onSubmit(withCase, discountPercent, promo.status === "valid" ? promo.id : null)
+    onSubmit(
+      withCase,
+      discountPercent,
+      promo.status === "valid" ? promo.id : null,
+      promo.status === "valid" ? promo.code : null,
+    )
   }
 
   return (

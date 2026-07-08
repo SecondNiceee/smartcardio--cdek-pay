@@ -83,7 +83,12 @@ export function CdekOrderDialog({
     }
   }
 
-  async function handleSubmitOrder(withCase: boolean, discountPercent = 0, promocodeId: string | null = null) {
+  async function handleSubmitOrder(
+    withCase: boolean,
+    discountPercent = 0,
+    promocodeId: string | null = null,
+    promoCode: string | null = null,
+  ) {
     setSubmitting(true)
     setSubmitError(null)
 
@@ -161,14 +166,16 @@ export function CdekOrderDialog({
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({
-            amountRub: itemPrice + deliveryCost,
+            // Сумму НЕ передаём — сервер посчитает её сам по withCase + deliveryCost + промокоду
+            withCase,
+            deliveryCost,
+            promoCode,
             payFor: "Заказ СмартКардио®",
             userPhone: formData.phone.replace(/\D/g, ""),
             userEmail: formData.email || undefined,
             returnUrlSuccess: `${origin}/congratulation`,
             returnUrlFail: `${origin}/congratulation?payment=failed`,
             orderPayload,
-            promocodeId,
           }),
         })
 
@@ -268,8 +275,8 @@ export function CdekOrderDialog({
                 }}
                 paymentMethod={paymentMethod}
                 onPaymentMethodChange={setPaymentMethod}
-                onSubmit={(withCase, discountPercent, promocodeId) =>
-                  handleSubmitOrder(withCase, discountPercent, promocodeId)
+                onSubmit={(withCase, discountPercent, promocodeId, promoCode) =>
+                  handleSubmitOrder(withCase, discountPercent, promocodeId, promoCode)
                 }
                 loading={submitting}
                 error={submitError}
