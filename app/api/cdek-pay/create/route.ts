@@ -1,13 +1,14 @@
 import { NextRequest, NextResponse } from "next/server"
 import { createCdekPayLink } from "@/lib/cdek-pay"
 import { saveDraftOrder } from "@/lib/db"
-import { logerr2 } from "lib/utils"
+import { findPromocodeByCode } from "@/lib/partner"
+import { computeOrderAmounts } from "@/lib/pricing"
+import { log, logerr2 } from "lib/utils"
 
 export const runtime = "nodejs"
 export const dynamic = "force-dynamic"
 
 interface CreatePayBody {
-  amountRub: number
   payFor: string
   userPhone?: string
   userEmail?: string
@@ -15,8 +16,33 @@ interface CreatePayBody {
   returnUrlFail?: string
   /** Данные заказа доставки СДЭК — создаётся ПОСЛЕ оплаты (в вебхуке) */
   orderPayload?: Record<string, unknown>
-  /** ID промокода — отмечается использованным ПОСЛЕ оплаты */
-  promocodeId?: string | null
+  /** Заказан ли чехол (влияет на цену товара) */
+  withCase?: boolean
+  /** Стоимость доставки (считается СДЭК-калькулятором на клиенте) */
+  deliveryCost?: number
+  /** Промокод (строка) — сервер сам перепроверит его и посчитает скидку */
+  promoCode?: string | null
+}
+
+/**
+ * Проставляет авторитетные суммы в payload заказа доставки СДЭК.
+ * Мы НЕ доверяем ценам из браузера — переписываем их пересчитанными на сервере.
+ */
+function applyAmounts(
+  payload: Record<string, unknown>,
+  amounts: { itemPrice: number; sellerAmount: number; deliveryCost: number },
+): void {
+  payload.sum = amounts.itemPrice
+  payload.delivery_recipient_cost = { value: amounts.deliveryCost }
+
+  const packages = payload.packages as Array<Record<string, unknown>> | undefined
+  const firstPackage = packages?.[0]
+  const items = firstPackage?.items as Array<Record<string, unknown>> | undefined
+  const firstItem = items?.[0]
+  if (firstItem) {
+    firstItem.payment = { value: amounts.itemPrice, vat_sum: 0, vat_rate: 0 }
+    firstItem.cost = amounts.sellerAmount
+  }
 }
 
 export async function POST(req: NextRequest) {
@@ -27,32 +53,69 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "Некорректный JSON" }, { status: 400 })
   }
 
-  if (!body.amountRub || body.amountRub < 1) {
-    return NextResponse.json({ error: "Не передана сумма платежа" }, { status: 422 })
-  }
-
   if (!body.orderPayload || typeof body.orderPayload !== "object") {
     return NextResponse.json({ error: "Не переданы данные заказа доставки" }, { status: 422 })
   }
 
   try {
-    // 1. Создаём платёжную ссылку CDEK Pay (заказ доставки пока НЕ создаётся)
+    // 1. Перепроверяем промокод на сервере (клиенту доверять нельзя)
+    let discountPercent = 0
+    let promocodeId: string | null = null
+    if (body.promoCode) {
+      const promo = await findPromocodeByCode(body.promoCode)
+      if (promo) {
+        discountPercent = promo.discountPercent
+        promocodeId = promo.id
+      } else {
+        log("[cdek-pay/create] промокод отклонён сервером — считаем без скидки")
+      }
+    }
+
+    // 2. Считаем итоговую сумму сами — игнорируем любые суммы из браузера
+    const amounts = computeOrderAmounts({
+      withCase: !!body.withCase,
+      discountPercent,
+      deliveryCost: Number(body.deliveryCost) || 0,
+    })
+
+    if (amounts.total < 1) {
+      return NextResponse.json({ error: "Некорректная сумма заказа" }, { status: 422 })
+    }
+
+    log(
+      "[cdek-pay/create] сумма пересчитана сервером: base=" +
+        amounts.base +
+        " скидка=" +
+        amounts.discountPercent +
+        "% товар=" +
+        amounts.itemPrice +
+        " доставка=" +
+        amounts.deliveryCost +
+        " ИТОГО=" +
+        amounts.total,
+    )
+
+    // 3. Проставляем авторитетные суммы в payload заказа доставки
+    const orderPayload = { ...body.orderPayload }
+    applyAmounts(orderPayload, amounts)
+
+    // 4. Создаём платёжную ссылку CDEK Pay (заказ доставки пока НЕ создаётся)
     const result = await createCdekPayLink({
       payFor: body.payFor ?? "Оплата заказа СмартКардио",
-      amountRub: body.amountRub,
+      amountRub: amounts.total,
       userPhone: body.userPhone,
       userEmail: body.userEmail,
       returnUrlSuccess: body.returnUrlSuccess,
       returnUrlFail: body.returnUrlFail,
     })
 
-    // 2. Сохраняем черновик заказа — вебхук достанет его по order_id после оплаты
+    // 5. Сохраняем черновик заказа — вебхук достанет его по order_id после оплаты
     await saveDraftOrder({
       orderId: result.order_id,
       accessKey: result.access_key,
-      amountKopecks: Math.round(body.amountRub * 100),
-      orderPayload: body.orderPayload,
-      promocodeId: body.promocodeId ?? null,
+      amountKopecks: Math.round(amounts.total * 100),
+      orderPayload,
+      promocodeId,
     })
 
     return NextResponse.json({ link: result.link, order_id: result.order_id })

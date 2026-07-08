@@ -62,7 +62,7 @@ export function ensureSchema(): Promise<void> {
   return global.__pgInit
 }
 
-export type OrderStatus = "pending" | "paid" | "fulfilled" | "failed"
+export type OrderStatus = "pending" | "paid" | "processing" | "fulfilled" | "failed"
 
 export interface DraftOrder {
   order_id: number
@@ -110,6 +110,44 @@ export async function getDraftOrder(orderId: number): Promise<DraftOrder | null>
   const row = res.rows[0]
   if (!row) return null
   // pg возвращает BIGINT как строку — приводим к числам
+  return {
+    ...row,
+    order_id: Number(row.order_id),
+    amount_kopecks: Number(row.amount_kopecks),
+    payment_id: row.payment_id !== null ? Number(row.payment_id) : null,
+  }
+}
+
+/**
+ * Атомарно «захватывает» заказ для создания доставки, переводя его в статус
+ * 'processing'. Возвращает строку ТОЛЬКО тому вызывающему, кто выиграл гонку —
+ * это исключает двойное создание заказа в СДЭК, когда вебхук и страница
+ * «Спасибо» срабатывают одновременно.
+ *
+ * Захват разрешён, если заказ ещё не выполнен и им сейчас никто не занимается
+ * (либо предыдущий 'processing' «завис» более чем на 2 минуты — тогда повтор).
+ *
+ * @returns захваченный черновик или null, если захватить не удалось.
+ */
+export async function claimForFulfillment(
+  orderId: number,
+  paymentId?: number,
+): Promise<DraftOrder | null> {
+  await ensureSchema()
+  const res = await getPool().query<DraftOrder>(
+    `UPDATE cdek_pay_orders
+        SET status = 'processing',
+            payment_id = COALESCE($2, payment_id),
+            updated_at = now()
+      WHERE order_id = $1
+        AND status <> 'fulfilled'
+        AND (status <> 'processing' OR updated_at < now() - interval '2 minutes')
+      RETURNING order_id, access_key, status, amount_kopecks, order_payload,
+                promocode_id, cdek_order_uuid, payment_id, error`,
+    [orderId, paymentId ?? null],
+  )
+  const row = res.rows[0]
+  if (!row) return null
   return {
     ...row,
     order_id: Number(row.order_id),

@@ -1,7 +1,7 @@
 import "server-only"
 import { createOrder, type CdekOrderRequest } from "@/lib/cdek"
 import { getShipmentPoint } from "@/lib/cdek-config"
-import { getDraftOrder, updateOrderStatus } from "@/lib/db"
+import { claimForFulfillment, getDraftOrder, updateOrderStatus } from "@/lib/db"
 import { markPromocodeUsed } from "@/lib/partner"
 import { log, logerr, logerr2 } from "lib/utils"
 
@@ -19,20 +19,26 @@ export interface FulfillResult {
  * @param paymentId  ID платежа (для аудита)
  */
 export async function fulfillPaidOrder(orderId: number, paymentId?: number): Promise<FulfillResult> {
-  const draft = await getDraftOrder(orderId)
-  if (!draft) {
+  const existing = await getDraftOrder(orderId)
+  if (!existing) {
     logerr("[fulfill] черновик не найден для order_id " + orderId)
     return { status: "not_found" }
   }
 
   // Уже создан заказ доставки — ничего не делаем (защита от повторных вебхуков)
-  if (draft.status === "fulfilled" && draft.cdek_order_uuid) {
-    log("[fulfill] order_id " + orderId + " уже выполнен (uuid " + draft.cdek_order_uuid + ")")
-    return { status: "already", uuid: draft.cdek_order_uuid }
+  if (existing.status === "fulfilled" && existing.cdek_order_uuid) {
+    log("[fulfill] order_id " + orderId + " уже выполнен (uuid " + existing.cdek_order_uuid + ")")
+    return { status: "already", uuid: existing.cdek_order_uuid }
   }
 
-  // Фиксируем факт оплаты
-  await updateOrderStatus(orderId, "paid", { paymentId })
+  // Атомарно захватываем заказ (status → 'processing'). Если захватить не удалось —
+  // значит его уже обрабатывает другой вызов (вебхук/страница «Спасибо») одновременно.
+  // Так исключается двойное создание заказа доставки в СДЭК.
+  const draft = await claimForFulfillment(orderId, paymentId)
+  if (!draft) {
+    log("[fulfill] order_id " + orderId + " уже обрабатывается другим процессом — пропускаем")
+    return { status: "already", uuid: existing.cdek_order_uuid ?? undefined }
+  }
 
   // Добавляем shipment_point (код ПВЗ отправителя) — его нет в клиентском payload
   let payload: CdekOrderRequest
@@ -43,8 +49,14 @@ export async function fulfillPaidOrder(orderId: number, paymentId?: number): Pro
     return { status: "error", error: "CDEK_SHIPMENT_POINT не задан" }
   }
 
+  log("[fulfill] отправляю заказ доставки в СДЭК для order_id " + orderId + ": " + JSON.stringify(payload))
+
   try {
     const result = await createOrder(payload)
+
+    // Полный JSON ответа СДЭК — видно, какой заказ создался
+    log("[fulfill] ответ СДЭК createOrder для order_id " + orderId + ": " + JSON.stringify(result))
+
     const errMsg = result.requests
       ?.flatMap((r) => r.errors ?? [])
       .map((e) => e.message)
