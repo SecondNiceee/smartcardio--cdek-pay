@@ -14,17 +14,17 @@ import {
 
 const uniqueSlides = [
   {
-    src: "/images/howto-applic-ankle.png",
+    name: "howto-applic-ankle",
     title: "Лодыжка левой ноги",
     description: "Приложите прибор к лодыжке для быстрой регистрации показателей.",
   },
   {
-    src: "/images/howto-applic-knee.png",
+    name: "howto-applic-knee",
     title: "Колено левой ноги",
     description: "Для комфортной записи из положения сидя разместите прибор на колене левой ноги.",
   },
   {
-    src: "/images/howto-applic-stomach.png",
+    name: "howto-applic-stomach",
     title: "Левая область живота",
     description:
       "Положение прибора в левой области живота позволяет измерять не только основные показатели, но и дыхательные движения.",
@@ -103,7 +103,7 @@ export function PlacementDialog({ trigger }: { trigger: ReactNode }) {
                     >
                       <div className="relative h-[18rem] w-full sm:h-[24rem]">
                         <ResponsivePicture
-                          src={slide.src}
+                          name={slide.name}
                           alt={slide.title}
                           fill
                           webpDir="/images/r"

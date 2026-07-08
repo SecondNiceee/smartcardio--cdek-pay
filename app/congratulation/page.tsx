@@ -8,7 +8,7 @@ export default function CongratulationPage() {
       {/* Background image — full width/height, darkened */}
       <div className="absolute inset-0">
         <ResponsivePicture
-          src="/images/footerBg.png"
+          name="footerBg"
           alt=""
           fill
           fetchPriority="high"

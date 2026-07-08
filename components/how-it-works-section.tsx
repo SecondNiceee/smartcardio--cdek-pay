@@ -11,22 +11,22 @@ import { useScrollAnimation } from "@/hooks/use-scroll-animation"
 const steps = [
   {
     number: "1",
-    title: "Установите приложение",
-    image: "/images/step3.jpg",
+    title: "Откройте приложение",
+    imageName: "step3",
     imageAlt: "Девушка открывает приложение СмартКардио® на смартфоне",
-    action: { label: "Скачать", href: "#contact", download: true },
+    action: { label: "Скачать приложение", href: "#contact", download: true },
   },
   {
     number: "2",
     title: "Снимите ЭКГ за 20 секунд",
-    image: "/images/step1.jpg",
+    imageName: "step1",
     imageAlt: "Женщина прикладывает прибор СмартКардио к телу",
     action: { label: "Куда именно приложить прибор?", href: "#recordings", scrollTo: true },
   },
   {
     number: "3",
     title: "Запись сохраняется в личном архиве",
-    image: "/images/step2.jpg",
+    imageName: "step2",
     imageAlt: "Смартфон с готовой ЭКГ на столе",
     action: { label: "Как приложение анализирует запись?" },
   },
@@ -105,7 +105,7 @@ export function HowItWorksSection() {
                 {/* Image */}
                 <div className="relative mx-5 mt-5 h-52 overflow-hidden rounded-xl bg-muted">
                   <ResponsivePicture
-                    src={step.image}
+                    name={step.imageName}
                     alt={step.imageAlt}
                     fill
                   />

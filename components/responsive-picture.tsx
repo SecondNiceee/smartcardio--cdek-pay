@@ -2,7 +2,7 @@
  * ResponsivePicture
  *
  * Renders a <picture> element that serves WebP from /images/r/<w>/ for each
- * breakpoint and falls back to the original src.
+ * breakpoint. Falls back to /images/r/1560/<name>.webp if no source matches.
  *
  * IMPORTANT: <picture> is block-level. All layout/sizing classes (w-*, h-*, 
  * object-cover, etc.) should be passed via `className` — they are applied to
@@ -19,11 +19,9 @@ import React from "react"
 const BREAKPOINTS = [360, 480, 576, 768, 1024, 1140, 1200, 1440, 1560, 3840] as const
 
 interface ResponsivePictureProps {
-  /** Original image src used as fallback, e.g. "/images/generations.png" */
-  src: string
   alt: string
-  /** Base name without extension, e.g. "generations". Defaults to filename from src. */
-  name?: string
+  /** Base name without extension, e.g. "generations". Required. */
+  name: string
   /** Override the WebP directory. Defaults to "/images/r". E.g. "/images/r/patents" */
   webpDir?: string
   /** CSS classes forwarded to both <picture> and <img> */
@@ -41,7 +39,6 @@ interface ResponsivePictureProps {
 }
 
 export function ResponsivePicture({
-  src,
   alt,
   name,
   webpDir = "/images/r",
@@ -54,8 +51,7 @@ export function ResponsivePicture({
   fetchPriority,
   decoding = "async",
 }: ResponsivePictureProps) {
-  // Derive the base filename from src if name not provided
-  const baseName = name ?? src.split("/").pop()?.replace(/\.[^.]+$/, "") ?? "image"
+  const baseName = name
 
   // <picture> is inline by default in some contexts — always force block so it
   // behaves identically to a replaced element and doesn't add unwanted baseline space.
@@ -100,7 +96,7 @@ export function ResponsivePicture({
       {sources}
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
-        src={src}
+        src={`${webpDir}/1560/${baseName}.webp`}
         alt={alt}
         className={imgClass}
         style={imgStyle}
