@@ -126,7 +126,11 @@ export function SiteHeader() {
               <button
                 onClick={() => {
                   setOpen(false)
-                  window.location.hash = "order"
+                  window.history.pushState(
+                    null,
+                    "",
+                    `${window.location.pathname}${window.location.search}#order`,
+                  )
                   window.dispatchEvent(new Event("open-order-dialog"))
                 }}
                 className="block w-full text-center rounded-md bg-white px-4 py-2.5 text-sm font-medium text-foreground shadow-sm hover:bg-white/90 transition-colors"
