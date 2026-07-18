@@ -7,9 +7,9 @@ import { DownloadDialog } from "@/components/download-dialog"
 import { CdekOrderDialog } from "@/components/cdek-order-dialog"
 
 const navItems = [
-  { label: "Как это работает", href: "#how" },
+  { label: "Как это работает", href: "/#how" },
   { label: "Инструкция", href: "/pdf/smartcardio.pdf" },
-  { label: "Контакты", href: "#contact" },
+  { label: "О компании", href: "/about" },
   { label: "СМИ о нас", href: "/pdf/press202606.pdf" },
 ]
 
@@ -30,7 +30,7 @@ export function SiteHeader() {
     <header className="absolute inset-x-0 top-0 z-50">
       <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-5 md:px-8">
         {/* Logo */}
-        <a href="#" className="flex items-center gap-3">
+        <a href="/" className="flex items-center gap-3">
           <span className="flex h-11 w-11 items-center justify-center rounded-full bg-white p-2 shadow-md">
             <Image
               loading="eager"
@@ -94,18 +94,7 @@ export function SiteHeader() {
         <div className="md:hidden absolute inset-x-0 top-full z-40 bg-black/90 backdrop-blur-md border-t border-white/10">
           <nav className="flex flex-col px-4 py-4 gap-1">
             {navItems.map((item) =>
-              item.href.startsWith("/pdf/") ? (
-                <a
-                  key={item.href}
-                  href={item.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  onClick={() => setOpen(false)}
-                  className="w-full px-3 py-3 text-base font-medium text-white/80 hover:text-white hover:bg-white/10 rounded-lg transition-colors block"
-                >
-                  {item.label}
-                </a>
-              ) : (
+              item.href.startsWith("#") ? (
                 <button
                   key={item.href}
                   onClick={() => handleNav(item.href)}
@@ -113,6 +102,17 @@ export function SiteHeader() {
                 >
                   {item.label}
                 </button>
+              ) : (
+                <a
+                  key={item.href}
+                  href={item.href}
+                  target={item.href.startsWith("/pdf/") ? "_blank" : undefined}
+                  rel={item.href.startsWith("/pdf/") ? "noopener noreferrer" : undefined}
+                  onClick={() => setOpen(false)}
+                  className="block w-full rounded-lg px-3 py-3 text-base font-medium text-white/80 transition-colors hover:bg-white/10 hover:text-white"
+                >
+                  {item.label}
+                </a>
               )
             )}
             <DownloadDialog
