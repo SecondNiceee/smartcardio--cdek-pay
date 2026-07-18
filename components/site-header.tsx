@@ -7,9 +7,9 @@ import { DownloadDialog } from "@/components/download-dialog"
 import { CdekOrderDialog } from "@/components/cdek-order-dialog"
 
 const navItems = [
-  { label: "Как это работает", href: "#how" },
+  { label: "Как это работает", href: "/#how" },
   { label: "Инструкция", href: "/pdf/smartcardio.pdf" },
-  { label: "Контакты", href: "#contact" },
+  { label: "О компании", href: "/about" },
   { label: "СМИ о нас", href: "/pdf/press202606.pdf" },
 ]
 
@@ -17,20 +17,11 @@ export function SiteHeader() {
   const [open, setOpen] = useState(false)
   const [orderOpen, setOrderOpen] = useState(false)
 
-  const handleNav = (href: string) => {
-    setOpen(false)
-    // small delay so panel closes before scroll
-    setTimeout(() => {
-      const el = document.querySelector(href)
-      if (el) el.scrollIntoView({ behavior: "smooth" })
-    }, 150)
-  }
-
   return (
     <header className="absolute inset-x-0 top-0 z-50">
       <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-5 md:px-8">
         {/* Logo */}
-        <a href="#" className="flex items-center gap-3">
+        <a href="/" className="flex items-center gap-3">
           <span className="flex h-11 w-11 items-center justify-center rounded-full bg-white p-2 shadow-md">
             <Image
               loading="eager"
@@ -93,28 +84,18 @@ export function SiteHeader() {
       {open && (
         <div className="md:hidden absolute inset-x-0 top-full z-40 bg-black/90 backdrop-blur-md border-t border-white/10">
           <nav className="flex flex-col px-4 py-4 gap-1">
-            {navItems.map((item) =>
-              item.href.startsWith("/pdf/") ? (
-                <a
-                  key={item.href}
-                  href={item.href}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  onClick={() => setOpen(false)}
-                  className="w-full px-3 py-3 text-base font-medium text-white/80 hover:text-white hover:bg-white/10 rounded-lg transition-colors block"
-                >
-                  {item.label}
-                </a>
-              ) : (
-                <button
-                  key={item.href}
-                  onClick={() => handleNav(item.href)}
-                  className="w-full text-left px-3 py-3 text-base font-medium text-white/80 hover:text-white hover:bg-white/10 rounded-lg transition-colors"
-                >
-                  {item.label}
-                </button>
-              )
-            )}
+            {navItems.map((item) => (
+              <a
+                key={item.href}
+                href={item.href}
+                target={item.href.startsWith("/pdf/") ? "_blank" : undefined}
+                rel={item.href.startsWith("/pdf/") ? "noopener noreferrer" : undefined}
+                onClick={() => setOpen(false)}
+                className="block w-full rounded-lg px-3 py-3 text-base font-medium text-white/80 transition-colors hover:bg-white/10 hover:text-white"
+              >
+                {item.label}
+              </a>
+            ))}
             <DownloadDialog
               trigger={
                 <button className="w-full text-left px-3 py-3 text-base font-medium text-white/80 hover:text-white hover:bg-white/10 rounded-lg transition-colors">
