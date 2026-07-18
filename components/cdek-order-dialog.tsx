@@ -65,9 +65,41 @@ export function CdekOrderDialog({
   const [submitting, setSubmitting] = useState(false)
   const [submitError, setSubmitError] = useState<string | null>(null)
 
+  useEffect(() => {
+    if (!isControlled) return
+
+    const syncDialogWithHash = () => {
+      setOpen(window.location.hash === "#order")
+    }
+
+    syncDialogWithHash()
+    window.addEventListener("hashchange", syncDialogWithHash)
+    window.addEventListener("open-order-dialog", syncDialogWithHash)
+
+    return () => {
+      window.removeEventListener("hashchange", syncDialogWithHash)
+      window.removeEventListener("open-order-dialog", syncDialogWithHash)
+    }
+  }, [isControlled])
+
+  function openOrderDialog() {
+    if (window.location.hash !== "#order") {
+      window.location.hash = "order"
+    }
+    window.dispatchEvent(new Event("open-order-dialog"))
+  }
 
   function handleOpenChange(next: boolean) {
     setOpen(next)
+
+    if (!next && window.location.hash === "#order") {
+      window.history.replaceState(
+        null,
+        "",
+        `${window.location.pathname}${window.location.search}`,
+      )
+    }
+
     if (!next) {
       setTimeout(() => {
         setFormData(INITIAL_FORM)
@@ -186,7 +218,7 @@ export function CdekOrderDialog({
           return
         }
 
-        // Сохраняем order_id, чтобы страница «Спасибо» могла проверить статус оплаты
+        // Сохраняем order_id, чтобы страница «Спасибо» могла ��роверить статус оплаты
         if (typeof window !== "undefined" && payJson.order_id) {
           window.sessionStorage.setItem("cdek_pay_order_id", String(payJson.order_id))
         }
@@ -235,7 +267,7 @@ export function CdekOrderDialog({
 
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
-      {trigger ? <span onClick={() => setOpen(true)}>{trigger}</span> : null}
+      {trigger ? <span onClick={openOrderDialog}>{trigger}</span> : null}
 
       <DialogContent className="max-h-[92vh] overflow-y-auto sm:max-w-2xl">
         <>
