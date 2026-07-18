@@ -100,7 +100,7 @@ export function FaqSection() {
       <div className="mx-auto max-w-4xl px-4 md:px-8">
         {/* Header */}
         <div className="mx-auto max-w-3xl text-center">
-          <span className="inline-flex items-center rounded-full bg-primary px-4 py-1.5 text-sm font-medium text-primary-foreground ring-1 ring-inset ring-primary/30">
+          <span className="inline-flex items-center rounded-full bg-primary/10 px-4 py-1.5 text-sm font-medium text-primary ring-1 ring-inset ring-primary/20">
             Полезная информация
           </span>
           <h2 className="mt-6 text-balance text-3xl font-bold tracking-tight text-foreground md:text-4xl">
@@ -113,11 +113,11 @@ export function FaqSection() {
           {/* Decorative corner accents - only around questions */}
           <span
             aria-hidden="true"
-            className="pointer-events-none absolute -right-2 -top-2 h-20 w-20 rounded-tr-[2.5rem] border-r-4 border-t-4 border-primary/50 sm:-right-4 sm:-top-4 sm:h-32 sm:w-32"
+            className="pointer-events-none absolute -right-2 -top-2 h-20 w-20 rounded-tr-[2.5rem] border-r-4 border-t-4 border-brand-teal sm:-right-4 sm:-top-4 sm:h-32 sm:w-32"
           />
           <span
             aria-hidden="true"
-            className="pointer-events-none absolute -bottom-2 -left-2 h-20 w-20 rounded-bl-[2.5rem] border-b-4 border-l-4 border-primary/50 sm:-bottom-4 sm:-left-4 sm:h-32 sm:w-32"
+            className="pointer-events-none absolute -bottom-2 -left-2 h-20 w-20 rounded-bl-[2.5rem] border-b-4 border-l-4 border-brand-teal sm:-bottom-4 sm:-left-4 sm:h-32 sm:w-32"
           />
 
           <Accordion type="single" collapsible className="flex w-full flex-col gap-4">
