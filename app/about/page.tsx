@@ -2,6 +2,7 @@ import type { Metadata } from "next"
 import { CtaFooter } from "@/components/cta-footer"
 import { GradientDecorations } from "@/components/gradient-decorations"
 import { SiteHeader } from "@/components/site-header"
+import { ResponsivePicture } from "@/components/responsive-picture"
 
 export const metadata: Metadata = {
   title: "О компании",
@@ -33,8 +34,16 @@ export default function AboutPage() {
         </section>
 
         <div className="mx-auto flex max-w-7xl flex-col px-4 py-16 md:px-8 md:py-24">
-          <section className="flex w-full justify-start py-10 md:py-16">
-            <div className="w-full max-w-3xl rounded-3xl border border-border bg-card p-6 shadow-sm sm:p-8 md:p-12">
+          <section className="grid w-full items-center gap-8 py-10 md:grid-cols-2 md:gap-12 md:py-16">
+            <div className="overflow-hidden rounded-3xl border border-border bg-card shadow-sm">
+              <ResponsivePicture
+                name="smartcardio-freedom"
+                alt="Человек использует прибор СмартКардио на природе"
+                className="aspect-[4/3] w-full"
+                imgStyle={{ objectPosition: "42% center" }}
+              />
+            </div>
+            <div className="rounded-3xl border border-border bg-card p-6 shadow-sm sm:p-8 md:p-12">
               <h2 className="text-balance text-3xl font-bold tracking-tight text-foreground md:text-4xl">Наша философия</h2>
               <div className="mt-6 flex flex-col gap-5 text-pretty text-base leading-relaxed text-muted-foreground md:text-lg">
                 <p>Философия СмартКардио - бережное отношение ко времени человека.</p>
@@ -44,8 +53,8 @@ export default function AboutPage() {
             </div>
           </section>
 
-          <section className="flex w-full justify-end py-10 md:py-16">
-            <div className="w-full max-w-3xl rounded-3xl border border-border bg-card p-6 shadow-sm sm:p-8 md:p-12">
+          <section className="grid w-full items-center gap-8 py-10 md:grid-cols-2 md:gap-12 md:py-16">
+            <div className="rounded-3xl border border-border bg-card p-6 shadow-sm sm:p-8 md:p-12">
               <h2 className="text-balance text-3xl font-bold tracking-tight text-foreground md:text-4xl">Развитие проекта</h2>
               <div className="mt-6 flex flex-col gap-5 text-pretty text-base leading-relaxed text-muted-foreground md:text-lg">
                 <p>СмартКардио является партнёром Московского инновационного кластера и принимает участие в образовательных и отраслевых мероприятиях города Москвы.</p>
@@ -57,10 +66,26 @@ export default function AboutPage() {
                 </p>
               </div>
             </div>
+            <div className="overflow-hidden rounded-3xl border border-border bg-card shadow-sm">
+              <ResponsivePicture
+                name="smartcardio-exhibition"
+                alt="Представители СмартКардио обсуждают работу прибора на выставке"
+                className="aspect-[4/3] w-full"
+                imgStyle={{ objectPosition: "center" }}
+              />
+            </div>
           </section>
 
-          <section className="flex w-full justify-start py-10 md:py-16">
-            <div className="w-full max-w-3xl rounded-3xl border border-border bg-card p-6 shadow-sm sm:p-8 md:p-12">
+          <section className="grid w-full items-center gap-8 py-10 md:grid-cols-2 md:gap-12 md:py-16">
+            <div className="overflow-hidden rounded-3xl border border-border bg-card shadow-sm">
+              <ResponsivePicture
+                name="kirill-smartcardio"
+                alt="Кирилл работает над проектом СмартКардио"
+                className="aspect-[4/3] w-full"
+                imgStyle={{ objectPosition: "center" }}
+              />
+            </div>
+            <div className="rounded-3xl border border-border bg-card p-6 shadow-sm sm:p-8 md:p-12">
               <h2 className="text-balance text-3xl font-bold tracking-tight text-foreground md:text-4xl">Контакты и реквизиты</h2>
               <div className="mt-6 flex flex-col gap-5 text-pretty text-base leading-relaxed text-muted-foreground md:text-lg">
                 <p>
