@@ -84,7 +84,11 @@ export function CdekOrderDialog({
 
   function openOrderDialog() {
     if (window.location.hash !== "#order") {
-      window.location.hash = "order"
+      window.history.pushState(
+        null,
+        "",
+        `${window.location.pathname}${window.location.search}#order`,
+      )
     }
     window.dispatchEvent(new Event("open-order-dialog"))
   }
