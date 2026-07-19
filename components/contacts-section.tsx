@@ -27,7 +27,7 @@ export function ContactsSection() {
     >
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
-        src="/images/r/1560/smartcardio-freedom.webp"
+        src="/images/contacts-background.png"
         alt=""
         className="pointer-events-none absolute inset-0 h-full w-full object-cover"
       />
