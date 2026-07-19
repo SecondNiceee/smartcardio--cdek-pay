@@ -20,8 +20,10 @@ const BREAKPOINTS = [360, 480, 576, 768, 1024, 1140, 1200, 1440, 1560, 3840] as 
 
 interface ResponsivePictureProps {
   alt: string
-  /** Base name without extension, e.g. "generations". Required. */
-  name: string
+  /** Base name without extension, e.g. "generations". */
+  name?: string
+  /** Direct source URL for externally hosted responsive artwork. */
+  src?: string
   /** Override the WebP directory. Defaults to "/images/r". E.g. "/images/r/patents" */
   webpDir?: string
   /** CSS classes forwarded to both <picture> and <img> */
@@ -41,6 +43,7 @@ interface ResponsivePictureProps {
 export function ResponsivePicture({
   alt,
   name,
+  src,
   webpDir = "/images/r",
   className = "",
   imgStyle,
@@ -52,6 +55,7 @@ export function ResponsivePicture({
   decoding = "async",
 }: ResponsivePictureProps) {
   const baseName = name
+  const fallbackSrc = src ?? `${webpDir}/1560/${baseName}.webp`
 
   // <picture> is inline by default in some contexts — always force block so it
   // behaves identically to a replaced element and doesn't add unwanted baseline space.
@@ -67,36 +71,38 @@ export function ResponsivePicture({
     .filter(Boolean)
     .join(" ")
 
-  // Build srcset per breakpoint: each entry points to the webp for that width
-  // media queries: max-width for all except the largest
-  const sources = BREAKPOINTS.slice(0, -1).map((w, i) => {
-    const next = BREAKPOINTS[i + 1]
-    return (
+  // Build srcset per breakpoint for project-managed WebP assets.
+  const sources: React.ReactElement[] = src
+    ? []
+    : BREAKPOINTS.slice(0, -1).map((w, i) => {
+        const next = BREAKPOINTS[i + 1]
+        return (
+          <source
+            key={w}
+            media={`(max-width: ${next - 1}px)`}
+            srcSet={`${webpDir}/${w}/${baseName}.webp`}
+            type="image/webp"
+          />
+        )
+      })
+
+  if (!src) {
+    const largest = BREAKPOINTS[BREAKPOINTS.length - 1]
+    sources.push(
       <source
-        key={w}
-        media={`(max-width: ${next - 1}px)`}
-        srcSet={`${webpDir}/${w}/${baseName}.webp`}
+        key={largest}
+        srcSet={`${webpDir}/${largest}/${baseName}.webp`}
         type="image/webp"
       />
     )
-  })
-
-  // Largest breakpoint — no max-width constraint (acts as default for big screens)
-  const largest = BREAKPOINTS[BREAKPOINTS.length - 1]
-  sources.push(
-    <source
-      key={largest}
-      srcSet={`${webpDir}/${largest}/${baseName}.webp`}
-      type="image/webp"
-    />
-  )
+  }
 
   return (
     <picture className={pictureClass}>
       {sources}
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
-        src={`${webpDir}/1560/${baseName}.webp`}
+        src={fallbackSrc}
         alt={alt}
         className={imgClass}
         style={imgStyle}

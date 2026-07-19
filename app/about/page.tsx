@@ -30,7 +30,7 @@ function SectionHeading({ index, children }: { index: string; children: React.Re
         <span>{index}</span>
         <span className="h-px w-10 bg-primary/40" />
       </div>
-      <h2 className="max-w-lg text-balance text-3xl font-bold tracking-tight text-foreground md:text-4xl lg:text-5xl">
+      <h2 className="max-w-lg text-balance text-3xl font-bold tracking-tight text-foreground md:text-4xl">
         {children}
       </h2>
     </div>
@@ -44,22 +44,33 @@ export default function AboutPage() {
       <div className="relative z-10">
         <SiteHeader />
 
-        <section className="relative flex min-h-[42rem] items-center justify-center overflow-hidden bg-background pt-24 md:min-h-[48rem]">
-          <div className="mx-auto flex w-full max-w-7xl items-center justify-center px-4 py-24 text-center md:px-8 md:py-32">
+        <section className="relative flex min-h-screen items-center justify-center overflow-hidden pt-24">
+          <ResponsivePicture
+            src="https://hebbkx1anhila5yf.public.blob.vercel-storage.com/image-qxKQPRw1fkijJ1Gl8a389EeQfPphw6.png"
+            alt=""
+            fill
+            loading="eager"
+            fetchPriority="high"
+            className="object-cover"
+            imgStyle={{ objectPosition: "center" }}
+          />
+          <div className="absolute inset-0 bg-foreground/70" aria-hidden="true" />
+
+          <div className="relative mx-auto flex w-full max-w-7xl items-center justify-center px-4 py-24 text-center md:px-8 md:py-32">
             <div className="relative flex max-w-4xl flex-col items-center px-8 sm:px-16">
               <span
                 aria-hidden="true"
-                className="pointer-events-none absolute -right-4 -top-4 h-20 w-20 rounded-tr-[3rem] border-r-2 border-t-2 border-primary/40 sm:-right-10 sm:-top-10 sm:h-28 sm:w-28"
+                className="pointer-events-none absolute -right-4 -top-4 h-20 w-20 rounded-tr-[3rem] border-r-2 border-t-2 border-primary-foreground/40 sm:-right-10 sm:-top-10 sm:h-28 sm:w-28"
               />
               <span
                 aria-hidden="true"
-                className="pointer-events-none absolute -bottom-4 -left-4 h-20 w-20 rounded-bl-[3rem] border-b-2 border-l-2 border-primary/40 sm:-bottom-10 sm:-left-10 sm:h-28 sm:w-28"
+                className="pointer-events-none absolute -bottom-4 -left-4 h-20 w-20 rounded-bl-[3rem] border-b-2 border-l-2 border-primary-foreground/40 sm:-bottom-10 sm:-left-10 sm:h-28 sm:w-28"
               />
 
-              <h1 className="max-w-4xl text-balance text-4xl font-bold leading-[1.05] tracking-tight text-foreground sm:text-5xl md:text-6xl lg:text-7xl">
+              <h1 className="max-w-4xl text-balance text-4xl font-bold leading-[1.05] tracking-tight text-primary-foreground sm:text-5xl md:text-6xl lg:text-7xl">
                 О СмартКардио
               </h1>
-              <div className="mt-6 flex max-w-3xl flex-col gap-5 text-pretty text-base leading-relaxed text-muted-foreground sm:text-lg md:text-xl">
+              <div className="mt-6 flex max-w-3xl flex-col gap-5 text-pretty text-base leading-relaxed text-primary-foreground/85 sm:text-lg md:text-xl">
                 <p>СмартКардио - российский проект, созданный на стыке клинической кардиологии и инженерной разработки.</p>
                 <p>Идея прибора появилась из реальной врачебной практики. Нарушения ритма сердца не всегда удаётся &quot;поймать&quot; во время рутинных обследований: человек может чувствовать перебои, сердцебиение или дискомфорт, но к моменту визита к врачу эпизод уже проходит.</p>
                 <p>Мы создали СмартКардио, чтобы у человека была возможность записывать показатели работы сердца в то время, когда он находится вне стен медицинских учреждений.</p>
@@ -68,7 +79,7 @@ export default function AboutPage() {
           </div>
         </section>
 
-        <div className="mx-auto flex max-w-7xl flex-col gap-8 px-4 py-14 md:gap-12 md:px-8 md:py-24">
+        <div className="mx-auto flex max-w-7xl flex-col gap-16 px-4 py-8 md:gap-20 md:px-8 md:py-10">
           <section className="grid w-full overflow-hidden rounded-[2rem] border border-border bg-card shadow-lg shadow-foreground/5 md:grid-cols-2">
             <div className={imageFrameClass}>
               <ResponsivePicture
