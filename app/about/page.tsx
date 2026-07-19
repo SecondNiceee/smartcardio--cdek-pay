@@ -45,14 +45,14 @@ export default function AboutPage() {
         <SiteHeader />
 
         <section className="relative flex min-h-screen items-center justify-center overflow-hidden pt-24">
-          <ResponsivePicture
-            src="https://hebbkx1anhila5yf.public.blob.vercel-storage.com/image-qxKQPRw1fkijJ1Gl8a389EeQfPphw6.png"
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src="/images/smartcardio-ecg-device.png"
             alt=""
-            fill
+            aria-hidden="true"
+            className="absolute inset-0 size-full object-cover"
             loading="eager"
             fetchPriority="high"
-            className="object-cover"
-            imgStyle={{ objectPosition: "center" }}
           />
           <div className="absolute inset-0 bg-foreground/70" aria-hidden="true" />
 
