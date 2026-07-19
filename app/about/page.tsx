@@ -44,26 +44,26 @@ export default function AboutPage() {
       <div className="relative z-10">
         <SiteHeader />
 
-        <section className="relative flex min-h-[42rem] items-center overflow-hidden bg-primary pt-24 text-primary-foreground md:min-h-[48rem]">
-          <div className="absolute inset-x-0 top-1/3 h-px bg-primary-foreground/10" aria-hidden="true" />
-          <div className="absolute inset-x-0 bottom-1/4 h-px bg-primary-foreground/10" aria-hidden="true" />
-          <div className="absolute left-1/2 top-36 h-24 w-px bg-primary-foreground/15" aria-hidden="true" />
-          <div className="absolute bottom-16 left-1/2 h-12 w-px bg-primary-foreground/15" aria-hidden="true" />
+        <section className="relative flex min-h-[42rem] items-center justify-center overflow-hidden bg-background pt-24 md:min-h-[48rem]">
+          <div className="mx-auto flex w-full max-w-7xl items-center justify-center px-4 py-24 text-center md:px-8 md:py-32">
+            <div className="relative flex max-w-4xl flex-col items-center px-8 sm:px-16">
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute -right-4 -top-4 h-20 w-20 rounded-tr-[3rem] border-r-2 border-t-2 border-primary/40 sm:-right-10 sm:-top-10 sm:h-28 sm:w-28"
+              />
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute -bottom-4 -left-4 h-20 w-20 rounded-bl-[3rem] border-b-2 border-l-2 border-primary/40 sm:-bottom-10 sm:-left-10 sm:h-28 sm:w-28"
+              />
 
-          <div className="relative mx-auto flex w-full max-w-5xl flex-col items-center gap-8 px-4 py-24 text-center md:px-8 md:py-32">
-            <div className="flex items-center gap-3" aria-hidden="true">
-              <span className="h-px w-10 bg-primary-foreground/40" />
-              <span className="size-2 rounded-full border border-primary-foreground/60" />
-              <span className="h-px w-10 bg-primary-foreground/40" />
-            </div>
-            <h1 className="max-w-4xl text-balance text-5xl font-bold leading-none tracking-tight sm:text-6xl md:text-7xl lg:text-8xl">
-              О СмартКардио
-            </h1>
-            <div className="h-px w-24 bg-primary-foreground/30" aria-hidden="true" />
-            <div className="flex max-w-3xl flex-col gap-5 text-pretty text-base leading-relaxed text-primary-foreground/85 sm:text-lg md:text-xl">
-              <p>СмартКардио - российский проект, созданный на стыке клинической кардиологии и инженерной разработки.</p>
-              <p>Идея прибора появилась из реальной врачебной практики. Нарушения ритма сердца не всегда удаётся &quot;поймать&quot; во время рутинных обследований: человек может чувствовать перебои, сердцебиение или дискомфорт, но к моменту визита к врачу эпизод уже проходит.</p>
-              <p>Мы создали СмартКардио, чтобы у человека была возможность записывать показатели работы сердца в то время, когда он находится вне стен медицинских учреждений.</p>
+              <h1 className="max-w-4xl text-balance text-4xl font-bold leading-[1.05] tracking-tight text-foreground sm:text-5xl md:text-6xl lg:text-7xl">
+                О СмартКардио
+              </h1>
+              <div className="mt-6 flex max-w-3xl flex-col gap-5 text-pretty text-base leading-relaxed text-muted-foreground sm:text-lg md:text-xl">
+                <p>СмартКардио - российский проект, созданный на стыке клинической кардиологии и инженерной разработки.</p>
+                <p>Идея прибора появилась из реальной врачебной практики. Нарушения ритма сердца не всегда удаётся &quot;поймать&quot; во время рутинных обследований: человек может чувствовать перебои, сердцебиение или дискомфорт, но к моменту визита к врачу эпизод уже проходит.</p>
+                <p>Мы создали СмартКардио, чтобы у человека была возможность записывать показатели работы сердца в то время, когда он находится вне стен медицинских учреждений.</p>
+              </div>
             </div>
           </div>
         </section>
