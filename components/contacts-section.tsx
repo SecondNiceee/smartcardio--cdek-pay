@@ -1,5 +1,3 @@
-import { ResponsivePicture } from "@/components/responsive-picture"
-
 const socials = [
   {
     name: "Научно-популярная медицина",
@@ -27,13 +25,13 @@ export function ContactsSection() {
       id="contacts"
       className="relative overflow-hidden bg-black py-16 md:py-24"
     >
-      <ResponsivePicture
-        name="smartcardio-freedom"
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src="/images/r/1560/smartcardio-freedom.webp"
         alt=""
-        fill
-        className="pointer-events-none"
+        className="pointer-events-none absolute inset-0 h-full w-full object-cover"
       />
-      <div className="pointer-events-none absolute inset-0 bg-black/50" aria-hidden="true" />
+      <div className="pointer-events-none absolute inset-0 bg-black/80" aria-hidden="true" />
       <div className="relative mx-auto max-w-7xl px-4 md:px-8">
         <div className="text-center">
           <h2 className="text-balance text-3xl font-bold tracking-tight text-white md:text-4xl">
