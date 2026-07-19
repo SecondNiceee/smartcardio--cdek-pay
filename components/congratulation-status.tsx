@@ -115,10 +115,25 @@ export function CongratulationStatus() {
 
   return (
     <div className="relative flex w-full max-w-xl items-center justify-center">
-      <div className="congratulation-burst pointer-events-none absolute inset-0" aria-hidden="true">
-        {Array.from({ length: 20 }, (_, index) => (
-          <span key={index} style={{ "--particle": index } as CSSProperties} />
-        ))}
+      <div className="congratulation-burst pointer-events-none fixed inset-0 z-20" aria-hidden="true">
+        <i />
+        {Array.from({ length: 32 }, (_, index) => {
+          const angle = (index / 32) * Math.PI * 2
+          const distance = 180 + (index % 4) * 32
+
+          return (
+            <span
+              key={index}
+              style={
+                {
+                  "--burst-x": `${Math.cos(angle) * distance}px`,
+                  "--burst-y": `${Math.sin(angle) * distance}px`,
+                  "--burst-delay": `${(index % 5) * 18}ms`,
+                } as CSSProperties
+              }
+            />
+          )
+        })}
       </div>
 
       <div className="congratulation-card relative z-10 flex w-full flex-col items-center gap-6 rounded-3xl border border-brand-teal/40 bg-congratulation p-8 shadow-2xl shadow-brand-teal/15 sm:p-12">
