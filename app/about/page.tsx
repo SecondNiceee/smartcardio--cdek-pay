@@ -43,7 +43,7 @@ export default function AboutPage() {
     <main className="relative min-h-screen overflow-hidden bg-background">
       <GradientDecorations />
       <div className="relative z-10">
-        <SiteHeader />
+        <SiteHeader solid />
 
         <div className="mx-auto flex max-w-7xl flex-col gap-16 px-4 py-8 md:gap-20 md:px-8 md:py-10">
           <section className="grid w-full overflow-hidden rounded-[2rem] border border-border bg-card shadow-lg shadow-foreground/5 md:grid-cols-2">
