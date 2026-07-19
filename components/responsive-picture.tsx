@@ -24,8 +24,10 @@ interface ResponsivePictureProps {
   name: string
   /** Override the WebP directory. Defaults to "/images/r". E.g. "/images/r/patents" */
   webpDir?: string
-  /** CSS classes forwarded to both <picture> and <img> */
+  /** Layout classes forwarded to both <picture> and <img> */
   className?: string
+  /** Visual-effect classes forwarded only to the inner <img> */
+  imgClassName?: string
   /** Inline styles forwarded to <img> only (e.g. objectPosition) */
   imgStyle?: React.CSSProperties
   /** If true, renders like Next.js fill — absolute inset-0 w-full h-full */
@@ -43,6 +45,7 @@ export function ResponsivePicture({
   name,
   webpDir = "/images/r",
   className = "",
+  imgClassName = "",
   imgStyle,
   fill = false,
   width,
@@ -63,6 +66,7 @@ export function ResponsivePicture({
     defaultObjectFit,
     fill ? "absolute inset-0 w-full h-full" : "",
     className,
+    imgClassName,
   ]
     .filter(Boolean)
     .join(" ")

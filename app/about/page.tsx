@@ -14,8 +14,9 @@ export const metadata: Metadata = {
 
 const imageFrameClass =
   "group relative min-h-80 overflow-hidden bg-muted md:min-h-[34rem]"
-const pictureClass =
-  "absolute inset-0 size-full transition-transform duration-700 ease-out motion-reduce:transition-none md:group-hover:scale-[1.025]"
+const pictureClass = "absolute inset-0 size-full"
+const pictureZoomClass =
+  "transition-transform duration-700 ease-out will-change-transform motion-reduce:transition-none md:group-hover:scale-[1.025]"
 const contentClass =
   "flex flex-col justify-center bg-card p-7 sm:p-10 md:min-h-[34rem] lg:p-14"
 const bodyClass =
@@ -87,9 +88,9 @@ export default function AboutPage() {
                 name="smartcardio-freedom"
                 alt="Человек использует прибор СмартКардио на природе"
                 className={pictureClass}
+                imgClassName={pictureZoomClass}
                 imgStyle={{ objectPosition: "42% center" }}
               />
-              <div className="pointer-events-none absolute inset-0 border-[10px] border-card/10" aria-hidden="true" />
             </div>
             <div className={contentClass}>
               <SectionHeading index="01">Наша философия</SectionHeading>
@@ -119,9 +120,9 @@ export default function AboutPage() {
                 name="smartcardio-exhibition"
                 alt="Представители СмартКардио обсуждают работу прибора на выставке"
                 className={pictureClass}
+                imgClassName={pictureZoomClass}
                 imgStyle={{ objectPosition: "center" }}
               />
-              <div className="pointer-events-none absolute inset-0 border-[10px] border-card/10" aria-hidden="true" />
             </div>
           </section>
 
@@ -131,9 +132,9 @@ export default function AboutPage() {
                 name="kirill-smartcardio"
                 alt="Кирилл работает над проектом СмартКардио"
                 className={pictureClass}
+                imgClassName={pictureZoomClass}
                 imgStyle={{ objectPosition: "center" }}
               />
-              <div className="pointer-events-none absolute inset-0 border-[10px] border-card/10" aria-hidden="true" />
             </div>
             <div className={contentClass}>
               <SectionHeading index="03">Контакты и реквизиты</SectionHeading>
