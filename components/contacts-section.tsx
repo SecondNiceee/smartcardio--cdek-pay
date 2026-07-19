@@ -23,7 +23,7 @@ export function ContactsSection() {
   return (
     <section
       id="contacts"
-      className="relative overflow-hidden bg-slate-900 py-16 md:py-24"
+      className="relative overflow-hidden bg-slate-900 py-12 md:py-16"
     >
       <div className="pointer-events-none absolute -left-32 top-1/4 h-72 w-72 rounded-full bg-brand-cyan/20 blur-3xl" aria-hidden="true" />
       <div className="pointer-events-none absolute -right-32 bottom-1/3 h-72 w-72 rounded-full bg-brand-teal/20 blur-3xl" aria-hidden="true" />
@@ -38,12 +38,12 @@ export function ContactsSection() {
           >
             support@smartcardio.ru
           </a>
-          <p className="mt-8 text-pretty text-xl font-medium text-white/90 md:text-2xl">
+          <p className="mt-6 text-pretty text-xl font-medium text-white/90 md:text-2xl">
             Присоединяйтесь к нам в социальных сетях!
           </p>
         </div>
 
-        <div className="mx-auto mt-10 flex items-start justify-center gap-12">
+        <div className="mx-auto mt-8 flex items-start justify-center gap-12">
           {socials.map((social) => (
             <a
               key={social.name}
