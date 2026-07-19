@@ -47,17 +47,6 @@ export default function AboutPage() {
 
         <div className="mx-auto flex max-w-7xl flex-col gap-16 px-4 py-8 md:gap-20 md:px-8 md:py-10">
           <section className="grid w-full overflow-hidden rounded-[2rem] border border-border bg-card shadow-lg shadow-foreground/5 md:grid-cols-2">
-            <div className={imageFrameClass}>
-              <ResponsivePicture
-                name="smartcardio-ecg-device"
-                alt="Прибор СмартКардио для регистрации показателей работы сердца"
-                loading="eager"
-                fetchPriority="high"
-                className={pictureClass}
-                imgClassName={pictureZoomClass}
-                imgStyle={{ objectPosition: "bottom" }}
-              />
-            </div>
             <div className={contentClass}>
               <div className="mb-7 flex flex-col gap-4">
                 <div className="flex items-center gap-3 text-sm font-semibold tracking-[0.2em] text-primary" aria-hidden="true">
@@ -73,6 +62,17 @@ export default function AboutPage() {
                 <p>Идея прибора появилась из реальной врачебной практики. Нарушения ритма сердца не всегда удаётся &quot;поймать&quot; во время рутинных обследований: человек может чувствовать перебои, сердцебиение или дискомфорт, но к моменту визита к врачу эпизод уже проходит.</p>
                 <p>Мы создали СмартКардио, чтобы у человека была возможность записывать показатели работы сердца в то время, когда он находится вне стен медицинских учреждений.</p>
               </div>
+            </div>
+            <div className={imageFrameClass}>
+              <ResponsivePicture
+                name="smartcardio-ecg-device"
+                alt="Прибор СмартКардио для регистрации показателей работы сердца"
+                loading="eager"
+                fetchPriority="high"
+                className={pictureClass}
+                imgClassName={pictureZoomClass}
+                imgStyle={{ objectPosition: "bottom" }}
+              />
             </div>
           </section>
           <section className="grid w-full overflow-hidden rounded-[2rem] border border-border bg-card shadow-lg shadow-foreground/5 md:grid-cols-2">
