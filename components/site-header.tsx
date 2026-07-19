@@ -81,7 +81,13 @@ export function SiteHeader({ solid = false }: { solid?: boolean }) {
         {/* Desktop CTA */}
         <CdekOrderDialog
           trigger={
-            <button className="hidden items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground shadow-sm transition-colors hover:bg-primary/90 md:inline-flex">
+            <button
+              className={`hidden items-center justify-center rounded-md px-4 py-2 text-sm font-medium shadow-sm transition-colors md:inline-flex ${
+                solid
+                  ? "bg-primary text-primary-foreground hover:bg-primary/90"
+                  : "bg-background text-foreground hover:bg-background/90"
+              }`}
+            >
               Заказать прибор
             </button>
           }
@@ -142,7 +148,11 @@ export function SiteHeader({ solid = false }: { solid?: boolean }) {
                   )
                   window.dispatchEvent(new Event("open-order-dialog"))
                 }}
-                className="block w-full rounded-md bg-primary px-4 py-2.5 text-center text-sm font-medium text-primary-foreground shadow-sm transition-colors hover:bg-primary/90"
+                className={`block w-full rounded-md px-4 py-2.5 text-center text-sm font-medium shadow-sm transition-colors ${
+                  solid
+                    ? "bg-primary text-primary-foreground hover:bg-primary/90"
+                    : "bg-background text-foreground hover:bg-background/90"
+                }`}
               >
                 Заказать прибор
               </button>
