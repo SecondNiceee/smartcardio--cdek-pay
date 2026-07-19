@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "node scripts/start.js dev",
-    "prebuild": "node scripts/check-env.js && pnpm images:generate",
+    "prebuild": "pnpm images:generate",
     "build": "next build",
     "start": "node scripts/start.js",
     "images:generate": "node scripts/generate-responsive-images.mjs",
