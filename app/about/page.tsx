@@ -16,7 +16,7 @@ const imageFrameClass =
   "group relative min-h-80 overflow-hidden bg-muted md:min-h-[34rem]"
 const pictureClass = "absolute inset-0 size-full"
 const pictureZoomClass =
-  "transition-transform duration-700 ease-out will-change-transform motion-reduce:transition-none md:group-hover:scale-[1.025]"
+  "transition-transform duration-700 ease-out will-change-transform md:group-hover:scale-[1.025]"
 const contentClass =
   "flex flex-col justify-center bg-card p-7 sm:p-10 md:min-h-[34rem] lg:p-14"
 const bodyClass =
