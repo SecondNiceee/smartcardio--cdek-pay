@@ -1,6 +1,7 @@
 "use client"
 
-import { useEffect, useState, type CSSProperties } from "react"
+import { useEffect, useState } from "react"
+import Image from "next/image"
 import Link from "next/link"
 import { useSearchParams } from "next/navigation"
 import { CheckCircle, XCircle, Loader2 } from "lucide-react"
@@ -115,28 +116,17 @@ export function CongratulationStatus() {
 
   return (
     <div className="relative flex w-full max-w-xl items-center justify-center">
-      <div className="congratulation-burst pointer-events-none fixed inset-0 z-20" aria-hidden="true">
-        <i />
-        {Array.from({ length: 32 }, (_, index) => {
-          const angle = (index / 32) * Math.PI * 2
-          const distance = 180 + (index % 4) * 32
+      <Image
+        src="/animations/confetti.gif"
+        alt=""
+        width={900}
+        height={460}
+        unoptimized
+        aria-hidden="true"
+        className="pointer-events-none fixed inset-x-0 bottom-0 z-0 h-auto w-full object-cover object-bottom"
+      />
 
-          return (
-            <span
-              key={index}
-              style={
-                {
-                  "--burst-x": `${Math.cos(angle) * distance}px`,
-                  "--burst-y": `${Math.sin(angle) * distance}px`,
-                  "--burst-delay": `${(index % 5) * 18}ms`,
-                } as CSSProperties
-              }
-            />
-          )
-        })}
-      </div>
-
-      <div className="congratulation-card relative z-10 flex w-full flex-col items-center gap-6 rounded-3xl border border-brand-teal/40 bg-congratulation p-8 shadow-2xl shadow-brand-teal/15 sm:p-12">
+      <div className="relative z-10 flex w-full flex-col items-center gap-6 rounded-3xl border border-brand-teal/40 bg-congratulation p-8 shadow-2xl shadow-brand-teal/15 sm:p-12">
         <div className="flex h-20 w-20 items-center justify-center rounded-full border border-brand-teal/30 bg-brand-teal/10">
           <CheckCircle className="h-11 w-11 text-brand-teal" strokeWidth={1.7} />
         </div>
