@@ -1,5 +1,3 @@
-import { ResponsivePicture } from "@/components/responsive-picture"
-
 const socials = [
   {
     name: "Научно-популярная медицина",
@@ -25,16 +23,10 @@ export function ContactsSection() {
   return (
     <section
       id="contacts"
-      className="relative bg-black py-16 md:py-24"
+      className="relative overflow-hidden bg-slate-900 py-16 md:py-24"
     >
-      <ResponsivePicture
-        name="footerBg"
-        alt=""
-        fill
-        className="object-cover object-center"
-        loading="lazy"
-      />
-      <div className="absolute inset-0 bg-black/80 pointer-events-none" aria-hidden="true" />
+      <div className="pointer-events-none absolute -left-32 top-1/4 h-72 w-72 rounded-full bg-brand-cyan/20 blur-3xl" aria-hidden="true" />
+      <div className="pointer-events-none absolute -right-32 bottom-1/3 h-72 w-72 rounded-full bg-brand-teal/20 blur-3xl" aria-hidden="true" />
       <div className="relative mx-auto max-w-7xl px-4 md:px-8">
         <div className="text-center">
           <h2 className="text-balance text-3xl font-bold tracking-tight text-white md:text-4xl">
