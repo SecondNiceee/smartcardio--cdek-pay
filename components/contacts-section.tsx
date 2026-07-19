@@ -1,5 +1,3 @@
-import { ResponsivePicture } from "@/components/responsive-picture"
-
 const socials = [
   {
     name: "Научно-популярная медицина",
@@ -27,14 +25,15 @@ export function ContactsSection() {
       id="contacts"
       className="relative overflow-hidden bg-black py-16 md:py-24"
     >
-      <ResponsivePicture
-        name="contact-section-photo"
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src="https://hebbkx1anhila5yf.public.blob.vercel-storage.com/%D0%9A%D0%BE%D0%BB%D1%8F_%D0%BD%D0%B0%20%D0%B3%D0%BE%D1%80%D0%B5.png-B1QanWNIFlTl1iEUWjb7QWuoR3twYq.jpeg"
         alt=""
-        fill
-        className="pointer-events-none"
-        imgClassName="opacity-55"
+        className="pointer-events-none absolute inset-0 h-full w-full object-cover"
+        loading="lazy"
+        decoding="async"
       />
-      <div className="pointer-events-none absolute inset-0 bg-black/45" aria-hidden="true" />
+      <div className="pointer-events-none absolute inset-0 bg-black/80" aria-hidden="true" />
       <div className="relative mx-auto max-w-7xl px-4 md:px-8">
         <div className="text-center">
           <h2 className="text-balance text-3xl font-bold tracking-tight text-white md:text-4xl">
