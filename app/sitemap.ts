@@ -8,13 +8,13 @@ export default function sitemap(): MetadataRoute.Sitemap {
   return [
     {
       url: siteUrl,
-      lastModified,
+      lastModified: new Date("2026-07-19"),
       changeFrequency: "weekly",
       priority: 1,
     },
     {
       url: `${siteUrl}/about`,
-      lastModified,
+      lastModified: new Date("2026-07-19"),
       changeFrequency: "monthly",
       priority: 0.7,
     },

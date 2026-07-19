@@ -5,10 +5,40 @@ import { ResponsivePicture } from "@/components/responsive-picture"
 import { SiteHeader } from "@/components/site-header"
 
 export const metadata: Metadata = {
-  title: "О компании",
-  description: "О российском проекте СмартКардио, его философии и развитии.",
+  title: "О компании и проекте СмартКардио®",
+  description:
+    "История российского проекта СмартКардио®: наша философия, разработка портативного беспроводного кардиографа и развитие технологий домашнего мониторинга сердца.",
   alternates: {
     canonical: "/about",
+  },
+  openGraph: {
+    type: "website",
+    locale: "ru_RU",
+    url: "/about",
+    siteName: "СмартКардио® — Беспроводной кардиограф",
+    title: "О компании и проекте СмартКардио®",
+    description:
+      "История, философия и развитие российского проекта СмартКардио® — портативного кардиографа для домашнего мониторинга сердца.",
+    images: [
+      {
+        url: "/images/smartcardioS1.webp",
+        width: 1200,
+        height: 630,
+        alt: "Российский портативный кардиограф СмартКардио®",
+        type: "image/webp",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "О компании и проекте СмартКардио®",
+    description:
+      "История, философия и развитие российского проекта портативного кардиографа СмартКардио®.",
+    images: ["/images/smartcardioS1.webp"],
+  },
+  robots: {
+    index: true,
+    follow: true,
   },
 }
 
