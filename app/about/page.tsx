@@ -54,17 +54,18 @@ export default function AboutPage() {
             className="object-cover"
             imgStyle={{ objectPosition: "center" }}
           />
-          <div className="absolute inset-0 bg-foreground/70" aria-hidden="true" />
+          <div className="absolute inset-0 bg-black/60" aria-hidden="true" />
+          <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-black/40" aria-hidden="true" />
 
-          <div className="relative mx-auto flex w-full max-w-7xl items-center justify-center px-4 py-24 text-center md:px-8 md:py-32">
+          <div className="relative z-10 mx-auto flex w-full max-w-7xl items-center justify-center px-4 py-24 text-center md:px-8 md:py-32">
             <div className="relative flex max-w-4xl flex-col items-center px-8 sm:px-16">
               <span
                 aria-hidden="true"
-                className="pointer-events-none absolute -right-4 -top-4 h-20 w-20 rounded-tr-[3rem] border-r-2 border-t-2 border-primary-foreground/40 sm:-right-10 sm:-top-10 sm:h-28 sm:w-28"
+                className="pointer-events-none absolute -right-4 -top-4 h-20 w-20 rounded-tr-[3rem] border-r-2 border-t-2 border-white/40 sm:-right-10 sm:-top-10 sm:h-28 sm:w-28"
               />
               <span
                 aria-hidden="true"
-                className="pointer-events-none absolute -bottom-4 -left-4 h-20 w-20 rounded-bl-[3rem] border-b-2 border-l-2 border-primary-foreground/40 sm:-bottom-10 sm:-left-10 sm:h-28 sm:w-28"
+                className="pointer-events-none absolute -bottom-4 -left-4 h-20 w-20 rounded-bl-[3rem] border-b-2 border-l-2 border-white/40 sm:-bottom-10 sm:-left-10 sm:h-28 sm:w-28"
               />
 
               <h1 className="max-w-4xl text-balance text-4xl font-bold leading-[1.05] tracking-tight text-primary-foreground sm:text-5xl md:text-6xl lg:text-7xl">
