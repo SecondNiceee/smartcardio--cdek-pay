@@ -44,7 +44,7 @@ export default function AboutPage() {
       <div className="relative z-10">
         <SiteHeader />
 
-        <section className="relative flex min-h-screen items-center justify-center overflow-hidden pt-24">
+        <section className="relative flex min-h-screen items-center justify-center overflow-hidden">
           <ResponsivePicture
             name="smartcardio-ecg-device"
             alt=""
@@ -57,7 +57,7 @@ export default function AboutPage() {
           <div className="absolute inset-0 bg-black/60" aria-hidden="true" />
           <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-black/40" aria-hidden="true" />
 
-          <div className="relative z-10 mx-auto flex w-full max-w-7xl items-center justify-center px-4 py-24 text-center md:px-8 md:py-32">
+          <div className="relative z-10 mx-auto flex w-full max-w-7xl items-center justify-center px-4 text-center md:px-8">
             <div className="relative flex max-w-4xl flex-col items-center px-8 sm:px-16">
               <span
                 aria-hidden="true"
