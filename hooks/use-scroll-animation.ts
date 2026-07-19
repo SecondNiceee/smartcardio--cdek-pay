@@ -24,17 +24,6 @@ export function useScrollAnimation({
   const [animationEnabled, setAnimationEnabled] = useState(false)
 
   useEffect(() => {
-    // Уважаем настройку пользователя «уменьшить движение» — анимацию не запускаем
-    const prefersReducedMotion =
-      typeof window !== "undefined" &&
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches
-
-    if (prefersReducedMotion) {
-      setIsVisible(true)
-      setHasAnimated(true)
-      return
-    }
-
     setAnimationEnabled(true)
   }, [])
 

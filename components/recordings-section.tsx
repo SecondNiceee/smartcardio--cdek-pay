@@ -120,7 +120,7 @@ export function RecordingsSection() {
                                   <img
                                       src={slide.src}
                                       alt={slide.caption || ""}
-                                      className="transition-transform duration-700 ease-out will-change-transform group-hover:scale-105 motion-reduce:transition-none"
+                                      className="transition-transform duration-700 ease-out will-change-transform group-hover:scale-105"
                                       loading={i === 0 ? "eager" : "lazy"}
                                       fetchPriority={i === 0 ? "high" : undefined}
                                   />
