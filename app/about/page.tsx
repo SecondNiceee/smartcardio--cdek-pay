@@ -62,17 +62,17 @@ export default function AboutPage() {
             <div className="relative flex max-w-4xl flex-col items-center px-8 sm:px-16">
               <span
                 aria-hidden="true"
-                className="pointer-events-none absolute -right-4 -top-4 h-20 w-20 rounded-tr-[3rem] border-r-2 border-t-2 border-white/40 sm:-right-10 sm:-top-10 sm:h-28 sm:w-28"
+                className="pointer-events-none absolute -right-10 -top-10 hidden h-28 w-28 rounded-tr-[3rem] border-r-2 border-t-2 border-white/40 sm:block"
               />
               <span
                 aria-hidden="true"
-                className="pointer-events-none absolute -bottom-4 -left-4 h-20 w-20 rounded-bl-[3rem] border-b-2 border-l-2 border-white/40 sm:-bottom-10 sm:-left-10 sm:h-28 sm:w-28"
+                className="pointer-events-none absolute -bottom-10 -left-10 hidden h-28 w-28 rounded-bl-[3rem] border-b-2 border-l-2 border-white/40 sm:block"
               />
 
               <h1 className="max-w-4xl text-balance text-4xl font-bold leading-[1.05] tracking-tight text-primary-foreground sm:text-5xl md:text-6xl lg:text-7xl">
                 О СмартКардио
               </h1>
-              <div className="mt-6 flex max-w-3xl flex-col gap-5 text-pretty text-base leading-relaxed text-primary-foreground/85 sm:text-lg md:text-xl">
+              <div className="mt-10 flex max-w-3xl flex-col gap-5 text-pretty text-base leading-relaxed text-primary-foreground/85 sm:mt-6 sm:text-lg md:text-xl">
                 <p>СмартКардио - российский проект, созданный на стыке клинической кардиологии и инженерной разработки.</p>
                 <p>Идея прибора появилась из реальной врачебной практики. Нарушения ритма сердца не всегда удаётся &quot;поймать&quot; во время рутинных обследований: человек может чувствовать перебои, сердцебиение или дискомфорт, но к моменту визита к врачу эпизод уже проходит.</p>
                 <p>Мы создали СмартКардио, чтобы у человека была возможность записывать показатели работы сердца в то время, когда он находится вне стен медицинских учреждений.</p>
