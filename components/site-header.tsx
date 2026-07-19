@@ -13,7 +13,7 @@ const navItems = [
   { label: "СМИ о нас", href: "/pdf/press202606.pdf" },
 ]
 
-export function SiteHeader() {
+export function SiteHeader({ solid = false }: { solid?: boolean }) {
   const [open, setOpen] = useState(false)
   const [orderOpen, setOrderOpen] = useState(false)
 
@@ -27,7 +27,7 @@ export function SiteHeader() {
   }
 
   return (
-    <header className="absolute inset-x-0 top-0 z-50">
+    <header className={solid ? "relative z-50 bg-black" : "absolute inset-x-0 top-0 z-50"}>
       <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-5 md:px-8">
         {/* Logo */}
         <a href="/" className="flex items-center gap-3">
