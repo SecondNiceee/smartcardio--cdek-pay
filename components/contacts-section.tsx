@@ -33,7 +33,7 @@ export function ContactsSection() {
         loading="lazy"
         decoding="async"
       />
-      <div className="pointer-events-none absolute inset-0 bg-black/80" aria-hidden="true" />
+      <div className="pointer-events-none absolute inset-0 bg-black/50" aria-hidden="true" />
       <div className="relative mx-auto max-w-7xl px-4 md:px-8">
         <div className="text-center">
           <h2 className="text-balance text-3xl font-bold tracking-tight text-white md:text-4xl">
