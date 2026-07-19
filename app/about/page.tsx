@@ -53,9 +53,9 @@ export default function AboutPage() {
             loading="eager"
             fetchPriority="high"
             className="object-cover"
-            imgStyle={{ objectPosition: "center" }}
+            imgStyle={{ objectPosition: "bottom" }}
           />
-          <div className="absolute inset-0 bg-black/60" aria-hidden="true" />
+          <div className="absolute inset-0 bg-black/70" aria-hidden="true" />
           <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-black/40" aria-hidden="true" />
 
           <div className="relative z-10 mx-auto flex w-full max-w-7xl items-center justify-center px-4 text-center md:px-8">
