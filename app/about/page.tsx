@@ -45,43 +45,36 @@ export default function AboutPage() {
       <div className="relative z-10">
         <SiteHeader />
 
-        <section className="relative flex min-h-screen items-center justify-center overflow-hidden">
-          <ResponsivePicture
-            name="smartcardio-ecg-device"
-            alt=""
-            fill
-            loading="eager"
-            fetchPriority="high"
-            className="object-cover"
-            imgStyle={{ objectPosition: "bottom" }}
-          />
-          <div className="absolute inset-0 bg-black/70" aria-hidden="true" />
-          <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-black/40" aria-hidden="true" />
-
-          <div className="relative z-10 mx-auto flex w-full max-w-7xl items-center justify-center px-4 text-center md:px-8">
-            <div className="relative flex max-w-4xl flex-col items-center px-8 sm:px-16">
-              <span
-                aria-hidden="true"
-                className="pointer-events-none absolute -right-10 -top-10 hidden h-28 w-28 rounded-tr-[3rem] border-r-2 border-t-2 border-white/40 sm:block"
+        <div className="mx-auto flex max-w-7xl flex-col gap-16 px-4 py-8 md:gap-20 md:px-8 md:py-10">
+          <section className="grid w-full overflow-hidden rounded-[2rem] border border-border bg-card shadow-lg shadow-foreground/5 md:grid-cols-2">
+            <div className={imageFrameClass}>
+              <ResponsivePicture
+                name="smartcardio-ecg-device"
+                alt="Прибор СмартКардио для регистрации показателей работы сердца"
+                loading="eager"
+                fetchPriority="high"
+                className={pictureClass}
+                imgClassName={pictureZoomClass}
+                imgStyle={{ objectPosition: "bottom" }}
               />
-              <span
-                aria-hidden="true"
-                className="pointer-events-none absolute -bottom-10 -left-10 hidden h-28 w-28 rounded-bl-[3rem] border-b-2 border-l-2 border-white/40 sm:block"
-              />
-
-              <h1 className="max-w-4xl text-balance text-4xl font-bold leading-[1.05] tracking-tight text-primary-foreground sm:text-5xl md:text-6xl lg:text-7xl">
-                О СмартКардио
-              </h1>
-              <div className="mt-10 flex max-w-3xl flex-col gap-5 text-pretty text-base leading-relaxed text-primary-foreground/85 sm:mt-6 sm:text-lg md:text-xl">
+            </div>
+            <div className={contentClass}>
+              <div className="mb-7 flex flex-col gap-4">
+                <div className="flex items-center gap-3 text-sm font-semibold tracking-[0.2em] text-primary" aria-hidden="true">
+                  <span>01</span>
+                  <span className="h-px w-10 bg-primary/40" />
+                </div>
+                <h1 className="max-w-lg text-balance text-3xl font-bold tracking-tight text-foreground md:text-4xl">
+                  О СмартКардио
+                </h1>
+              </div>
+              <div className={bodyClass}>
                 <p>СмартКардио - российский проект, созданный на стыке клинической кардиологии и инженерной разработки.</p>
                 <p>Идея прибора появилась из реальной врачебной практики. Нарушения ритма сердца не всегда удаётся &quot;поймать&quot; во время рутинных обследований: человек может чувствовать перебои, сердцебиение или дискомфорт, но к моменту визита к врачу эпизод уже проходит.</p>
                 <p>Мы создали СмартКардио, чтобы у человека была возможность записывать показатели работы сердца в то время, когда он находится вне стен медицинских учреждений.</p>
               </div>
             </div>
-          </div>
-        </section>
-
-        <div className="mx-auto flex max-w-7xl flex-col gap-16 px-4 py-8 md:gap-20 md:px-8 md:py-10">
+          </section>
           <section className="grid w-full overflow-hidden rounded-[2rem] border border-border bg-card shadow-lg shadow-foreground/5 md:grid-cols-2">
             <div className={imageFrameClass}>
               <ResponsivePicture
@@ -93,7 +86,7 @@ export default function AboutPage() {
               />
             </div>
             <div className={contentClass}>
-              <SectionHeading index="01">Наша философия</SectionHeading>
+              <SectionHeading index="02">Наша философия</SectionHeading>
               <div className={bodyClass}>
                 <p>Философия СмартКардио - бережное отношение ко времени человека.</p>
                 <p>Это касается всех этапов работы: быстрой записи показателей, удобной передачи данных врачу, понятного приложения и простой логистики без лишних этапов ожидания. </p>
@@ -104,7 +97,7 @@ export default function AboutPage() {
 
           <section className="grid w-full overflow-hidden rounded-[2rem] border border-border bg-card shadow-lg shadow-foreground/5 md:grid-cols-2">
             <div className={`${contentClass} order-2 md:order-1`}>
-              <SectionHeading index="02">Развитие проекта</SectionHeading>
+              <SectionHeading index="03">Развитие проекта</SectionHeading>
               <div className={bodyClass}>
                 <p>СмартКардио является партнёром Московского инновационного кластера и принимает участие в образовательных и отраслевых мероприятиях города Москвы.</p>
                 <p>Мы развиваем СмартКардио как российскую технологическую платформу, объединяющую портативную регистрацию показателей, мобильное приложение, взаимодействие с врачами, телемедицинские и исследовательские направления.</p>
@@ -137,7 +130,7 @@ export default function AboutPage() {
               />
             </div>
             <div className={contentClass}>
-              <SectionHeading index="03">Контакты и реквизиты</SectionHeading>
+              <SectionHeading index="04">Контакты и реквизиты</SectionHeading>
               <div className={bodyClass}>
                 <p>
                   По вопросам заказов, гарантии и технической поддержки<br />
