@@ -79,10 +79,14 @@ export function CdekOrderDialog({
         ym?: (counterId: number, method: "hit", url: string, options: { title: string; referer: string }) => void
       }).ym
 
-      metrika?.(91617395, "hit", window.location.href, {
-        title: "Оформление заказа СмартКардио",
-        referer: `${window.location.origin}${window.location.pathname}${window.location.search}`,
-      })
+      const counterId = Number(process.env.NEXT_PUBLIC_YANDEX_METRIKA_ID)
+
+      if (Number.isFinite(counterId)) {
+        metrika?.(counterId, "hit", window.location.href, {
+          title: "Оформление заказа СмартКардио",
+          referer: `${window.location.origin}${window.location.pathname}${window.location.search}`,
+        })
+      }
     }
 
     syncDialogWithHash()
