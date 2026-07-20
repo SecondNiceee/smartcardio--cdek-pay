@@ -72,13 +72,26 @@ export function CdekOrderDialog({
       setOpen(window.location.hash === "#order")
     }
 
+    const openDialogAndTrackPageView = () => {
+      syncDialogWithHash()
+
+      const metrika = (window as Window & {
+        ym?: (counterId: number, method: "hit", url: string, options: { title: string; referer: string }) => void
+      }).ym
+
+      metrika?.(91617395, "hit", window.location.href, {
+        title: "Оформление заказа СмартКардио",
+        referer: `${window.location.origin}${window.location.pathname}${window.location.search}`,
+      })
+    }
+
     syncDialogWithHash()
     window.addEventListener("hashchange", syncDialogWithHash)
-    window.addEventListener("open-order-dialog", syncDialogWithHash)
+    window.addEventListener("open-order-dialog", openDialogAndTrackPageView)
 
     return () => {
       window.removeEventListener("hashchange", syncDialogWithHash)
-      window.removeEventListener("open-order-dialog", syncDialogWithHash)
+      window.removeEventListener("open-order-dialog", openDialogAndTrackPageView)
     }
   }, [isControlled])
 
