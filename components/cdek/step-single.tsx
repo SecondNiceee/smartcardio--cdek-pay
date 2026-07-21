@@ -317,6 +317,7 @@ export function StepSingle({
   const canSubmit =
     !!data.name.trim() &&
     isValidRuPhone(data.phone) &&
+    !!data.email.trim() &&
     !!data.cityCode &&
     !!deliveryType &&
     deliveryReady &&
@@ -378,13 +379,16 @@ export function StepSingle({
       </div>
 
       <div className="flex flex-col gap-1.5">
-        <Label htmlFor="cdek-email">E-mail</Label>
+        <Label htmlFor="cdek-email">
+          E-mail <span className="text-destructive">*</span>
+        </Label>
         <Input
           id="cdek-email"
           type="email"
           value={data.email}
           onChange={(e) => onChange({ email: e.target.value })}
           placeholder="you@example.com"
+          required
         />
       </div>
 
