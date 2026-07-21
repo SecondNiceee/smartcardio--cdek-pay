@@ -26,13 +26,21 @@ export function CongratulationStatus() {
     }
 
     let attempts = 0
-    let timer: ReturnType<typeof setTimeout>
+    let timer: ReturnType<typeof setTimeout> | undefined
+    let controller: AbortController | undefined
     let cancelled = false
 
     async function poll() {
       attempts += 1
+      controller = new AbortController()
+
       try {
-        const res = await fetch(`/api/cdek-pay/status?order_id=${orderId}`, { cache: "no-store" })
+        const res = await fetch(`/api/cdek-pay/status?order_id=${orderId}`, {
+          cache: "no-store",
+          signal: controller.signal,
+        })
+        if (!res.ok) throw new Error(`Status request failed: ${res.status}`)
+
         const json = (await res.json()) as { status?: string }
         if (cancelled) return
 
@@ -45,22 +53,25 @@ export function CongratulationStatus() {
           setView("failed")
           return
         }
-      } catch {
-        // игнорируем — попробуем ещё раз
+      } catch (error) {
+        if (cancelled || (error instanceof DOMException && error.name === "AbortError")) return
+        // Временная сетевая ошибка не должна останавливать проверку.
       }
 
-      // status pending — ждём вебхук, опрашиваем до ~30 секунд
-      if (attempts < 15) {
-        timer = setTimeout(poll, 2000)
-      } else {
-        setView("processing")
-      }
+      if (cancelled) return
+
+      // После первых ~30 секунд продолжаем проверять реже и показываем,
+      // что обработка занимает больше времени. Опрос остановится только
+      // при конечном статусе или уходе пользователя со страницы.
+      if (attempts >= 15) setView("processing")
+      timer = setTimeout(poll, attempts < 15 ? 2000 : 10000)
     }
 
     poll()
     return () => {
       cancelled = true
-      clearTimeout(timer)
+      if (timer) clearTimeout(timer)
+      controller?.abort()
     }
   }, [failedParam])
 
