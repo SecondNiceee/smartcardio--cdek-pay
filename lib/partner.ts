@@ -50,11 +50,14 @@ export async function findPromocodeByCode(code: string): Promise<ValidatedPromoc
 }
 
 /**
- * Помечает промокод использованным через Partner API.
- * Возвращает true при успехе. Не бросает исключение — ошибка промокода
- * не должна ломать создание заказа доставки (заказ уже оплачен).
+ * Регистрирует продажу по промокоду через Partner API.
+ * Это единый серверный эквивалент increaseSales/incrementSales для обычных
+ * заказов и заказов, оплаченных через CDEK Pay.
+ *
+ * Возвращает true при успехе. Не бросает исключение — ошибка Partner API
+ * не должна ломать создание уже оплаченного заказа доставки.
  */
-export async function markPromocodeUsed(promocodeId: string): Promise<boolean> {
+export async function incrementSales(promocodeId: string): Promise<boolean> {
   const partnerApi = process.env.PARTNER_API
   const apiKey = process.env.X_API_KEY
 
@@ -78,7 +81,7 @@ export async function markPromocodeUsed(promocodeId: string): Promise<boolean> {
     log("[partner] промокод " + promocodeId + " отмечен использованным")
     return true
   } catch (err) {
-    logerr2("[partner] markPromocodeUsed failed:", err)
+    logerr2("[partner] incrementSales failed:", err)
     return false
   }
 }

@@ -2,7 +2,7 @@ import "server-only"
 import { createOrder, type CdekOrderRequest } from "@/lib/cdek"
 import { getShipmentPoint } from "@/lib/cdek-config"
 import { claimForFulfillment, getDraftOrder, updateOrderStatus } from "@/lib/db"
-import { markPromocodeUsed } from "@/lib/partner"
+import { incrementSales } from "@/lib/partner"
 import { log, logerr, logerr2 } from "lib/utils"
 
 export interface FulfillResult {
@@ -72,9 +72,10 @@ export async function fulfillPaidOrder(orderId: number, paymentId?: number): Pro
     await updateOrderStatus(orderId, "fulfilled", { paymentId, cdekOrderUuid: uuid })
     log("[fulfill] заказ доставки создан для order_id " + orderId + ", uuid " + uuid)
 
-    // Промокод отмечаем ПОСЛЕ успешного создания заказа (не критично при ошибке)
+    // Продажу по промокоду регистрируем только после успешной оплаты
+    // и создания доставки. Повторный webhook сюда не попадёт благодаря status=fulfilled.
     if (draft.promocode_id) {
-      await markPromocodeUsed(draft.promocode_id)
+      await incrementSales(draft.promocode_id)
     }
 
     return { status: "fulfilled", uuid }
