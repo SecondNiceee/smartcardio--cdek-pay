@@ -769,20 +769,39 @@ export function StepSingle({
         </span>
       </div>
 
-      {/* Согласие */}
-      <div className="flex items-start gap-3">
-        <Checkbox
-          id="cdek-consent"
-          checked={data.consent}
-          onCheckedChange={(v) => onChange({ consent: v === true })}
-          className="mt-0.5"
-        />
-        <Label
-          htmlFor="cdek-consent"
-          className="text-sm font-normal leading-relaxed text-muted-foreground"
-        >
-          Даю согласие на обработку персональных данных
-        </Label>
+      {/* Согласия */}
+      <div className="flex flex-col gap-3">
+        <div className="flex items-start gap-3">
+          <Checkbox
+            id="cdek-consent"
+            checked={data.consent}
+            onCheckedChange={(v) => onChange({ consent: v === true })}
+            className="mt-0.5"
+          />
+          <Label
+            htmlFor="cdek-consent"
+            className="text-sm font-normal leading-relaxed text-muted-foreground"
+          >
+            Даю согласие на обработку персональных данных
+          </Label>
+        </div>
+
+        <div className="flex items-start gap-3">
+          <Checkbox
+            id="cdek-marketing-consent"
+            checked={data.marketingConsent}
+            onCheckedChange={(v) => onChange({ marketingConsent: v === true })}
+            className="mt-0.5"
+          />
+          <Label
+            htmlFor="cdek-marketing-consent"
+            className="text-sm font-normal leading-relaxed text-muted-foreground"
+          >
+            Я согласен(на) получать на указанный адрес электронной почты новости СмартКардио,
+            информацию об акциях, специальных предложениях и новых продуктах. Я могу отказаться
+            от рассылки в любое время по ссылке в письме.
+          </Label>
+        </div>
       </div>
 
       {error && (

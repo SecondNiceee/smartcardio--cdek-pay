@@ -35,6 +35,7 @@ const INITIAL_FORM: FormData = {
   regionCode: 0,
   comment: "",
   consent: true,
+  marketingConsent: false,
 }
 
 // ─── Main component ───────────────────────────────────────────────────────────

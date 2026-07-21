@@ -7,6 +7,7 @@ export interface FormData {
   regionCode: number
   comment: string
   consent: boolean
+  marketingConsent: boolean
 }
 
 export interface PvzLocation {
