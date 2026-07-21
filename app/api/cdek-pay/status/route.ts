@@ -31,17 +31,30 @@ export async function GET(req: NextRequest) {
       return NextResponse.json({ status: "fulfilled", uuid: draft.cdek_order_uuid })
     }
 
-    // Fallback: если вебхук ещё не пришёл, спросим API CDEK Pay напрямую
+    // Fallback: если вебхук ещё не пришёл, спросим API CDEK Pay напрямую.
+    // Для processing повторяем идемпотентный fulfillment: активный обработчик
+    // сохранит lock, а зависший заказ сможет восстановиться после stale-окна в БД.
+    let shouldFulfill = draft.status === "processing"
     if (draft.status === "pending") {
-      const paid = await isCdekPayOrderPaid(orderId)
-      if (paid) {
-        const result = await fulfillPaidOrder(orderId)
-        return NextResponse.json({ status: result.status === "already" ? "fulfilled" : result.status, uuid: result.uuid })
-      }
-      return NextResponse.json({ status: "pending" })
+      shouldFulfill = await isCdekPayOrderPaid(orderId)
     }
 
-    return NextResponse.json({ status: draft.status, error: draft.error ?? undefined })
+    if (shouldFulfill) {
+      await fulfillPaidOrder(orderId)
+
+      // `already` может означать не завершение, а проигранную гонку вебхуку.
+      // Поэтому клиенту возвращаем только фактический статус из БД.
+      draft = await getDraftOrder(orderId)
+      if (!draft) {
+        return NextResponse.json({ status: "not_found" })
+      }
+    }
+
+    return NextResponse.json({
+      status: draft.status,
+      uuid: draft.status === "fulfilled" ? (draft.cdek_order_uuid ?? undefined) : undefined,
+      error: draft.error ?? undefined,
+    })
   } catch (err) {
     logerr2("[cdek-pay/status]", err)
     return NextResponse.json({ error: "Ошибка проверки статуса" }, { status: 500 })
