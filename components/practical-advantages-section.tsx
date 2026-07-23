@@ -169,7 +169,7 @@ function ResearchDialog() {
           Научные доказательства
         </Button>
       </DialogTrigger>
-      <DialogContent className="max-h-[92vh] min-w-0 overflow-x-hidden overflow-y-auto p-5 sm:max-w-4xl md:p-8">
+      <DialogContent className="h-dvh max-h-dvh min-w-0 max-w-full overflow-x-hidden overflow-y-auto rounded-none border-0 p-5 sm:h-auto sm:max-h-[92vh] sm:max-w-4xl sm:rounded-lg sm:border md:p-8">
         <DialogHeader>
           <DialogTitle className="text-balance text-xl leading-snug md:text-2xl">
             Научные доказательства
@@ -183,11 +183,21 @@ function ResearchDialog() {
             {researchPapers.map((paper) => (
               <CarouselItem key={paper.href} className="min-w-0">
                 <div className="flex min-w-0 flex-col gap-3">
-                  <iframe
-                    src={`${paper.href}#toolbar=0&navpanes=0&scrollbar=0&view=FitH&zoom=page-width`}
-                    title={`Превью: ${paper.title}`}
-                    className="h-[52vh] min-w-0 w-full rounded-xl border bg-muted"
-                  />
+                  <div className="relative h-[52vh] min-w-0 w-full overflow-hidden rounded-xl border bg-muted">
+                    <iframe
+                      src={`${paper.href}#toolbar=0&navpanes=0&scrollbar=0&view=FitH&zoom=page-width`}
+                      title={`Превью: ${paper.title}`}
+                      className="size-full pointer-events-none"
+                    />
+                    <a
+                      href={paper.href}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="absolute inset-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
+                    >
+                      <span className="sr-only">Открыть {paper.title} в новой вкладке</span>
+                    </a>
+                  </div>
                   <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                     <p className="font-medium text-foreground">{paper.title}</p>
                     <Button asChild variant="outline" size="sm">
