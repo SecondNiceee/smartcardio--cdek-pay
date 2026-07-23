@@ -29,7 +29,7 @@ function EcgComparison() {
 
   return (
     <div
-      className="relative aspect-[4/5] w-full touch-none select-none overflow-hidden rounded-2xl bg-background shadow-xl ring-1 ring-border"
+      className="relative w-full touch-none select-none overflow-hidden rounded-2xl bg-background shadow-xl ring-1 ring-border"
       onPointerMove={updatePosition}
       onPointerDown={(event) => {
         event.currentTarget.setPointerCapture(event.pointerId)
@@ -41,7 +41,7 @@ function EcgComparison() {
       <img
         src="/images/before.png"
         alt="До: запись ЭКГ только в I отведении"
-        className="absolute inset-0 size-full object-cover object-top"
+        className="block h-auto w-full"
         draggable={false}
       />
       <div
@@ -51,7 +51,7 @@ function EcgComparison() {
         <img
           src="/images/after.png"
           alt="После: запись ЭКГ в шести отведениях"
-          className="absolute inset-0 size-full object-cover object-top"
+          className="absolute inset-0 size-full"
           draggable={false}
         />
       </div>
@@ -143,7 +143,7 @@ export function PracticalAdvantagesSection() {
             <DetailsDialog />
           </div>
 
-          <div className="w-full max-w-lg flex-1">
+          <div className="w-full max-w-sm flex-1">
             <EcgComparison />
             <p className="mt-4 text-center text-sm text-slate-300">
               Наведите курсор или проведите пальцем, чтобы сравнить записи
