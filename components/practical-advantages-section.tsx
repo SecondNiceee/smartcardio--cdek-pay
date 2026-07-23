@@ -132,14 +132,14 @@ export function PracticalAdvantagesSection() {
         </div>
 
         <div className="mt-10 flex flex-col items-center gap-10 lg:flex-row lg:items-center lg:gap-10">
-          <div className="relative flex w-full flex-col items-start gap-6 px-8 py-8 sm:px-12 sm:py-10 lg:min-w-0 lg:flex-[3]">
+          <div className="relative flex w-full flex-col items-start gap-6 px-8 py-8 sm:px-12 sm:py-10 lg:min-w-0 lg:flex-[2.8]">
             <span
               aria-hidden="true"
-              className="pointer-events-none absolute -left-1 -top-1 size-20 rounded-tl-[2rem] border-l-2 border-t-2 border-brand-teal shadow-[-8px_-8px_24px_-12px] shadow-brand-teal sm:size-24"
+              className="pointer-events-none absolute -left-1 -top-1 size-20 rounded-tl-[2rem] border-l-2 border-t-2 border-brand-teal drop-shadow-[-8px_-8px_8px] drop-shadow-brand-teal sm:size-24"
             />
             <span
               aria-hidden="true"
-              className="pointer-events-none absolute -bottom-1 -right-1 size-20 rounded-br-[2rem] border-b-2 border-r-2 border-brand-cyan shadow-[8px_8px_24px_-12px] shadow-brand-cyan sm:size-24"
+              className="pointer-events-none absolute -bottom-1 -right-1 size-20 rounded-br-[2rem] border-b-2 border-r-2 border-brand-cyan drop-shadow-[8px_8px_8px] drop-shadow-brand-cyan sm:size-24"
             />
 
             <h3 className="text-balance text-2xl font-semibold leading-tight text-white md:text-3xl">
