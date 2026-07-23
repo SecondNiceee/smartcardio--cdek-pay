@@ -1,7 +1,7 @@
 "use client"
 
 import { useCallback, useState, type PointerEvent } from "react"
-import { Activity, MoveHorizontal } from "lucide-react"
+import { Activity, LoaderCircle, MoveHorizontal } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import {
   Dialog,
@@ -156,6 +156,39 @@ function DetailsDialog() {
   )
 }
 
+function PdfPreview({ href, title }: { href: string; title: string }) {
+  const [isLoading, setIsLoading] = useState(true)
+
+  return (
+    <div className="relative h-[52vh] min-w-0 w-full overflow-hidden rounded-xl border bg-muted">
+      {isLoading && (
+        <div
+          className="absolute inset-0 z-10 flex items-center justify-center bg-muted"
+          role="status"
+          aria-label="Загрузка PDF"
+        >
+          <LoaderCircle className="size-8 animate-spin text-primary" aria-hidden="true" />
+          <span className="sr-only">Загрузка PDF</span>
+        </div>
+      )}
+      <iframe
+        src={`${href}#toolbar=0&navpanes=0&scrollbar=0&view=FitH&zoom=page-width`}
+        title={`Превью: ${title}`}
+        className="pointer-events-none size-full"
+        onLoad={() => setIsLoading(false)}
+      />
+      <a
+        href={href}
+        target="_blank"
+        rel="noreferrer"
+        className="absolute inset-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
+      >
+        <span className="sr-only">Открыть {title} в новой вкладке</span>
+      </a>
+    </div>
+  )
+}
+
 function ResearchDialog() {
   return (
     <Dialog>
@@ -181,21 +214,7 @@ function ResearchDialog() {
             {researchPapers.map((paper) => (
               <CarouselItem key={paper.href} className="min-w-0">
                 <div className="flex min-w-0 flex-col gap-3">
-                  <div className="relative h-[52vh] min-w-0 w-full overflow-hidden rounded-xl border bg-muted">
-                    <iframe
-                      src={`${paper.href}#toolbar=0&navpanes=0&scrollbar=0&view=FitH&zoom=page-width`}
-                      title={`Превью: ${paper.title}`}
-                      className="size-full pointer-events-none"
-                    />
-                    <a
-                      href={paper.href}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="absolute inset-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
-                    >
-                      <span className="sr-only">Открыть {paper.title} в новой вкладке</span>
-                    </a>
-                  </div>
+                  <PdfPreview href={paper.href} title={paper.title} />
                   <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                     <p className="font-medium text-foreground">{paper.title}</p>
                     <Button asChild variant="outline" size="sm">
@@ -268,7 +287,7 @@ export function PracticalAdvantagesSection() {
                 В результате врач видит один и тот же эпизод сразу в нескольких взаимосвязанных проекциях, может сравнить форму комплексов в разных отведениях и получает больше данных для оценки записи.
               </p>
             </div>
-            <div className="flex flex-col items-center gap-3 sm:flex-row sm:flex-wrap sm:items-start">
+            <div className="mx-auto flex flex-col gap-3 sm:flex-row sm:flex-wrap">
               <DetailsDialog />
               <ResearchDialog />
             </div>
