@@ -21,10 +21,31 @@ import {
 import { useScrollAnimation } from "@/hooks/use-scroll-animation"
 
 const researchPapers = [
-  { title: "Научное исследование 1", href: "/pdf/search1.pdf" },
-  { title: "Научное исследование 2", href: "/pdf/search2pdf" },
-  { title: "Научное исследование 3", href: "/pdf/search3.pdf" },
-  { title: "Научное исследование 4", href: "/pdf/search4.pdf" },
+  {
+    title:
+      "При изучении более, чем 2000 ЭКГ было показано, что портативная шестиканальная ЭКГ репрезентативна для оценки интервала QT.",
+    href: "/pdf/research1.pdf",
+  },
+  {
+    title:
+      "В исследовании с участием 220 пациентов продемонстрировано, что шестиканальная запись ЭКГ более информативна для выявления фибрилляции и, особенно, трепетания предсердий по сравнению с одноканальной записью.",
+    href: "/pdf/research2.pdf",
+  },
+  {
+    title:
+      "В исследовании с участием 249 человек выявлено, что шестиканальная ЭКГ позволяет более точнее дифференцировать экстрасистолию и фибрилляцию предсердий, чем одноканальная ЭКГ или анализ пульсовой волны.",
+    href: "/pdf/research3.pdf",
+  },
+  {
+    title:
+      "В международном экспертном консенсусе отмечено, что многоканальная ЭКГ значительно превосходит одноканальную запись для определения происхождения аритмии, а также отличия нарушения ритма от артефактов.",
+    href: "/pdf/research4.pdf",
+  },
+  {
+    title:
+      "Шестиканальная ЭКГ превосходит по диагностической точности одноканальную запись, и сопоставима с 12-канальной ЭКГ.",
+    href: "/pdf/research5.pdf",
+  },
 ] as const
 
 const details = [
@@ -143,7 +164,7 @@ function ResearchDialog() {
             Листайте публикации стрелками или жестом. PDF можно открыть отдельно.
           </DialogDescription>
         </DialogHeader>
-        <Carousel opts={{ loop: true }} className="mx-auto w-[calc(100%-5rem)]">
+        <Carousel opts={{ loop: true }} className="mx-auto w-full px-10">
           <CarouselContent>
             {researchPapers.map((paper) => (
               <CarouselItem key={paper.href}>
@@ -165,8 +186,14 @@ function ResearchDialog() {
               </CarouselItem>
             ))}
           </CarouselContent>
-          <CarouselPrevious aria-label="Предыдущая публикация" />
-          <CarouselNext aria-label="Следующая публикация" />
+          <CarouselPrevious
+            aria-label="Предыдущая публикация"
+            className="left-0"
+          />
+          <CarouselNext
+            aria-label="Следующая публикация"
+            className="right-0"
+          />
         </Carousel>
       </DialogContent>
     </Dialog>
