@@ -95,7 +95,7 @@ function DetailsDialog() {
         <ol className="flex flex-col gap-4">
           {details.map((item, index) => (
             <li key={item} className="flex gap-4 rounded-xl bg-muted p-4">
-              <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-primary font-semibold text-primary-foreground">
+              <span className="flex size-8 shrink-0 items-center justify-center rounded-full bg-brand-teal font-semibold text-slate-950">
                 {index + 1}
               </span>
               <p className="pt-1 text-pretty leading-relaxed text-foreground">{item}</p>
