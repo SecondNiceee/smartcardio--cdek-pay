@@ -3,7 +3,6 @@
 import { useState } from "react"
 import Image from "next/image"
 import { X, Menu } from "lucide-react"
-import { DownloadDialog } from "@/components/download-dialog"
 import { CdekOrderDialog } from "@/components/cdek-order-dialog"
 
 const navItems = [
@@ -69,13 +68,12 @@ export function SiteHeader({ solid = false }: { solid?: boolean }) {
               {item.label}
             </a>
           ))}
-          <DownloadDialog
-            trigger={
-              <button className={`text-base font-medium transition-colors ${navLinkClass}`}>
-                Приложение
-              </button>
-            }
-          />
+          <a
+            href="/app-download"
+            className={`text-base font-medium transition-colors ${navLinkClass}`}
+          >
+            Приложение
+          </a>
         </nav>
 
         {/* Desktop CTA */}
@@ -130,13 +128,13 @@ export function SiteHeader({ solid = false }: { solid?: boolean }) {
                 </a>
               )
             )}
-            <DownloadDialog
-              trigger={
-                <button className={`w-full rounded-lg px-3 py-3 text-left text-base font-medium transition-colors ${mobileHoverClass}`}>
-                  Приложение
-                </button>
-              }
-            />
+            <a
+              href="/app-download"
+              onClick={() => setOpen(false)}
+              className={`block w-full rounded-lg px-3 py-3 text-base font-medium transition-colors ${mobileHoverClass}`}
+            >
+              Приложение
+            </a>
             <div className={`mt-2 border-t pt-2 ${solid ? "border-border" : "border-white/10"}`}>
               <button
                 onClick={() => {
