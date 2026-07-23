@@ -155,7 +155,7 @@ function ResearchDialog() {
           Научные доказательства
         </Button>
       </DialogTrigger>
-      <DialogContent className="max-h-[92vh] overflow-y-auto p-5 sm:max-w-5xl md:p-8">
+      <DialogContent className="max-h-[92vh] min-w-0 overflow-x-hidden overflow-y-auto p-5 sm:max-w-4xl md:p-8">
         <DialogHeader>
           <DialogTitle className="text-balance text-xl leading-snug md:text-2xl">
             Научные доказательства
@@ -164,15 +164,15 @@ function ResearchDialog() {
             Листайте публикации стрелками или жестом. PDF можно открыть отдельно.
           </DialogDescription>
         </DialogHeader>
-        <Carousel opts={{ loop: true }} className="mx-auto w-full px-10">
-          <CarouselContent>
+        <Carousel opts={{ loop: true }} className="mx-auto min-w-0 w-full max-w-full px-10">
+          <CarouselContent className="min-w-0">
             {researchPapers.map((paper) => (
-              <CarouselItem key={paper.href}>
-                <div className="flex flex-col gap-3">
+              <CarouselItem key={paper.href} className="min-w-0">
+                <div className="flex min-w-0 flex-col gap-3">
                   <iframe
-                    src={`${paper.href}#toolbar=0&navpanes=0&view=FitH`}
+                    src={`${paper.href}#toolbar=0&navpanes=0&scrollbar=0&view=Fit`}
                     title={`Превью: ${paper.title}`}
-                    className="h-[55vh] w-full rounded-xl border bg-muted"
+                    className="h-[52vh] min-w-0 w-full rounded-xl border bg-muted"
                   />
                   <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                     <p className="font-medium text-foreground">{paper.title}</p>
@@ -205,7 +205,7 @@ export function PracticalAdvantagesSection() {
 
   return (
     <section
-      id="advantages"
+      id="six-lead-advantages"
       ref={ref as React.RefObject<HTMLElement>}
       style={style}
       className="relative overflow-x-hidden bg-slate-900 py-12 md:py-16"
