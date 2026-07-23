@@ -131,7 +131,7 @@ export function PracticalAdvantagesSection() {
           </h2>
         </div>
 
-        <div className="mt-10 flex flex-col items-center gap-10 lg:flex-row lg:items-stretch lg:gap-10">
+        <div className="mt-10 flex flex-col items-center gap-10 lg:flex-row lg:items-center lg:gap-10">
           <div className="relative flex w-full flex-col items-start gap-6 px-8 py-8 sm:px-12 sm:py-10 lg:min-w-0 lg:flex-[3]">
             <span
               aria-hidden="true"
