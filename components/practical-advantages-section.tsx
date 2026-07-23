@@ -6,11 +6,26 @@ import { Button } from "@/components/ui/button"
 import {
   Dialog,
   DialogContent,
+  DialogDescription,
   DialogHeader,
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog"
+import {
+  Carousel,
+  CarouselContent,
+  CarouselItem,
+  CarouselNext,
+  CarouselPrevious,
+} from "@/components/ui/carousel"
 import { useScrollAnimation } from "@/hooks/use-scroll-animation"
+
+const researchPapers = [
+  { title: "Научное исследование 1", href: "/pdf/search1.pdf" },
+  { title: "Научное исследование 2", href: "/pdf/search2pdf" },
+  { title: "Научное исследование 3", href: "/pdf/search3.pdf" },
+  { title: "Научное исследование 4", href: "/pdf/search4.pdf" },
+] as const
 
 const details = [
   "Одно отведение не позволяет оценить пространственную ориентацию волн.",
@@ -40,7 +55,7 @@ function EcgComparison() {
     >
       <img
         src="/images/after.png"
-        alt="После: запись ЭКГ в шести отведениях"
+        alt="Запись ЭКГ в шести отведениях"
         className="block h-auto w-full"
         draggable={false}
       />
@@ -50,17 +65,17 @@ function EcgComparison() {
       >
         <img
           src="/images/before.png"
-          alt="До: запись ЭКГ только в I отведении"
+          alt="Запись ЭКГ только в I отведении"
           className="absolute inset-0 size-full"
           draggable={false}
         />
       </div>
 
       <span className="absolute left-4 top-4 rounded-full bg-background/90 px-3 py-1 text-sm font-semibold text-foreground shadow-sm">
-        До
+        Одно отведение
       </span>
       <span className="absolute right-4 top-4 rounded-full bg-background/90 px-3 py-1 text-sm font-semibold text-foreground shadow-sm">
-        После
+        Шесть отведений
       </span>
 
       <div
@@ -107,6 +122,57 @@ function DetailsDialog() {
   )
 }
 
+function ResearchDialog() {
+  return (
+    <Dialog>
+      <DialogTrigger asChild>
+        <Button
+          variant="outline"
+          size="lg"
+          className="h-14 rounded-lg border-slate-50 bg-slate-50 px-8 text-lg font-semibold text-slate-950 hover:bg-slate-200 hover:text-slate-950"
+        >
+          Научные доказательства
+        </Button>
+      </DialogTrigger>
+      <DialogContent className="max-h-[92vh] overflow-y-auto p-5 sm:max-w-5xl md:p-8">
+        <DialogHeader>
+          <DialogTitle className="text-balance text-xl leading-snug md:text-2xl">
+            Научные доказательства
+          </DialogTitle>
+          <DialogDescription>
+            Листайте публикации стрелками или жестом. PDF можно открыть отдельно.
+          </DialogDescription>
+        </DialogHeader>
+        <Carousel opts={{ loop: true }} className="mx-auto w-[calc(100%-5rem)]">
+          <CarouselContent>
+            {researchPapers.map((paper) => (
+              <CarouselItem key={paper.href}>
+                <div className="flex flex-col gap-3">
+                  <iframe
+                    src={`${paper.href}#toolbar=0&navpanes=0&view=FitH`}
+                    title={`Превью: ${paper.title}`}
+                    className="h-[55vh] w-full rounded-xl border bg-muted"
+                  />
+                  <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                    <p className="font-medium text-foreground">{paper.title}</p>
+                    <Button asChild variant="outline" size="sm">
+                      <a href={paper.href} target="_blank" rel="noreferrer">
+                        Открыть PDF
+                      </a>
+                    </Button>
+                  </div>
+                </div>
+              </CarouselItem>
+            ))}
+          </CarouselContent>
+          <CarouselPrevious aria-label="Предыдущая публикация" />
+          <CarouselNext aria-label="Следующая публикация" />
+        </Carousel>
+      </DialogContent>
+    </Dialog>
+  )
+}
+
 export function PracticalAdvantagesSection() {
   const { ref, style } = useScrollAnimation({ direction: "bottom" })
 
@@ -127,7 +193,7 @@ export function PracticalAdvantagesSection() {
             {"СмартКардио\u00AE"}
           </span>
           <h2 className="mt-6 text-balance text-3xl font-bold tracking-tight text-white md:text-4xl">
-            Практические преимущества
+            Почему важны шесть отведений ЭКГ?
           </h2>
         </div>
 
@@ -143,7 +209,7 @@ export function PracticalAdvantagesSection() {
             />
 
             <h3 className="text-balance text-2xl font-semibold leading-tight text-white md:text-3xl">
-              Почему важны шесть отведений ЭКГ?
+              Всё дело в информации
             </h3>
             <div className="flex flex-col gap-4 text-pretty text-lg leading-relaxed text-slate-300 md:text-xl">
               <p>
@@ -153,7 +219,10 @@ export function PracticalAdvantagesSection() {
                 В результате врач видит один и тот же эпизод сразу в нескольких взаимосвязанных проекциях, может сравнить форму комплексов в разных отведениях и получает больше данных для оценки записи.
               </p>
             </div>
-            <DetailsDialog />
+            <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+              <DetailsDialog />
+              <ResearchDialog />
+            </div>
           </div>
 
           <div className="w-full lg:min-w-0 lg:flex-[2]">
