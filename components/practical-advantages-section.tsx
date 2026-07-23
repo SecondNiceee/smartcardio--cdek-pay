@@ -39,8 +39,8 @@ function EcgComparison() {
       aria-label="Интерактивное сравнение ЭКГ в одном и шести отведениях"
     >
       <img
-        src="/images/before.png"
-        alt="До: запись ЭКГ только в I отведении"
+        src="/images/after.png"
+        alt="После: запись ЭКГ в шести отведениях"
         className="block h-auto w-full"
         draggable={false}
       />
@@ -49,18 +49,18 @@ function EcgComparison() {
         style={{ clipPath: `inset(0 ${100 - position}% 0 0)` }}
       >
         <img
-          src="/images/after.png"
-          alt="После: запись ЭКГ в шести отведениях"
+          src="/images/before.png"
+          alt="До: запись ЭКГ только в I отведении"
           className="absolute inset-0 size-full"
           draggable={false}
         />
       </div>
 
       <span className="absolute left-4 top-4 rounded-full bg-background/90 px-3 py-1 text-sm font-semibold text-foreground shadow-sm">
-        После
+        До
       </span>
       <span className="absolute right-4 top-4 rounded-full bg-background/90 px-3 py-1 text-sm font-semibold text-foreground shadow-sm">
-        До
+        После
       </span>
 
       <div
@@ -132,7 +132,7 @@ export function PracticalAdvantagesSection() {
             <h3 className="text-balance text-2xl font-semibold leading-tight text-white md:text-3xl">
               Почему важны шесть отведений ЭКГ?
             </h3>
-            <div className="flex flex-col gap-4 text-pretty leading-relaxed text-slate-300">
+            <div className="flex flex-col gap-4 text-pretty text-lg leading-relaxed text-slate-300 md:text-xl">
               <p>
                 Одноканальная ЭКГ показывает электрическую активность сердца только в одной проекции. СмартКардио одновременно регистрирует шесть отведений — I, II, III, aVR, aVL и aVF.
               </p>
@@ -143,7 +143,7 @@ export function PracticalAdvantagesSection() {
             <DetailsDialog />
           </div>
 
-          <div className="w-full max-w-sm flex-1">
+          <div className="w-full max-w-md flex-1">
             <EcgComparison />
             <p className="mt-4 text-center text-sm text-slate-300">
               Наведите курсор или проведите пальцем, чтобы сравнить записи
