@@ -1,10 +1,9 @@
+import { logger } from "@/lib/logger"
 import { NextRequest, NextResponse } from "next/server"
 import { createCdekPayLink } from "@/lib/cdek-pay"
 import { saveDraftOrder } from "@/lib/db"
 import { findPromocodeByCode } from "@/lib/partner"
 import { computeOrderAmounts } from "@/lib/pricing"
-import { log, logerr2 } from "lib/utils"
-
 export const runtime = "nodejs"
 export const dynamic = "force-dynamic"
 
@@ -67,7 +66,7 @@ export async function POST(req: NextRequest) {
         discountPercent = promo.discountPercent
         promocodeId = promo.id
       } else {
-        log("[cdek-pay/create] промокод отклонён сервером — считаем без скидки")
+        logger.log("[cdek-pay/create] промокод отклонён сервером — считаем без скидки")
       }
     }
 
@@ -82,7 +81,7 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "Некорректная сумма заказа" }, { status: 422 })
     }
 
-    log(
+    logger.log(
       "[cdek-pay/create] сумма пересчитана сервером: base=" +
         amounts.base +
         " скидка=" +
@@ -120,7 +119,7 @@ export async function POST(req: NextRequest) {
 
     return NextResponse.json({ link: result.link, order_id: result.order_id })
   } catch (err) {
-    logerr2("[cdek-pay/create]", err)
+    logger.error("[cdek-pay/create]", err)
     return NextResponse.json(
       { error: "Не удалось создать платёжную ссылку CDEK Pay" },
       { status: 500 },

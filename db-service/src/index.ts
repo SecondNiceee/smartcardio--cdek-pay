@@ -1,3 +1,4 @@
+import { logger } from "./logger.js"
 // Загружаем .env ДО любых других импортов, чтобы db.js увидел DATABASE_URL при инициализации.
 import "dotenv/config"
 import express, { type NextFunction, type Request, type Response } from "express"
@@ -137,7 +138,7 @@ app.patch(
 
 // Централизованная обработка ошибок
 app.use((err: unknown, _req: Request, res: Response, _next: NextFunction) => {
-  console.error("[server] unhandled error:", err)
+  logger.error("[server] unhandled error:", err)
   res.status(500).json({ error: "internal_error" })
 })
 
@@ -145,10 +146,10 @@ app.use((err: unknown, _req: Request, res: Response, _next: NextFunction) => {
 ensureSchema()
   .then(() => {
     app.listen(PORT, () => {
-      console.log(`[server] cdek-pay-db-service слушает порт ${PORT}`)
+      logger.log(`[server] cdek-pay-db-service слушает порт ${PORT}`)
     })
   })
   .catch((err) => {
-    console.error("[server] не удалось инициализировать схему БД:", err)
+    logger.error("[server] не удалось инициализировать схему БД:", err)
     process.exit(1)
   })

@@ -3,6 +3,7 @@
 // что каждый из них задан (непустым значением) в окружении / .env-файлах.
 // Если хотя бы одна переменная отсутствует — прерывает сборку с ошибкой.
 const fs = require("fs")
+const { logger } = require("./logger")
 const path = require("path")
 
 // Загружаем .env / .env.local / .env.production(.local) и т.п. в process.env,
@@ -11,13 +12,13 @@ try {
     const { loadEnvConfig } = require("@next/env")
     loadEnvConfig(process.cwd(), false)
 } catch (err) {
-    console.warn("[check-env] Не удалось загрузить env-файлы через @next/env:", err.message)
+    logger.warn("[check-env] Не удалось загрузить env-файлы через @next/env:", err.message)
 }
 
 const examplePath = path.join(process.cwd(), ".env.example")
 
 if (!fs.existsSync(examplePath)) {
-    console.warn("[check-env] Файл .env.example не найден — пропускаю проверку.")
+    logger.warn("[check-env] Файл .env.example не найден — пропускаю проверку.")
     process.exit(0)
 }
 
@@ -42,13 +43,13 @@ const missing = requiredKeys.filter((key) => {
 })
 
 if (missing.length > 0) {
-    console.error("\n\x1b[31m✖ Сборка прервана: не заданы обязательные переменные окружения\x1b[0m")
-    console.error("\nОтсутствуют следующие переменные (см. .env.example):")
+    logger.error("\n\x1b[31m✖ Сборка прервана: не заданы обязательные переменные окружения\x1b[0m")
+    logger.error("\nОтсутствуют следующие переменные (см. .env.example):")
     for (const key of missing) {
-        console.error(`  - ${key}`)
+        logger.error(`  - ${key}`)
     }
-    console.error("\nДобавьте их в .env и повторите сборку.\n")
+    logger.error("\nДобавьте их в .env и повторите сборку.\n")
     process.exit(1)
 }
 
-console.log(`[check-env] OK — все обязательные переменные заданы (${requiredKeys.length}).`)
+logger.log(`[check-env] OK — все обязательные переменные заданы (${requiredKeys.length}).`)

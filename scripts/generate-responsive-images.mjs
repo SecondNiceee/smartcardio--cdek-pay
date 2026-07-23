@@ -1,6 +1,7 @@
 import { mkdir, readdir } from "node:fs/promises"
 import path from "node:path"
 import sharp from "sharp"
+import { logger } from "./logger.js"
 
 const widths = [360, 480, 576, 768, 1024, 1140, 1200, 1440, 1560, 3840]
 const sourceDirectory = path.resolve("src-images")
@@ -27,4 +28,4 @@ await Promise.all(
   }),
 )
 
-console.log(`Generated responsive WebP images for ${files.length} source files.`)
+logger.log(`Generated responsive WebP images for ${files.length} source files.`)

@@ -1,8 +1,7 @@
+import { logger } from "@/lib/logger"
 import { NextRequest, NextResponse } from "next/server"
 import { createOrder, type CdekOrderRequest } from "@/lib/cdek"
 import { getShipmentPoint } from "@/lib/cdek-config"
-import { logerr2 } from 'lib/utils'
-
 export async function POST(req: NextRequest) {
   let body: CdekOrderRequest
   try {
@@ -45,7 +44,7 @@ export async function POST(req: NextRequest) {
     }
     return NextResponse.json({ uuid: result.entity?.uuid })
   } catch (err) {
-    logerr2("[cdek/order]", err)
+    logger.error("[cdek/order]", err)
     return NextResponse.json(
       { error: "Не удалось создать заказ в СДЭК" },
       { status: 500 },

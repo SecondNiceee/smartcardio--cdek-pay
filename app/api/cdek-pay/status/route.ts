@@ -1,9 +1,8 @@
+import { logger } from "@/lib/logger"
 import { NextRequest, NextResponse } from "next/server"
 import { isCdekPayOrderPaid } from "@/lib/cdek-pay"
 import { fulfillPaidOrder } from "@/lib/order-fulfillment"
 import { getDraftOrder } from "@/lib/db"
-import { logerr2 } from "lib/utils"
-
 export const runtime = "nodejs"
 export const dynamic = "force-dynamic"
 
@@ -56,7 +55,7 @@ export async function GET(req: NextRequest) {
       error: draft.error ?? undefined,
     })
   } catch (err) {
-    logerr2("[cdek-pay/status]", err)
+    logger.error("[cdek-pay/status]", err)
     return NextResponse.json({ error: "Ошибка проверки статуса" }, { status: 500 })
   }
 }

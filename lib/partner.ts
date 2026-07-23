@@ -1,6 +1,5 @@
+import { logger } from "@/lib/logger"
 import "server-only"
-import { log, logerr, logwarn, logerr2 } from "lib/utils"
-
 export interface ValidatedPromocode {
   id: string
   code: string
@@ -20,31 +19,31 @@ export async function findPromocodeByCode(code: string): Promise<ValidatedPromoc
   if (!normalized) return null
 
   if (!partnerApi || !apiKey) {
-    logerr("[partner] PARTNER_API или X_API_KEY не заданы — промокод не проверен")
+    logger.error("[partner] PARTNER_API или X_API_KEY не заданы — промокод не проверен")
     return null
   }
 
   try {
     const url = `${partnerApi}/promocodes/findByCode?code=${encodeURIComponent(normalized)}`
-    log("[partner] GET " + url)
+    logger.log("[partner] GET " + url)
     const res = await fetch(url, {
       headers: { "Content-Type": "application/json", "X-API-KEY": apiKey },
       cache: "no-store",
     })
     if (!res.ok) {
-      logwarn("[partner] findByCode вернул статус " + res.status)
+      logger.warn("[partner] findByCode вернул статус " + res.status)
       return null
     }
     const data = (await res.json()) as Partial<ValidatedPromocode>
     if (!data || !data.id) {
-      log("[partner] промокод " + normalized + " не найден")
+      logger.log("[partner] промокод " + normalized + " не найден")
       return null
     }
     const discountPercent = Number(data.discountPercent) || 0
-    log("[partner] промокод " + normalized + " валиден: скидка " + discountPercent + "%, id " + data.id)
+    logger.log("[partner] промокод " + normalized + " валиден: скидка " + discountPercent + "%, id " + data.id)
     return { id: data.id, code: data.code ?? normalized, discountPercent }
   } catch (err) {
-    logerr2("[partner] findPromocodeByCode failed:", err)
+    logger.error("[partner] findPromocodeByCode failed:", err)
     return null
   }
 }
@@ -62,26 +61,26 @@ export async function incrementSales(promocodeId: string): Promise<boolean> {
   const apiKey = process.env.X_API_KEY
 
   if (!partnerApi || !apiKey) {
-    logerr("[partner] PARTNER_API или X_API_KEY не заданы — промокод не отмечен")
+    logger.error("[partner] PARTNER_API или X_API_KEY не заданы — промокод не отмечен")
     return false
   }
 
   try {
     const url = `${partnerApi}/sales/create?promocodeId=${encodeURIComponent(promocodeId)}`
-    log("[partner] POST " + url)
+    logger.log("[partner] POST " + url)
     const res = await fetch(url, {
       method: "POST",
       headers: { "Content-Type": "application/json", "X-API-KEY": apiKey },
       cache: "no-store",
     })
     if (!res.ok) {
-      logwarn("[partner] sales/create вернул статус " + res.status)
+      logger.warn("[partner] sales/create вернул статус " + res.status)
       return false
     }
-    log("[partner] промокод " + promocodeId + " отмечен использованным")
+    logger.log("[partner] промокод " + promocodeId + " отмечен использованным")
     return true
   } catch (err) {
-    logerr2("[partner] incrementSales failed:", err)
+    logger.error("[partner] incrementSales failed:", err)
     return false
   }
 }

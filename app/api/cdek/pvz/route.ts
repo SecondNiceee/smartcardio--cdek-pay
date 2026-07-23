@@ -1,7 +1,6 @@
+import { logger } from "@/lib/logger"
 import { NextRequest, NextResponse } from "next/server"
 import { getPvzList } from "@/lib/cdek"
-import { log, logerr, logerr2, logwarn } from 'lib/utils'
-
 export async function GET(req: NextRequest) {
   const cityCodeParam = req.nextUrl.searchParams.get("city_code")
   const regionCodeParam = req.nextUrl.searchParams.get("region_code")
@@ -17,7 +16,7 @@ export async function GET(req: NextRequest) {
     const pvz = await getPvzList(cityCode, regionCode)
     return NextResponse.json(pvz)
   } catch (err) {
-    logerr2("[cdek/pvz]", err)
+    logger.error("[cdek/pvz]", err)
     return NextResponse.json(
       { error: "Не удалось загрузить пункты выдачи" },
       { status: 500 },

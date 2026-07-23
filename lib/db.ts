@@ -1,6 +1,5 @@
+import { logger } from "@/lib/logger"
 import "server-only"
-import { log, logerr2 } from "lib/utils"
-
 /**
  * HTTP-клиент к изолированному сервису БД (db-service/).
  * Next.js больше НЕ ходит в Postgres напрямую — вся работа с БД идёт через
@@ -85,17 +84,17 @@ export async function saveDraftOrder(params: {
     body: params,
   })
   if (status < 200 || status >= 300) {
-    logerr2("[db] saveDraftOrder failed:", status, data)
+    logger.error("[db] saveDraftOrder failed:", status, data)
     throw new Error("[db] saveDraftOrder failed: " + status)
   }
-  log("[db] draft saved for order_id " + params.orderId)
+  logger.log("[db] draft saved for order_id " + params.orderId)
 }
 
 export async function getDraftOrder(orderId: number): Promise<DraftOrder | null> {
   const { status, data } = await dbFetch<DraftOrder | { error?: string }>(`/orders/${orderId}`)
   if (status === 404) return null
   if (status < 200 || status >= 300) {
-    logerr2("[db] getDraftOrder failed:", status, data)
+    logger.error("[db] getDraftOrder failed:", status, data)
     throw new Error("[db] getDraftOrder failed: " + status)
   }
   return data as DraftOrder
@@ -117,7 +116,7 @@ export async function claimForFulfillment(
     { method: "POST", body: { paymentId } },
   )
   if (status < 200 || status >= 300) {
-    logerr2("[db] claimForFulfillment failed:", status, data)
+    logger.error("[db] claimForFulfillment failed:", status, data)
     throw new Error("[db] claimForFulfillment failed: " + status)
   }
   return data.claimed ?? null
@@ -133,7 +132,7 @@ export async function updateOrderStatus(
     { method: "PATCH", body: { status, ...fields } },
   )
   if (httpStatus < 200 || httpStatus >= 300) {
-    logerr2("[db] updateOrderStatus failed:", httpStatus, data)
+    logger.error("[db] updateOrderStatus failed:", httpStatus, data)
     throw new Error("[db] updateOrderStatus failed: " + httpStatus)
   }
 }

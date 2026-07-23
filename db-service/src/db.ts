@@ -1,3 +1,4 @@
+import { logger } from "./logger.js"
 import { Pool } from "pg"
 
 /**
@@ -45,7 +46,7 @@ export function ensureSchema(): Promise<void> {
       .then(() => undefined)
       .catch((err) => {
         schemaReady = undefined
-        console.error("[db] ensureSchema failed:", err)
+        logger.error("[db] ensureSchema failed:", err)
         throw err
       })
   }
@@ -96,7 +97,7 @@ export async function saveDraftOrder(params: {
            updated_at = now()`,
     [params.orderId, params.accessKey, params.amountKopecks, JSON.stringify(params.orderPayload), params.promocodeId],
   )
-  console.log("[db] draft saved for order_id " + params.orderId)
+  logger.log("[db] draft saved for order_id " + params.orderId)
 }
 
 export async function getDraftOrder(orderId: number): Promise<DraftOrder | null> {

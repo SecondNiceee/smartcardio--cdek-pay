@@ -1,5 +1,7 @@
 "use client"
 
+
+import { logger } from "@/lib/logger"
 import { useEffect, useRef, useState, type FormEvent } from "react"
 import {
   Loader2,
@@ -22,8 +24,6 @@ import { Checkbox } from "@/components/ui/checkbox"
 import { CityAutocomplete } from "./city-autocomplete"
 import { cn } from "@/lib/utils"
 import type { FormData, PvzLocation, CourierLocation, DeliveryType, Tariff } from "./types"
-import { log, logerr2, logwarn } from "lib/utils"
-
 const DEVICE_PRICE = 15600
 const CASE_PRICE = 300
 const PVZ_TARIFF_CODE = 136 // ПВЗ→ПВЗ
@@ -249,14 +249,14 @@ export function StepSingle({
       return
     }
     setPromo({ status: "loading" })
-    log("[promo] Checking code: " + trimmed)
+    logger.log("[promo] Checking code: " + trimmed)
     try {
       const url = `/api/promocodes/check?code=${encodeURIComponent(trimmed)}`
       const res = await fetch(url)
       const json = await res.json()
-      log("[promo] Response status:" + res.status + " | body: " + JSON.stringify(json))
+      logger.log("[promo] Response status:" + res.status + " | body: " + JSON.stringify(json))
       if (!res.ok) {
-        logwarn("[promo] Request failed: " + json.error)
+        logger.warn("[promo] Request failed: " + json.error)
         setPromo({ status: "error", message: json.error ?? "Ошибка проверки промокода" })
         return
       }
@@ -266,7 +266,7 @@ export function StepSingle({
         setPromo({ status: "invalid" })
       }
     } catch (err) {
-      logerr2("[promo] Fetch error:", err)
+      logger.error("[promo] Fetch error:", err)
       setPromo({ status: "error", message: "Ошибка соединения с сервером" })
     }
   }
