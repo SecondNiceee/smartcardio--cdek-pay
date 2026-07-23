@@ -130,8 +130,7 @@ function DetailsDialog() {
     <Dialog>
       <DialogTrigger asChild>
         <Button
-          size="lg"
-          className="h-14 rounded-lg bg-brand-teal px-10 text-lg font-semibold text-slate-950 shadow-lg shadow-brand-teal/30 transition-colors hover:bg-brand-cyan"
+          className="rounded-lg bg-brand-teal font-semibold text-slate-950 shadow-lg shadow-brand-teal/30 transition-colors hover:bg-brand-cyan sm:h-12 sm:px-7 sm:text-base"
         >
           Подробнее
         </Button>
@@ -163,8 +162,7 @@ function ResearchDialog() {
       <DialogTrigger asChild>
         <Button
           variant="outline"
-          size="lg"
-          className="h-14 rounded-lg border-slate-50 bg-slate-50 px-8 text-lg font-semibold text-slate-950 hover:bg-slate-200 hover:text-slate-950"
+          className="rounded-lg border-slate-50 bg-slate-50 font-semibold text-slate-950 hover:bg-slate-200 hover:text-slate-950 sm:h-12 sm:px-7 sm:text-base"
         >
           Научные доказательства
         </Button>
