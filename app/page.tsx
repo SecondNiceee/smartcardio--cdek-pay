@@ -3,7 +3,8 @@ import { HeroSection } from "@/components/hero-section"
 import { HowItWorksSection } from "@/components/how-it-works-section"
 import { AppSection } from "@/components/app-section"
 import { GenerationsSection } from "@/components/generations-section"
-import { AdvantagesSection } from "@/components/advantages-section"
+// import { AdvantagesSection } from "@/components/advantages-section"
+import { PracticalAdvantagesSection } from "@/components/practical-advantages-section"
 import { CtaFooter } from "@/components/cta-footer"
 import { FaqSection } from "@/components/faq-section"
 import { GradientDecorations } from "@/components/gradient-decorations"
@@ -25,7 +26,8 @@ export default function Page() {
         <GenerationsSection />
         <HowItWorksSection />
         <RecordingsSection />
-        <AdvantagesSection />
+        {/* <AdvantagesSection /> */}
+        <PracticalAdvantagesSection />
         <ReviewsSection />
         <PatentsSection />
         <FaqSection />
