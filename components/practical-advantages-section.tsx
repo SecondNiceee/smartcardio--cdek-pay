@@ -112,9 +112,12 @@ export function PracticalAdvantagesSection() {
       id="advantages"
       ref={ref as React.RefObject<HTMLElement>}
       style={style}
-      className="overflow-x-hidden bg-slate-900 py-12 md:py-16"
+      className="relative overflow-x-hidden bg-slate-900 py-12 md:py-16"
     >
-      <div className="mx-auto max-w-7xl px-4 md:px-8">
+      <div className="pointer-events-none absolute -left-32 top-1/4 size-72 rounded-full bg-brand-cyan/20 blur-3xl" />
+      <div className="pointer-events-none absolute -right-32 bottom-1/3 size-72 rounded-full bg-brand-teal/20 blur-3xl" />
+
+      <div className="relative mx-auto max-w-7xl px-4 md:px-8">
         <div className="mx-auto max-w-3xl text-center">
           <span className="inline-flex items-center rounded-full bg-primary px-4 py-1.5 text-sm font-medium text-primary-foreground ring-1 ring-inset ring-primary/30">
             {"СмартКардио\u00AE"}
