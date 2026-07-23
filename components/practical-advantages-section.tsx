@@ -132,7 +132,7 @@ export function PracticalAdvantagesSection() {
         </div>
 
         <div className="mt-10 flex flex-col items-center gap-10 lg:flex-row lg:items-stretch lg:gap-10">
-          <div className="relative flex w-full flex-col items-start gap-6 px-8 py-8 sm:px-12 sm:py-10 lg:w-1/2">
+          <div className="relative flex w-full flex-col items-start gap-6 px-8 py-8 sm:px-12 sm:py-10 lg:min-w-0 lg:flex-[3]">
             <span
               aria-hidden="true"
               className="pointer-events-none absolute -left-1 -top-1 size-20 rounded-tl-[2rem] border-l-2 border-t-2 border-brand-teal shadow-[-8px_-8px_24px_-12px] shadow-brand-teal sm:size-24"
@@ -156,7 +156,7 @@ export function PracticalAdvantagesSection() {
             <DetailsDialog />
           </div>
 
-          <div className="w-full lg:w-1/2">
+          <div className="w-full lg:min-w-0 lg:flex-[2]">
             <EcgComparison />
             <p className="mt-4 text-center text-sm text-slate-300">
               Наведите курсор или проведите пальцем, чтобы сравнить записи
