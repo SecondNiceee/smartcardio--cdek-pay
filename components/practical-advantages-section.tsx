@@ -1,7 +1,7 @@
 "use client"
 
 import { useCallback, useState, type PointerEvent } from "react"
-import { MoveHorizontal } from "lucide-react"
+import { Activity, MoveHorizontal } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import {
   Dialog,
@@ -79,7 +79,10 @@ function DetailsDialog() {
   return (
     <Dialog>
       <DialogTrigger asChild>
-        <Button size="lg" className="rounded-full px-7">
+        <Button
+          size="lg"
+          className="h-14 rounded-lg bg-brand-teal px-10 text-lg font-semibold text-slate-950 shadow-lg shadow-brand-teal/30 transition-colors hover:bg-brand-cyan"
+        >
           Подробнее
         </Button>
       </DialogTrigger>
@@ -119,7 +122,8 @@ export function PracticalAdvantagesSection() {
 
       <div className="relative mx-auto max-w-7xl px-4 md:px-8">
         <div className="mx-auto max-w-3xl text-center">
-          <span className="inline-flex items-center rounded-full bg-primary px-4 py-1.5 text-sm font-medium text-primary-foreground ring-1 ring-inset ring-primary/30">
+          <span className="inline-flex items-center gap-2 rounded-full bg-brand-teal/15 px-4 py-1.5 text-sm font-medium text-brand-cyan ring-1 ring-inset ring-brand-teal/50 shadow-sm shadow-brand-teal/20">
+            <Activity aria-hidden="true" className="size-4" />
             {"СмартКардио\u00AE"}
           </span>
           <h2 className="mt-6 text-balance text-3xl font-bold tracking-tight text-white md:text-4xl">
@@ -128,7 +132,16 @@ export function PracticalAdvantagesSection() {
         </div>
 
         <div className="mt-10 flex flex-col items-center gap-10 lg:flex-row lg:gap-16">
-          <div className="flex flex-1 flex-col items-start gap-6">
+          <div className="relative flex flex-1 flex-col items-start gap-6 px-8 py-8 sm:px-12 sm:py-10">
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute -left-1 -top-1 size-20 rounded-tl-[2rem] border-l-2 border-t-2 border-brand-teal shadow-[-8px_-8px_24px_-12px] shadow-brand-teal sm:size-24"
+            />
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute -bottom-1 -right-1 size-20 rounded-br-[2rem] border-b-2 border-r-2 border-brand-cyan shadow-[8px_8px_24px_-12px] shadow-brand-cyan sm:size-24"
+            />
+
             <h3 className="text-balance text-2xl font-semibold leading-tight text-white md:text-3xl">
               Почему важны шесть отведений ЭКГ?
             </h3>
