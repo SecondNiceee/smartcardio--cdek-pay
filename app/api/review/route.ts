@@ -1,7 +1,6 @@
+import { logger } from "@/lib/logger"
 import { NextResponse } from "next/server"
 import nodemailer from "nodemailer"
-import { log, logerr, logerr2, logwarn } from 'lib/utils'
-
 export async function POST(req: Request) {
   try {
     const body = await req.json()
@@ -69,11 +68,11 @@ export async function POST(req: Request) {
       `,
     })
 
-    log("[review] Mail sent OK: " + info.messageId + " " + info.response)
+    logger.log("[review] Mail sent OK: " + info.messageId + " " + info.response)
 
     return NextResponse.json({ ok: true })
   } catch (err) {
-    logerr2("[review] Unhandled error:", err)
+    logger.error("[review] Unhandled error:", err)
     return NextResponse.json(
       {
         error: "Failed to send review",

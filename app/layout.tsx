@@ -241,6 +241,29 @@ export default function RootLayout({
         <CookieBanner />
 
         <script dangerouslySetInnerHTML={{__html : `
+        var logger = (function () {
+          function timestamp() {
+            var parts = new Intl.DateTimeFormat('en-US', {
+              month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false
+            }).formatToParts(new Date());
+            function value(type) {
+              var part = parts.find(function (item) { return item.type === type; });
+              return part ? part.value : '';
+            }
+            return value('month') + ' ' + value('day') + ', ' + value('hour') + ':' + value('minute');
+          }
+          function write(method, args) {
+            console[method].apply(console, ['[' + timestamp() + ']'].concat(Array.from(args)));
+          }
+          return {
+            log: function () { write('log', arguments); },
+            info: function () { write('info', arguments); },
+            warn: function () { write('warn', arguments); },
+            error: function () { write('error', arguments); },
+            debug: function () { write('debug', arguments); }
+          };
+        })();
+
         function getUserId() {
         let sc_UserId = localStorage.getItem('sc_UserId');
         if (!sc_UserId) {
@@ -259,7 +282,7 @@ export default function RootLayout({
             },
             body: JSON.stringify(data)
           }).then(res => {
-            console.log("Resp:", res);
+            logger.log("Resp:", res);
           });
           `}} />
 
@@ -273,7 +296,7 @@ export default function RootLayout({
     .then(result => {
       // This is the visitor identifier:
       const visitorId = result.visitorId
-      console.log(visitorId)
+      logger.log(visitorId)
       fetch("/uid/" + getUserId() + "/fp/" + visitorId, {
         method: "POST",
         headers: {
@@ -283,7 +306,7 @@ export default function RootLayout({
       });
 
     })
-    .catch(error => console.error(error))
+    .catch(error => logger.error(error))
           `}} />
 
 

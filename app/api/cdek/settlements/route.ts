@@ -1,7 +1,6 @@
+import { logger } from "@/lib/logger"
 import { NextRequest, NextResponse } from "next/server"
 import { getCityRegionCode } from "@/lib/cdek"
-import { log, logerr, logerr2, logwarn } from 'lib/utils'
-
 /**
  * GET /api/cdek/settlements?code=<city_code>
  * Returns { region_code } for the given city code.
@@ -21,7 +20,7 @@ export async function GET(req: NextRequest) {
     const region_code = await getCityRegionCode(cityCode)
     return NextResponse.json({ region_code })
   } catch (err) {
-    logerr2("[cdek/settlements]", err)
+    logger.error("[cdek/settlements]", err)
     return NextResponse.json({ error: "Не удалось получить данные региона" }, { status: 500 })
   }
 }

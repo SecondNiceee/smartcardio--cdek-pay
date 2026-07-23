@@ -1,5 +1,7 @@
 "use client"
 
+
+import { logger } from "@/lib/logger"
 import { useState, type ReactNode, useEffect } from "react"
 import {
   Dialog,
@@ -11,8 +13,6 @@ import {
 import { StepSingle } from "@/components/cdek/step-single"
 import type { FormData, PvzLocation, CourierLocation, DeliveryType } from "@/components/cdek/types"
 // shipment_point берётся из env CDEK_SHIPMENT_POINT через API route
-
-import { log, logerr, logerr2, logwarn } from 'lib/utils'
 import { ResponsivePicture } from "./responsive-picture"
 
 
@@ -157,7 +157,7 @@ export function CdekOrderDialog({
     const sellerAmount = Math.round(itemPrice * (1 - COMMISSION) * 100) / 100
     const deliveryCost = Math.round(deliverySum * 100) / 100
 
-    log("[order] discountPercent: " + discount + " | fullPrice: " + fullPrice + "| itemPrice (с учётом скидки):" + itemPrice + "| sellerAmount (после комиссии):" + sellerAmount)
+    logger.log("[order] discountPercent: " + discount + " | fullPrice: " + fullPrice + "| itemPrice (с учётом скидки):" + itemPrice + "| sellerAmount (после комиссии):" + sellerAmount)
 
     const basePayload = {
       tariff_code: deliveryTariffCode,
@@ -268,12 +268,12 @@ export function CdekOrderDialog({
               headers: { "Content-Type": "application/json" },
             })
             if (!saleRes.ok) {
-              logwarn("[order] sales/create returned non-OK: " + saleRes.status)
+              logger.warn("[order] sales/create returned non-OK: " + saleRes.status)
             } else {
-              log("[order] sales/create OK for promocodeId: " + promocodeId)
+              logger.log("[order] sales/create OK for promocodeId: " + promocodeId)
             }
           } catch (saleErr) {
-            logerr2("[order] sales/create failed:", saleErr)
+            logger.error("[order] sales/create failed:", saleErr)
           }
         }
 
