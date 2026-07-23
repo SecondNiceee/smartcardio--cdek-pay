@@ -29,7 +29,7 @@ function EcgComparison() {
 
   return (
     <div
-      className="relative aspect-[4/5] w-full touch-none select-none overflow-hidden rounded-2xl bg-background shadow-xl ring-1 ring-border"
+      className="relative w-full touch-none select-none overflow-hidden rounded-2xl bg-background shadow-xl ring-1 ring-border"
       onPointerMove={updatePosition}
       onPointerDown={(event) => {
         event.currentTarget.setPointerCapture(event.pointerId)
@@ -41,7 +41,7 @@ function EcgComparison() {
       <img
         src="/images/before.png"
         alt="До: запись ЭКГ только в I отведении"
-        className="absolute inset-0 size-full object-cover object-top"
+        className="block h-auto w-full"
         draggable={false}
       />
       <div
@@ -51,7 +51,7 @@ function EcgComparison() {
         <img
           src="/images/after.png"
           alt="После: запись ЭКГ в шести отведениях"
-          className="absolute inset-0 size-full object-cover object-top"
+          className="absolute inset-0 size-full"
           draggable={false}
         />
       </div>
@@ -112,9 +112,12 @@ export function PracticalAdvantagesSection() {
       id="advantages"
       ref={ref as React.RefObject<HTMLElement>}
       style={style}
-      className="overflow-x-hidden bg-slate-900 py-12 md:py-16"
+      className="relative overflow-x-hidden bg-slate-900 py-12 md:py-16"
     >
-      <div className="mx-auto max-w-7xl px-4 md:px-8">
+      <div className="pointer-events-none absolute -left-32 top-1/4 size-72 rounded-full bg-brand-cyan/20 blur-3xl" />
+      <div className="pointer-events-none absolute -right-32 bottom-1/3 size-72 rounded-full bg-brand-teal/20 blur-3xl" />
+
+      <div className="relative mx-auto max-w-7xl px-4 md:px-8">
         <div className="mx-auto max-w-3xl text-center">
           <span className="inline-flex items-center rounded-full bg-primary px-4 py-1.5 text-sm font-medium text-primary-foreground ring-1 ring-inset ring-primary/30">
             {"СмартКардио\u00AE"}
@@ -140,7 +143,7 @@ export function PracticalAdvantagesSection() {
             <DetailsDialog />
           </div>
 
-          <div className="w-full max-w-lg flex-1">
+          <div className="w-full max-w-sm flex-1">
             <EcgComparison />
             <p className="mt-4 text-center text-sm text-slate-300">
               Наведите курсор или проведите пальцем, чтобы сравнить записи
