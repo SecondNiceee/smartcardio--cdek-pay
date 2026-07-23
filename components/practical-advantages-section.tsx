@@ -268,7 +268,7 @@ export function PracticalAdvantagesSection() {
                 В результате врач видит один и тот же эпизод сразу в нескольких взаимосвязанных проекциях, может сравнить форму комплексов в разных отведениях и получает больше данных для оценки записи.
               </p>
             </div>
-            <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+            <div className="flex flex-col items-center gap-3 sm:flex-row sm:flex-wrap sm:items-start">
               <DetailsDialog />
               <ResearchDialog />
             </div>
