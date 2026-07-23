@@ -184,7 +184,7 @@ function ResearchDialog() {
               <CarouselItem key={paper.href} className="min-w-0">
                 <div className="flex min-w-0 flex-col gap-3">
                   <iframe
-                    src={`${paper.href}#toolbar=0&navpanes=0&scrollbar=0&view=Fit`}
+                    src={`${paper.href}#toolbar=0&navpanes=0&scrollbar=0&view=FitH&zoom=page-width`}
                     title={`Превью: ${paper.title}`}
                     className="h-[52vh] min-w-0 w-full rounded-xl border bg-muted"
                   />
