@@ -56,11 +56,18 @@ const details = [
 
 function EcgComparison() {
   const [position, setPosition] = useState(50)
+  const [isReturning, setIsReturning] = useState(false)
 
   const updatePosition = useCallback((event: PointerEvent<HTMLDivElement>) => {
+    setIsReturning(false)
     const bounds = event.currentTarget.getBoundingClientRect()
     const nextPosition = ((event.clientX - bounds.left) / bounds.width) * 100
     setPosition(Math.min(100, Math.max(0, nextPosition)))
+  }, [])
+
+  const returnToCenter = useCallback(() => {
+    setIsReturning(true)
+    setPosition(50)
   }, [])
 
   return (
@@ -72,6 +79,7 @@ function EcgComparison() {
         updatePosition(event)
       }}
       onPointerUp={(event) => event.currentTarget.releasePointerCapture(event.pointerId)}
+      onPointerLeave={returnToCenter}
       aria-label="Интерактивное сравнение ЭКГ в одном и шести отведениях"
     >
       <img
@@ -82,7 +90,10 @@ function EcgComparison() {
       />
       <div
         className="absolute inset-0 overflow-hidden"
-        style={{ clipPath: `inset(0 ${100 - position}% 0 0)` }}
+        style={{
+          clipPath: `inset(0 ${100 - position}% 0 0)`,
+          transition: isReturning ? "clip-path 500ms ease-out" : "none",
+        }}
       >
         <img
           src="/images/before.png"
@@ -101,7 +112,10 @@ function EcgComparison() {
 
       <div
         className="pointer-events-none absolute inset-y-0 w-0.5 -translate-x-1/2 bg-primary"
-        style={{ left: `${position}%` }}
+        style={{
+          left: `${position}%`,
+          transition: isReturning ? "left 500ms ease-out" : "none",
+        }}
       >
         <div className="absolute left-1/2 top-1/2 flex size-11 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-lg ring-4 ring-background/80">
           <MoveHorizontal aria-hidden="true" />
@@ -188,11 +202,11 @@ function ResearchDialog() {
           </CarouselContent>
           <CarouselPrevious
             aria-label="Предыдущая публикация"
-            className="left-0"
+            className="left-0 top-[26vh]"
           />
           <CarouselNext
             aria-label="Следующая публикация"
-            className="right-0"
+            className="right-0 top-[26vh]"
           />
         </Carousel>
       </DialogContent>
@@ -236,7 +250,7 @@ export function PracticalAdvantagesSection() {
             />
 
             <h3 className="text-balance text-2xl font-semibold leading-tight text-white md:text-3xl">
-              Всё дело в информации
+              Ценные данные — в каждом отведении
             </h3>
             <div className="flex flex-col gap-4 text-pretty text-lg leading-relaxed text-slate-300 md:text-xl">
               <p>

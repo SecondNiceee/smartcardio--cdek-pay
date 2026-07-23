@@ -25,8 +25,8 @@ export default function Page() {
         <AppSection />
         <GenerationsSection />
         <HowItWorksSection />
-        <RecordingsSection />
         <PracticalAdvantagesSection />
+        <RecordingsSection />
         <ReviewsSection />
         <PatentsSection />
         <AdvantagesSection />
