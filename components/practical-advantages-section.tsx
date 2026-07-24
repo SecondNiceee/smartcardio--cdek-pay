@@ -19,6 +19,7 @@ import {
   CarouselPrevious,
 } from "@/components/ui/carousel"
 import { useScrollAnimation } from "@/hooks/use-scroll-animation"
+import { ResponsivePicture } from "@/components/responsive-picture"
 
 const researchPapers = [
   {
@@ -82,11 +83,12 @@ function EcgComparison() {
       onPointerLeave={returnToCenter}
       aria-label="Интерактивное сравнение ЭКГ в одном и шести отведениях"
     >
-      <img
-        src="/images/after.jpg"
+      <ResponsivePicture
+        name="after"
         alt="Запись ЭКГ в шести отведениях"
-        className="block h-auto w-full"
-        draggable={false}
+        className="h-auto w-full"
+        width={1845}
+        height={1761}
       />
       <div
         className="absolute inset-0 overflow-hidden"
@@ -95,11 +97,13 @@ function EcgComparison() {
           transition: isReturning ? "clip-path 500ms ease-out" : "none",
         }}
       >
-        <img
-          src="/images/before.jpg"
+        <ResponsivePicture
+          name="before"
           alt="Запись ЭКГ только в I отведении"
-          className="absolute inset-0 size-full"
-          draggable={false}
+          className="size-full"
+          fill
+          width={1845}
+          height={1761}
         />
       </div>
 
