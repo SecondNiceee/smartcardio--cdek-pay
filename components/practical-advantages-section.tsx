@@ -83,7 +83,7 @@ function EcgComparison() {
       aria-label="Интерактивное сравнение ЭКГ в одном и шести отведениях"
     >
       <img
-        src="/images/after.png"
+        src="/images/after.jpg"
         alt="Запись ЭКГ в шести отведениях"
         className="block h-auto w-full"
         draggable={false}
@@ -96,7 +96,7 @@ function EcgComparison() {
         }}
       >
         <img
-          src="/images/before.png"
+          src="/images/before.jpg"
           alt="Запись ЭКГ только в I отведении"
           className="absolute inset-0 size-full"
           draggable={false}
@@ -265,8 +265,8 @@ export function PracticalAdvantagesSection() {
           </h2>
         </div>
 
-        <div className="mt-10 flex flex-col items-center gap-10 lg:flex-row lg:items-center lg:gap-20">
-          <div className="relative flex w-full flex-col items-start gap-6 px-8 py-8 sm:px-12 sm:py-10 lg:min-w-0 lg:flex-[2.8]">
+        <div className="mt-10 flex flex-col items-center gap-10 lg:flex-row lg:items-center lg:gap-15">
+          <div className="relative flex w-full flex-col items-start gap-6 px-8 py-8 sm:px-12 sm:py-10 lg:min-w-0 lg:flex-[2]">
             <span
               aria-hidden="true"
               className="pointer-events-none absolute -left-1 -top-1 size-20 rounded-tl-[2rem] border-l-2 border-t-2 border-brand-teal drop-shadow-[-8px_-8px_8px] drop-shadow-brand-teal sm:size-24"
@@ -287,7 +287,7 @@ export function PracticalAdvantagesSection() {
                 В результате врач видит один и тот же эпизод сразу в нескольких взаимосвязанных проекциях, может сравнить форму комплексов в разных отведениях и получает больше данных для оценки записи.
               </p>
             </div>
-            <div className="mx-auto flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+            <div className="mx-auto md:mx-0 md:mr-auto  flex flex-col gap-3 sm:flex-row sm:flex-wrap">
               <DetailsDialog />
               <ResearchDialog />
             </div>
