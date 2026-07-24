@@ -103,10 +103,10 @@ function EcgComparison() {
         />
       </div>
 
-      <span className="absolute left-4 top-4 rounded-full bg-background/90 px-3 py-1 text-sm font-semibold text-foreground shadow-sm">
+      <span className="absolute left-4 top-2 rounded-full bg-background/90 px-3 py-1 text-sm font-semibold text-foreground shadow-sm">
         Одно отведение
       </span>
-      <span className="absolute right-4 top-4 rounded-full bg-background/90 px-3 py-1 text-sm font-semibold text-foreground shadow-sm">
+      <span className="absolute right-4 top-2 rounded-full bg-background/90 px-3 py-1 text-sm font-semibold text-foreground shadow-sm">
         Шесть отведений
       </span>
 
