@@ -8,6 +8,7 @@ import { PracticalAdvantagesSection } from "@/components/practical-advantages-se
 import { CtaFooter } from "@/components/cta-footer"
 import { FaqSection } from "@/components/faq-section"
 import { GradientDecorations } from "@/components/gradient-decorations"
+import { HashScrollAnchor } from "@/components/hash-scroll-anchor"
 import { PatentsSection } from "@/components/patents-section"
 
 import { RecordingsSection } from "@/components/recordings-section"
@@ -18,6 +19,7 @@ import { ContactsSection } from "@/components/contacts-section"
 export default function Page() {
   return (
     <main className="relative min-h-screen">
+      <HashScrollAnchor />
       <GradientDecorations />
       <div className="relative z-10">
         <SiteHeader />

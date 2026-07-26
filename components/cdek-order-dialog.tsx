@@ -22,6 +22,9 @@ const DEVICE_PRICE = 15600   // цена прибора (платит покуп
 const COMMISSION = 0.06      // комиссия СДЭК 6%
 const SELLER_AMOUNT = Math.round(DEVICE_PRICE * (1 - COMMISSION) * 100) / 100
 
+// Виртуальный URL попапа заказа для Яндекс.Метрики
+const ORDER_DIALOG_VIRTUAL_PATH = "/order"
+
 // Тарифы: ПВЗ→ПВЗ = 136, ПВЗ→дверь = 137
 const TARIFF_PVZ_TO_PVZ = 136
 const TARIFF_PVZ_TO_DOOR = 137
@@ -82,7 +85,10 @@ export function CdekOrderDialog({
       const counterId = Number(process.env.NEXT_PUBLIC_YANDEX_METRIKA_ID)
 
       if (Number.isFinite(counterId)) {
-        metrika?.(counterId, "hit", window.location.href, {
+        // Единый виртуальный адрес попапа заказа, независимо от страницы,
+        // с которой его открыли (/, /about, /app-download и т.д.).
+        // Так все просмотры попапа собираются в одну страницу отчёта.
+        metrika?.(counterId, "hit", `${window.location.origin}${ORDER_DIALOG_VIRTUAL_PATH}`, {
           title: "Оформление заказа СмартКардио",
           referer: `${window.location.origin}${window.location.pathname}${window.location.search}`,
         })
@@ -122,6 +128,15 @@ export function CdekOrderDialog({
     }
 
     if (!next) {
+      // Radix иногда оставляет pointer-events: none на body после закрытия
+      // (если внутри диалога открывался select/поповер) — из-за этого потом
+      // не кликаются ссылки в хедере (например, логотип).
+      setTimeout(() => {
+        if (document.body.style.pointerEvents === "none") {
+          document.body.style.removeProperty("pointer-events")
+        }
+      }, 350)
+
       setTimeout(() => {
         setFormData(INITIAL_FORM)
         setDeliveryType(null)
