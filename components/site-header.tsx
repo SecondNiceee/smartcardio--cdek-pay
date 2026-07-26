@@ -35,13 +35,22 @@ export function SiteHeader({ solid = false }: { solid?: boolean }) {
     if (!href.startsWith("/#")) return
 
     const hash = href.slice(1) // "#how"
-    if (window.location.pathname !== "/") return // пусть браузер перейдёт на /#how
+    event.preventDefault()
+
+    // Не на главной (например /about): грузим главную с якорем.
+    // location.assign гарантирует переход, даже если секции с этим id тут нет.
+    if (window.location.pathname !== "/") {
+      window.location.assign(`/${hash}`)
+      return
+    }
 
     const el = document.querySelector(hash)
-    if (!el) return
+    if (!el) {
+      window.location.assign(`/${hash}`)
+      return
+    }
 
-    event.preventDefault()
-    window.history.pushState(null, "", `${window.location.pathname}${hash}`)
+    window.history.pushState(null, "", `/${hash}`)
     el.scrollIntoView({ behavior: "smooth" })
   }
 
