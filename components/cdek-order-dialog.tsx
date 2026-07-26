@@ -128,6 +128,15 @@ export function CdekOrderDialog({
     }
 
     if (!next) {
+      // Radix иногда оставляет pointer-events: none на body после закрытия
+      // (если внутри диалога открывался select/поповер) — из-за этого потом
+      // не кликаются ссылки в хедере (например, логотип).
+      setTimeout(() => {
+        if (document.body.style.pointerEvents === "none") {
+          document.body.style.removeProperty("pointer-events")
+        }
+      }, 350)
+
       setTimeout(() => {
         setFormData(INITIAL_FORM)
         setDeliveryType(null)
