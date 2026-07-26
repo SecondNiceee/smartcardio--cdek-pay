@@ -25,6 +25,26 @@ export function SiteHeader({ solid = false }: { solid?: boolean }) {
     }, 150)
   }
 
+  // Ссылки вида "/#how": на главной — плавный скролл без перезагрузки,
+  // на других страницах (например /about) — обычный переход на главную с якорем.
+  const handleAnchorClick = (
+    event: React.MouseEvent<HTMLAnchorElement>,
+    href: string,
+  ) => {
+    setOpen(false)
+    if (!href.startsWith("/#")) return
+
+    const hash = href.slice(1) // "#how"
+    if (window.location.pathname !== "/") return // пусть браузер перейдёт на /#how
+
+    const el = document.querySelector(hash)
+    if (!el) return
+
+    event.preventDefault()
+    window.history.pushState(null, "", `${window.location.pathname}${hash}`)
+    el.scrollIntoView({ behavior: "smooth" })
+  }
+
   const logoTextClass = solid ? "text-foreground" : "text-white"
   const logoAccentClass = solid ? "text-foreground/70" : "text-white/70"
   const navLinkClass = solid
@@ -63,6 +83,7 @@ export function SiteHeader({ solid = false }: { solid?: boolean }) {
               href={item.href}
               target={item.href.startsWith("/pdf/") ? "_blank" : undefined}
               rel={item.href.startsWith("/pdf/") ? "noopener noreferrer" : undefined}
+              onClick={(event) => handleAnchorClick(event, item.href)}
               className={`text-base font-medium transition-colors ${navLinkClass}`}
             >
               {item.label}
@@ -121,7 +142,7 @@ export function SiteHeader({ solid = false }: { solid?: boolean }) {
                   href={item.href}
                   target={item.href.startsWith("/pdf/") ? "_blank" : undefined}
                   rel={item.href.startsWith("/pdf/") ? "noopener noreferrer" : undefined}
-                  onClick={() => setOpen(false)}
+                  onClick={(event) => handleAnchorClick(event, item.href)}
                   className={`block w-full rounded-lg px-3 py-3 text-base font-medium transition-colors ${mobileHoverClass}`}
                 >
                   {item.label}

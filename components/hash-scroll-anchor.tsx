@@ -9,9 +9,23 @@ import { useEffect } from "react"
  * Проблема: секции на главной анимируются при появлении (translateY/X + opacity)
  * и содержат lazy-изображения. Браузер прокручивает к якорю сразу после парсинга
  * HTML, а затем высота контента выше якоря меняется — и пользователь оказывается
- * не на нужной секции. Здесь мы повторно позиционируемся на якорь, пока страница
- * не «устоялась», и прекращаем это, если пользователь начал скроллить сам.
+ * не на нужной секции.
+ *
+ * Решение: позицию считаем через offsetTop (он не зависит от transform анимаций)
+ * и «доводим» скролл, пока позиция якоря не перестанет меняться (или пока не
+ * истечёт таймаут). Любое действие пользователя отменяет доводку.
  */
+
+function getOffsetTop(element: HTMLElement) {
+  let top = 0
+  let node: HTMLElement | null = element
+  while (node) {
+    top += node.offsetTop
+    node = node.offsetParent as HTMLElement | null
+  }
+  return top
+}
+
 export function HashScrollAnchor() {
   useEffect(() => {
     const hash = window.location.hash
@@ -25,7 +39,14 @@ export function HashScrollAnchor() {
     }
     if (!element) return
 
+    // Отключаем восстановление скролла браузером — оно конфликтует с доводкой
+    const previousRestoration = window.history.scrollRestoration
+    if ("scrollRestoration" in window.history) {
+      window.history.scrollRestoration = "manual"
+    }
+
     let cancelled = false
+    let rafId = 0
     const cancel = () => {
       cancelled = true
     }
@@ -35,24 +56,41 @@ export function HashScrollAnchor() {
     window.addEventListener("touchstart", cancel, { passive: true, once: true })
     window.addEventListener("keydown", cancel, { once: true })
 
-    const scrollToTarget = () => {
+    const start = performance.now()
+    let stableFrames = 0
+    let lastTarget = -1
+
+    const tick = () => {
       if (cancelled || !element) return
-      const top = element.getBoundingClientRect().top + window.scrollY
-      if (Math.abs(window.scrollY - top) < 2) return
-      window.scrollTo({ top, behavior: "auto" })
+
+      const maxScroll = document.documentElement.scrollHeight - window.innerHeight
+      const target = Math.min(Math.max(getOffsetTop(element), 0), Math.max(maxScroll, 0))
+
+      if (Math.abs(window.scrollY - target) > 2) {
+        window.scrollTo({ top: target, behavior: "auto" })
+        stableFrames = 0
+      } else if (Math.abs(target - lastTarget) < 2) {
+        stableFrames += 1
+      } else {
+        stableFrames = 0
+      }
+
+      lastTarget = target
+
+      // Останавливаемся, когда позиция стабильна ~20 кадров или прошло 4 секунды
+      if (stableFrames > 20 || performance.now() - start > 4000) return
+
+      rafId = window.requestAnimationFrame(tick)
     }
 
-    scrollToTarget()
-
-    const timers = [50, 250, 600, 1200, 2000].map((delay) =>
-      window.setTimeout(scrollToTarget, delay),
-    )
-    window.addEventListener("load", scrollToTarget)
+    rafId = window.requestAnimationFrame(tick)
 
     return () => {
       cancelled = true
-      timers.forEach((timer) => window.clearTimeout(timer))
-      window.removeEventListener("load", scrollToTarget)
+      window.cancelAnimationFrame(rafId)
+      if ("scrollRestoration" in window.history) {
+        window.history.scrollRestoration = previousRestoration
+      }
       window.removeEventListener("wheel", cancel)
       window.removeEventListener("touchstart", cancel)
       window.removeEventListener("keydown", cancel)
