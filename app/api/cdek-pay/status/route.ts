@@ -5,6 +5,7 @@ import { getDraftOrder } from "@/lib/db"
 import { logerr2 } from "@/lib/utils"
 export const runtime = "nodejs"
 export const dynamic = "force-dynamic"
+
 /**
  * Статус заказа для страницы «Спасибо».
  * Основной механизм подтверждения — вебхук, но пользователь может вернуться
