@@ -1,3 +1,5 @@
+import { ResponsivePicture } from "@/components/responsive-picture"
+
 const socials = [
   {
     name: "Научно-популярная медицина",
@@ -23,15 +25,16 @@ export function ContactsSection() {
   return (
     <section
       id="contacts"
-      className="relative overflow-hidden bg-black py-16 md:py-24"
+      className="relative bg-black py-16 md:py-24"
     >
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img
-        src="/images/contacts-background.png"
+      <ResponsivePicture
+        name="footerBg"
         alt=""
-        className="pointer-events-none absolute inset-0 h-full w-full object-cover"
+        fill
+        className="object-cover object-center"
+        loading="lazy"
       />
-      <div className="pointer-events-none absolute inset-0 bg-black/80" aria-hidden="true" />
+      <div className="absolute inset-0 bg-black/80 pointer-events-none" aria-hidden="true" />
       <div className="relative mx-auto max-w-7xl px-4 md:px-8">
         <div className="text-center">
           <h2 className="text-balance text-3xl font-bold tracking-tight text-white md:text-4xl">
@@ -43,12 +46,12 @@ export function ContactsSection() {
           >
             support@smartcardio.ru
           </a>
-          <p className="mt-6 text-pretty text-xl font-medium text-white/90 md:text-2xl">
+          <p className="mt-8 text-pretty text-xl font-medium text-white/90 md:text-2xl">
             Присоединяйтесь к нам в социальных сетях!
           </p>
         </div>
 
-        <div className="mx-auto mt-8 flex items-start justify-center gap-12">
+        <div className="mx-auto mt-10 flex items-start justify-center gap-12">
           {socials.map((social) => (
             <a
               key={social.name}

@@ -1,7 +1,8 @@
-import { logger } from "@/lib/logger"
 import { NextRequest, NextResponse } from "next/server"
 import { verifyCallbackSignature } from "@/lib/cdek-pay"
 import { fulfillPaidOrder } from "@/lib/order-fulfillment"
+import { log, logerr, logerr2 } from "lib/utils"
+
 export const runtime = "nodejs"
 export const dynamic = "force-dynamic"
 
@@ -30,13 +31,13 @@ export async function POST(req: NextRequest) {
   try {
     body = (await req.json()) as CallbackBody
   } catch {
-    logger.error("[cdek-pay/notify] некорректный JSON")
+    logerr("[cdek-pay/notify] некорректный JSON")
     return NextResponse.json({ error: "bad json" }, { status: 400 })
   }
 
   const { payment, signature } = body
   if (!payment || !signature) {
-    logger.error("[cdek-pay/notify] отсутствует payment или signature")
+    logerr("[cdek-pay/notify] отсутствует payment или signature")
     return NextResponse.json({ error: "bad request" }, { status: 400 })
   }
 
@@ -45,16 +46,16 @@ export async function POST(req: NextRequest) {
   try {
     valid = verifyCallbackSignature(payment as unknown as Record<string, unknown>, signature)
   } catch (err) {
-    logger.error("[cdek-pay/notify] ошибка проверки подписи:", err)
+    logerr2("[cdek-pay/notify] ошибка проверки подписи:", err)
     return NextResponse.json({ error: "server error" }, { status: 500 })
   }
 
   if (!valid) {
-    logger.error("[cdek-pay/notify] неверная подпись для order_id " + payment.order_id)
+    logerr("[cdek-pay/notify] неверная подпись для order_id " + payment.order_id)
     return NextResponse.json({ error: "invalid signature" }, { status: 403 })
   }
 
-  logger.log("[cdek-pay/notify] подпись верна, order_id " + payment.order_id + ", payment id " + payment.id)
+  log("[cdek-pay/notify] подпись верна, order_id " + payment.order_id + ", payment id " + payment.id)
 
   // 2 + 3. Создаём заказ доставки (идемпотентно)
   const result = await fulfillPaidOrder(payment.order_id, payment.id)

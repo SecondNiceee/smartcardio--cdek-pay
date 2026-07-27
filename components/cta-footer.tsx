@@ -5,11 +5,7 @@ export function CtaFooter() {
     <footer id="contact" className="border-t border-border">
       <div className="mx-auto max-w-7xl px-4 md:px-8">
         <div className="flex flex-col items-center justify-between gap-4 py-6 sm:flex-row">
-          <a
-            href="/"
-            aria-label="СмартКардио — на главную страницу"
-            className="flex items-center gap-2.5 rounded-md transition-opacity hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
-          >
+          <div className="flex items-center gap-2.5">
             <Image
               src="/images/logo.jpg"
               alt="Логотип СмартКардио"
@@ -20,7 +16,7 @@ export function CtaFooter() {
             <span className="text-base font-semibold tracking-tight text-foreground">
               СмартКардио®
             </span>
-          </a>
+          </div>
           <p className="text-sm text-muted-foreground">
             © {new Date().getFullYear()} СмартКардио®. Все права защищены.
           </p>

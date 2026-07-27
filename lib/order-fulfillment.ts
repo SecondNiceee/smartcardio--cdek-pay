@@ -1,9 +1,10 @@
-import { logger } from "@/lib/logger"
 import "server-only"
 import { createOrder, type CdekOrderRequest } from "@/lib/cdek"
 import { getShipmentPoint } from "@/lib/cdek-config"
 import { claimForFulfillment, getDraftOrder, updateOrderStatus } from "@/lib/db"
 import { incrementSales } from "@/lib/partner"
+import { log, logerr, logerr2 } from "lib/utils"
+
 export interface FulfillResult {
   status: "fulfilled" | "already" | "not_found" | "error"
   uuid?: string
@@ -20,13 +21,13 @@ export interface FulfillResult {
 export async function fulfillPaidOrder(orderId: number, paymentId?: number): Promise<FulfillResult> {
   const existing = await getDraftOrder(orderId)
   if (!existing) {
-    logger.error("[fulfill] черновик не найден для order_id " + orderId)
+    logerr("[fulfill] черновик не найден для order_id " + orderId)
     return { status: "not_found" }
   }
 
   // Уже создан заказ доставки — ничего не делаем (защита от повторных вебхуков)
   if (existing.status === "fulfilled" && existing.cdek_order_uuid) {
-    logger.log("[fulfill] order_id " + orderId + " уже выполнен (uuid " + existing.cdek_order_uuid + ")")
+    log("[fulfill] order_id " + orderId + " уже выполнен (uuid " + existing.cdek_order_uuid + ")")
     return { status: "already", uuid: existing.cdek_order_uuid }
   }
 
@@ -35,7 +36,7 @@ export async function fulfillPaidOrder(orderId: number, paymentId?: number): Pro
   // Так исключается двойное создание заказа доставки в СДЭК.
   const draft = await claimForFulfillment(orderId, paymentId)
   if (!draft) {
-    logger.log("[fulfill] order_id " + orderId + " уже обрабатывается другим процессом — пропускаем")
+    log("[fulfill] order_id " + orderId + " уже обрабатывается другим процессом — пропускаем")
     return { status: "already", uuid: existing.cdek_order_uuid ?? undefined }
   }
 
@@ -48,13 +49,13 @@ export async function fulfillPaidOrder(orderId: number, paymentId?: number): Pro
     return { status: "error", error: "CDEK_SHIPMENT_POINT не задан" }
   }
 
-  logger.log("[fulfill] отправляю заказ доставки в СДЭК для order_id " + orderId + ": " + JSON.stringify(payload))
+  log("[fulfill] отправляю заказ доставки в СДЭК для order_id " + orderId + ": " + JSON.stringify(payload))
 
   try {
     const result = await createOrder(payload)
 
     // Полный JSON ответа СДЭК — видно, какой заказ создался
-    logger.log("[fulfill] ответ СДЭК createOrder для order_id " + orderId + ": " + JSON.stringify(result))
+    log("[fulfill] ответ СДЭК createOrder для order_id " + orderId + ": " + JSON.stringify(result))
 
     const errMsg = result.requests
       ?.flatMap((r) => r.errors ?? [])
@@ -63,13 +64,13 @@ export async function fulfillPaidOrder(orderId: number, paymentId?: number): Pro
 
     if (errMsg) {
       await updateOrderStatus(orderId, "failed", { paymentId, error: errMsg })
-      logger.error("[fulfill] СДЭК вернул ошибки для order_id " + orderId + ": " + errMsg)
+      logerr("[fulfill] СДЭК вернул ошибки для order_id " + orderId + ": " + errMsg)
       return { status: "error", error: errMsg }
     }
 
     const uuid = result.entity?.uuid
     await updateOrderStatus(orderId, "fulfilled", { paymentId, cdekOrderUuid: uuid })
-    logger.log("[fulfill] заказ доставки создан для order_id " + orderId + ", uuid " + uuid)
+    log("[fulfill] заказ доставки создан для order_id " + orderId + ", uuid " + uuid)
 
     // Продажу по промокоду регистрируем только после успешной оплаты
     // и создания доставки. Повторный webhook сюда не попадёт благодаря status=fulfilled.
@@ -81,7 +82,7 @@ export async function fulfillPaidOrder(orderId: number, paymentId?: number): Pro
   } catch (err) {
     const message = err instanceof Error ? err.message : "Неизвестная ошибка"
     await updateOrderStatus(orderId, "failed", { paymentId, error: message })
-    logger.error("[fulfill] исключение при создании заказа для order_id " + orderId + ":", err)
+    logerr2("[fulfill] исключение при создании заказа для order_id " + orderId + ":", err)
     return { status: "error", error: message }
   }
 }

@@ -1,7 +1,5 @@
 "use client"
 
-
-import { logger } from "@/lib/logger"
 import { useState, type ReactNode, useEffect } from "react"
 import {
   Dialog,
@@ -13,6 +11,8 @@ import {
 import { StepSingle } from "@/components/cdek/step-single"
 import type { FormData, PvzLocation, CourierLocation, DeliveryType } from "@/components/cdek/types"
 // shipment_point берётся из env CDEK_SHIPMENT_POINT через API route
+
+import { log, logerr, logerr2, logwarn } from 'lib/utils'
 import { ResponsivePicture } from "./responsive-picture"
 
 
@@ -21,9 +21,6 @@ import { ResponsivePicture } from "./responsive-picture"
 const DEVICE_PRICE = 15600   // цена прибора (платит покупатель)
 const COMMISSION = 0.06      // комиссия СДЭК 6%
 const SELLER_AMOUNT = Math.round(DEVICE_PRICE * (1 - COMMISSION) * 100) / 100
-
-// Виртуальный URL попапа заказа для Яндекс.Метрики
-const ORDER_DIALOG_VIRTUAL_PATH = "/order"
 
 // Тарифы: ПВЗ→ПВЗ = 136, ПВЗ→дверь = 137
 const TARIFF_PVZ_TO_PVZ = 136
@@ -68,75 +65,10 @@ export function CdekOrderDialog({
   const [submitting, setSubmitting] = useState(false)
   const [submitError, setSubmitError] = useState<string | null>(null)
 
-  useEffect(() => {
-    if (!isControlled) return
-
-    const syncDialogWithHash = () => {
-      setOpen(window.location.hash === "#order")
-    }
-
-    const openDialogAndTrackPageView = () => {
-      syncDialogWithHash()
-
-      const metrika = (window as Window & {
-        ym?: (counterId: number, method: "hit", url: string, options: { title: string; referer: string }) => void
-      }).ym
-
-      const counterId = Number(process.env.NEXT_PUBLIC_YANDEX_METRIKA_ID)
-
-      if (Number.isFinite(counterId)) {
-        // Единый виртуальный адрес попапа заказа, независимо от страницы,
-        // с которой его открыли (/, /about, /app-download и т.д.).
-        // Так все просмотры попапа собираются в одну страницу отчёта.
-        metrika?.(counterId, "hit", `${window.location.origin}${ORDER_DIALOG_VIRTUAL_PATH}`, {
-          title: "Оформление заказа СмартКардио",
-          referer: `${window.location.origin}${window.location.pathname}${window.location.search}`,
-        })
-      }
-    }
-
-    syncDialogWithHash()
-    window.addEventListener("hashchange", syncDialogWithHash)
-    window.addEventListener("open-order-dialog", openDialogAndTrackPageView)
-
-    return () => {
-      window.removeEventListener("hashchange", syncDialogWithHash)
-      window.removeEventListener("open-order-dialog", openDialogAndTrackPageView)
-    }
-  }, [isControlled])
-
-  function openOrderDialog() {
-    if (window.location.hash !== "#order") {
-      window.history.pushState(
-        null,
-        "",
-        `${window.location.pathname}${window.location.search}#order`,
-      )
-    }
-    window.dispatchEvent(new Event("open-order-dialog"))
-  }
 
   function handleOpenChange(next: boolean) {
     setOpen(next)
-
-    if (!next && window.location.hash === "#order") {
-      window.history.replaceState(
-        null,
-        "",
-        `${window.location.pathname}${window.location.search}`,
-      )
-    }
-
     if (!next) {
-      // Radix иногда оставляет pointer-events: none на body после закрытия
-      // (если внутри диалога открывался select/поповер) — из-за этого потом
-      // не кликаются ссылки в хедере (например, логотип).
-      setTimeout(() => {
-        if (document.body.style.pointerEvents === "none") {
-          document.body.style.removeProperty("pointer-events")
-        }
-      }, 350)
-
       setTimeout(() => {
         setFormData(INITIAL_FORM)
         setDeliveryType(null)
@@ -172,7 +104,7 @@ export function CdekOrderDialog({
     const sellerAmount = Math.round(itemPrice * (1 - COMMISSION) * 100) / 100
     const deliveryCost = Math.round(deliverySum * 100) / 100
 
-    logger.log("[order] discountPercent: " + discount + " | fullPrice: " + fullPrice + "| itemPrice (с учётом скидки):" + itemPrice + "| sellerAmount (после комиссии):" + sellerAmount)
+    log("[order] discountPercent: " + discount + " | fullPrice: " + fullPrice + "| itemPrice (с учётом скидки):" + itemPrice + "| sellerAmount (после комиссии):" + sellerAmount)
 
     const basePayload = {
       tariff_code: deliveryTariffCode,
@@ -254,7 +186,7 @@ export function CdekOrderDialog({
           return
         }
 
-        // Сохраняем order_id, чтобы страница «Спасибо» могла ��роверить статус оплаты
+        // Сохраняем order_id, чтобы страница «Спасибо» могла проверить статус оплаты
         if (typeof window !== "undefined" && payJson.order_id) {
           window.sessionStorage.setItem("cdek_pay_order_id", String(payJson.order_id))
         }
@@ -283,12 +215,12 @@ export function CdekOrderDialog({
               headers: { "Content-Type": "application/json" },
             })
             if (!saleRes.ok) {
-              logger.warn("[order] sales/create returned non-OK: " + saleRes.status)
+              logwarn("[order] sales/create returned non-OK: " + saleRes.status)
             } else {
-              logger.log("[order] sales/create OK for promocodeId: " + promocodeId)
+              log("[order] sales/create OK for promocodeId: " + promocodeId)
             }
           } catch (saleErr) {
-            logger.error("[order] sales/create failed:", saleErr)
+            logerr2("[order] sales/create failed:", saleErr)
           }
         }
 
@@ -303,7 +235,7 @@ export function CdekOrderDialog({
 
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
-      {trigger ? <span onClick={openOrderDialog}>{trigger}</span> : null}
+      {trigger ? <span onClick={() => setOpen(true)}>{trigger}</span> : null}
 
       <DialogContent className="max-h-[92vh] overflow-y-auto sm:max-w-2xl">
         <>

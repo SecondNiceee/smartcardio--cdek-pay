@@ -1,11 +1,11 @@
 "use client"
 
-
-import { logger } from "@/lib/logger"
 import { useState, useRef } from "react"
 import { Loader2 } from "lucide-react"
 import { Input } from "@/components/ui/input"
 import type { CdekCity } from "./types"
+import { log, logerr, logerr2, logwarn } from 'lib/utils'
+
 export function CityAutocomplete({
   value,
   onSelect,
@@ -35,7 +35,7 @@ export function CityAutocomplete({
         setSuggestions(Array.isArray(data) ? data.slice(0, 8) : [])
         setOpen(true)
       } catch (e) {
-        logger.error("[cdek cities]", e)
+        logerr2("[cdek cities]", e)
       } finally {
         setLoading(false)
       }

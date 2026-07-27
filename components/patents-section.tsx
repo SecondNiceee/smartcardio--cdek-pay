@@ -76,7 +76,7 @@ export function PatentsSection() {
                       <img
                           src={patent.src}
                           alt={patent.alt}
-                          className="p-2 transition-transform duration-700 ease-out will-change-transform group-hover:scale-105"
+                          className="p-2 transition-transform duration-300 group-hover:scale-105"
                       />
 
                       {/* Magnifying glass overlay */}

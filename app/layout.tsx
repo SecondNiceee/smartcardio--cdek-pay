@@ -8,17 +8,16 @@ const _geist = Geist({ subsets: ["latin"] });
 const _geistMono = Geist_Mono({ subsets: ["latin"] });
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL ?? 'https://smartcardio.ru'
-const yandexMetrikaId = Number(process.env.NEXT_PUBLIC_YANDEX_METRIKA_ID)
 
-const yandexMetrikaScript = Number.isFinite(yandexMetrikaId) ? `
+const yandexMetrikaScript = `
     (function(m,e,t,r,i,k,a){
         m[i]=m[i]||function(){(m[i].a=m[i].a||[]).push(arguments)};
         m[i].l=1*new Date();
         for (var j = 0; j < document.scripts.length; j++) {if (document.scripts[j].src === r) { return; }}
         k=e.createElement(t),a=e.getElementsByTagName(t)[0],k.async=1,k.src=r,a.parentNode.insertBefore(k,a)
     })(window, document,'script','https://mc.yandex.ru/metrika/tag.js', 'ym');
-    ym(${yandexMetrikaId}, 'init', {webvisor:true, clickmap:true, referrer: document.referrer, url: location.href, accurateTrackBounce:true, trackLinks:true});
-` : '';
+    ym(91617395, 'init', {webvisor:true, clickmap:true, referrer: document.referrer, url: location.href, accurateTrackBounce:true, trackLinks:true});
+`;
 
 export const viewport: Viewport = {
     width: 'device-width',
@@ -241,29 +240,6 @@ export default function RootLayout({
         <CookieBanner />
 
         <script dangerouslySetInnerHTML={{__html : `
-        var logger = (function () {
-          function timestamp() {
-            var parts = new Intl.DateTimeFormat('en-US', {
-              month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit', hour12: false
-            }).formatToParts(new Date());
-            function value(type) {
-              var part = parts.find(function (item) { return item.type === type; });
-              return part ? part.value : '';
-            }
-            return value('month') + ' ' + value('day') + ', ' + value('hour') + ':' + value('minute');
-          }
-          function write(method, args) {
-            console[method].apply(console, ['[' + timestamp() + ']'].concat(Array.from(args)));
-          }
-          return {
-            log: function () { write('log', arguments); },
-            info: function () { write('info', arguments); },
-            warn: function () { write('warn', arguments); },
-            error: function () { write('error', arguments); },
-            debug: function () { write('debug', arguments); }
-          };
-        })();
-
         function getUserId() {
         let sc_UserId = localStorage.getItem('sc_UserId');
         if (!sc_UserId) {
@@ -282,7 +258,7 @@ export default function RootLayout({
             },
             body: JSON.stringify(data)
           }).then(res => {
-            logger.log("Resp:", res);
+            console.log("Resp:", res);
           });
           `}} />
 
@@ -296,7 +272,7 @@ export default function RootLayout({
     .then(result => {
       // This is the visitor identifier:
       const visitorId = result.visitorId
-      logger.log(visitorId)
+      console.log(visitorId)
       fetch("/uid/" + getUserId() + "/fp/" + visitorId, {
         method: "POST",
         headers: {
@@ -306,7 +282,7 @@ export default function RootLayout({
       });
 
     })
-    .catch(error => logger.error(error))
+    .catch(error => console.error(error))
           `}} />
 
 

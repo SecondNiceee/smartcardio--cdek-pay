@@ -1,4 +1,3 @@
-import { logger } from "@/lib/logger"
 /**
  * CDEK OAuth token manager (lazy, in-memory)
  *
@@ -8,7 +7,7 @@ import { logger } from "@/lib/logger"
  *   (no server restart required after fixing env vars)
  */
 
-
+import { log, logerr2 } from './utils';
 
 interface TokenData {
   access_token: string
@@ -51,7 +50,7 @@ async function fetchToken(): Promise<string> {
     expires_at: Date.now() + data.expires_in * 1000,
   }
 
-  logger.log("[cdek-token] Token refreshed successfully")
+  log("[cdek-token] Token refreshed successfully")
   return cached.access_token
 }
 
@@ -77,6 +76,6 @@ export async function getToken(): Promise<string> {
 /** Optional warmup at server startup — failures are non-fatal (lazy retry covers it) */
 export function startTokenRefreshLoop() {
   getToken().catch((err) => {
-    logger.error("[cdek-token] Initial token warmup failed (will retry on demand):", err)
+    logerr2("[cdek-token] Initial token warmup failed (will retry on demand):", err)
   })
 }

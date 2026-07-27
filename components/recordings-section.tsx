@@ -5,6 +5,8 @@ import useEmblaCarousel from "embla-carousel-react"
 import { ResponsivePicture } from "@/components/responsive-picture"
 import { GalleryDialog, type GalleryImage } from "@/components/gallery-dialog"
 import { useScrollAnimation } from "@/hooks/use-scroll-animation"
+import { log, logerr, logerr2, logwarn } from 'lib/utils'
+
 const slides: GalleryImage[] = [
   {
     src: "/images/recording-01-atrial-tachycardia.webp",
@@ -118,7 +120,7 @@ export function RecordingsSection() {
                                   <img
                                       src={slide.src}
                                       alt={slide.caption || ""}
-                                      className="transition-transform duration-700 ease-out will-change-transform group-hover:scale-105"
+                                      className="transition-transform duration-300 group-hover:scale-105"
                                       loading={i === 0 ? "eager" : "lazy"}
                                       fetchPriority={i === 0 ? "high" : undefined}
                                   />

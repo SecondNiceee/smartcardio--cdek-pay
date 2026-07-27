@@ -1,6 +1,7 @@
-import { logger } from "@/lib/logger"
 import { NextRequest, NextResponse } from "next/server"
 import { suggestCities } from "@/lib/cdek"
+import { log, logerr, logerr2, logwarn } from 'lib/utils'
+
 export async function GET(req: NextRequest) {
   const name = req.nextUrl.searchParams.get("name") ?? ""
   if (!name.trim()) {
@@ -10,7 +11,7 @@ export async function GET(req: NextRequest) {
     const cities = await suggestCities(name)
     return NextResponse.json(cities)
   } catch (err) {
-    logger.error("[cdek/cities]", err)
+    logerr2("[cdek/cities]", err)
     return NextResponse.json(
       { error: "Не удалось загрузить список городов" },
       { status: 500 },

@@ -1,7 +1,6 @@
 // Cross-platform start script — works on Windows (cmd.exe) and Linux/macOS.
 // Set HOST and PORT environment variables to override the defaults.
 const { spawn } = require("child_process")
-const { logger } = require("./logger")
 
 const mode = process.argv[2] === "dev" ? "dev" : "start"
 
@@ -12,7 +11,7 @@ try {
     const { loadEnvConfig } = require("@next/env")
     loadEnvConfig(process.cwd(), mode === "dev")
 } catch (err) {
-    logger.warn("[start] Could not load env files via @next/env:", err.message)
+    console.warn("[start] Could not load env files via @next/env:", err.message)
 }
 
 // Resolve the Next.js binary explicitly so we can spawn it via Node directly,
