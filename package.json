@@ -8,6 +8,9 @@
     "build": "next build",
     "start": "node scripts/start.js",
     "images:generate": "node scripts/generate-responsive-images.mjs",
+    "test:cdek-pay": "node scripts/test-cdek-pay.mjs",
+    "test:cdek-pay:spawn": "node scripts/test-cdek-pay.mjs --spawn",
+    "test:cdek-pay:dry": "node scripts/test-cdek-pay.mjs --dry",
     "lint": "eslint ."
   },
   "dependencies": {
