@@ -69,6 +69,8 @@ export async function POST(req: NextRequest) {
       } else {
         log("[cdek-pay/create] промокод отклонён сервером — считаем без скидки")
       }
+    } else {
+      log("[cdek-pay/create] промокод не пришёл с клиента (promoCode=" + String(body.promoCode) + ")")
     }
 
     // 2. Считаем итоговую сумму сами — игнорируем любые суммы из браузера
@@ -110,6 +112,10 @@ export async function POST(req: NextRequest) {
     })
 
     // 5. Сохраняем черновик заказа — вебхук достанет его по order_id после оплаты
+    log(
+      "[cdek-pay/create] сохраняем черновик order_id=" + result.order_id +
+        " promocodeId=" + String(promocodeId) + " скидка=" + discountPercent + "%",
+    )
     await saveDraftOrder({
       orderId: result.order_id,
       accessKey: result.access_key,

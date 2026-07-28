@@ -80,15 +80,22 @@ export async function saveDraftOrder(params: {
   orderPayload: Record<string, unknown>
   promocodeId: string | null
 }): Promise<void> {
+  // promocodeId нормализуем в строку или null: db-service принимает только строку,
+  // а любой другой тип (число/undefined) молча превратился бы в NULL
+  const promocodeId =
+    params.promocodeId === null || params.promocodeId === undefined || params.promocodeId === ""
+      ? null
+      : String(params.promocodeId)
+
   const { status, data } = await dbFetch<{ error?: string }>("/orders/draft", {
     method: "POST",
-    body: params,
+    body: { ...params, promocodeId },
   })
   if (status < 200 || status >= 300) {
     logerr2("[db] saveDraftOrder failed:", status, data)
     throw new Error("[db] saveDraftOrder failed: " + status)
   }
-  log("[db] draft saved for order_id " + params.orderId)
+  log("[db] draft saved for order_id " + params.orderId + " promocode_id=" + String(promocodeId))
 }
 
 export async function getDraftOrder(orderId: number): Promise<DraftOrder | null> {

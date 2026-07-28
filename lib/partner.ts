@@ -36,13 +36,19 @@ export async function findPromocodeByCode(code: string): Promise<ValidatedPromoc
       return null
     }
     const data = (await res.json()) as Partial<ValidatedPromocode>
-    if (!data || !data.id) {
+    if (!data || data.id === undefined || data.id === null || data.id === "") {
       log("[partner] промокод " + normalized + " не найден")
       return null
     }
+    // Partner API может вернуть id числом — приводим к строке,
+    // иначе он теряется на пути в БД (колонка promocode_id TEXT)
+    const id = String(data.id)
     const discountPercent = Number(data.discountPercent) || 0
-    log("[partner] промокод " + normalized + " валиден: скидка " + discountPercent + "%, id " + data.id)
-    return { id: data.id, code: data.code ?? normalized, discountPercent }
+    log(
+      "[partner] промокод " + normalized + " валиден: скидка " + discountPercent +
+        "%, id " + id + " (raw typeof " + typeof data.id + ")",
+    )
+    return { id, code: data.code ?? normalized, discountPercent }
   } catch (err) {
     logerr2("[partner] findPromocodeByCode failed:", err)
     return null

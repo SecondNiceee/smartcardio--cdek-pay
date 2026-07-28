@@ -67,13 +67,31 @@ app.post(
       res.status(400).json({ error: "invalid_body" })
       return
     }
+    // Принимаем id промокода и строкой, и числом — раньше число молча
+    // отбрасывалось в null, из-за чего promocode_id не сохранялся
+    const normalizedPromocodeId =
+      typeof promocodeId === "string" && promocodeId !== ""
+        ? promocodeId
+        : typeof promocodeId === "number" && Number.isFinite(promocodeId)
+          ? String(promocodeId)
+          : null
+
+    if (promocodeId !== undefined && promocodeId !== null && normalizedPromocodeId === null) {
+      logger.warn(
+        "[server] promocodeId неожидаемого типа (" + typeof promocodeId + ") для order_id " + orderId,
+      )
+    }
+
     await saveDraftOrder({
       orderId,
       accessKey,
       amountKopecks,
       orderPayload,
-      promocodeId: typeof promocodeId === "string" ? promocodeId : null,
+      promocodeId: normalizedPromocodeId,
     })
+    logger.log(
+      "[server] /orders/draft order_id " + orderId + " promocode_id=" + String(normalizedPromocodeId),
+    )
     res.json({ ok: true })
   }),
 )
