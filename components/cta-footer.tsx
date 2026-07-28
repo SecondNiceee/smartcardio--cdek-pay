@@ -1,4 +1,5 @@
 import Image from "next/image"
+import { FooterNav } from "@/components/footer-nav"
 
 export function CtaFooter() {
   return (
@@ -21,6 +22,8 @@ export function CtaFooter() {
             © {new Date().getFullYear()} СмартКардио®. Все права защищены.
           </p>
         </div>
+
+        <FooterNav />
 
         <div className="border-t border-border py-6">
           <div className="text-sm leading-relaxed text-muted-foreground">
