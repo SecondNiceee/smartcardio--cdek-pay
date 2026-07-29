@@ -187,7 +187,7 @@ function PdfPreview({ href, preview, title }: { href: string; preview: string; t
       <img
         src={preview || "/placeholder.svg"}
         alt={`Превью публикации: ${title}`}
-        className="size-full object-contain transition-transform duration-300 group-hover:scale-[1.02]"
+        className="w-full h-full object-cover object-top transition-transform duration-300 group-hover:scale-[1.02]"
         onLoad={() => setIsLoading(false)}
       />
       <span className="sr-only">Открыть {title} в новой вкладке</span>
