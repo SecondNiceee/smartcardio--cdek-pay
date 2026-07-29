@@ -26,26 +26,31 @@ const researchPapers = [
     title:
       "При изучении более, чем 2000 ЭКГ было показано, что портативная шестиканальная ЭКГ репрезентативна для оценки интервала QT.",
     href: "/pdf/research1.pdf",
+    preview: "/images/research1.svg",
   },
   {
     title:
       "В исследовании с участием 220 пациентов продемонстрировано, что шестиканальная запись ЭКГ более информативна для выявления фибрилляции и, особенно, трепетания предсердий по сравнению с одноканальной записью.",
     href: "/pdf/research2.pdf",
+    preview: "/images/research2.svg",
   },
   {
     title:
       "В исследовании с участием 249 человек выявлено, что шестиканальная ЭКГ позволяет более точнее дифференцировать экстрасистолию и фибрилляцию предсердий, чем одноканальная ЭКГ или анализ пульсовой волны.",
     href: "/pdf/research3.pdf",
+    preview: "/images/research3.svg",
   },
   {
     title:
       "В международном экспертном консенсусе отмечено, что многоканальная ЭКГ значительно превосходит одноканальную запись для определения происхождения аритмии, а также отличия нарушения ритма от артефактов.",
     href: "/pdf/research4.pdf",
+    preview: "/images/research4.svg",
   },
   {
     title:
       "Шестиканальная ЭКГ превосходит по диагностической точности одноканальную запись, и сопоставима с 12-канальной ЭКГ.",
     href: "/pdf/research5.pdf",
+    preview: "/images/research5.svg",
   },
 ] as const
 
@@ -159,36 +164,34 @@ function DetailsDialog() {
   )
 }
 
-function PdfPreview({ href, title }: { href: string; title: string }) {
+function PdfPreview({ href, preview, title }: { href: string; preview: string; title: string }) {
   const [isLoading, setIsLoading] = useState(true)
 
   return (
-    <div className="relative h-[52vh] min-w-0 w-full overflow-hidden rounded-xl border bg-muted">
+    <a
+      href={href}
+      target="_blank"
+      rel="noreferrer"
+      className="group relative block h-[52vh] min-w-0 w-full cursor-pointer overflow-hidden rounded-xl border bg-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
+    >
       {isLoading && (
         <div
           className="absolute inset-0 z-10 flex items-center justify-center bg-muted"
           role="status"
-          aria-label="Загрузка PDF"
+          aria-label="Загрузка превью"
         >
           <LoaderCircle className="size-8 animate-spin text-primary" aria-hidden="true" />
-          <span className="sr-only">Загрузка PDF</span>
+          <span className="sr-only">Загрузка превью</span>
         </div>
       )}
-      <iframe
-        src={`${href}#toolbar=0&navpanes=0&scrollbar=0&view=FitH&zoom=page-width`}
-        title={`Превью: ${title}`}
-        className="pointer-events-none size-full"
+      <img
+        src={preview || "/placeholder.svg"}
+        alt={`Превью публикации: ${title}`}
+        className="size-full object-contain transition-transform duration-300 group-hover:scale-[1.02]"
         onLoad={() => setIsLoading(false)}
       />
-      <a
-        href={href}
-        target="_blank"
-        rel="noreferrer"
-        className="absolute inset-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
-      >
-        <span className="sr-only">Открыть {title} в новой вкладке</span>
-      </a>
-    </div>
+      <span className="sr-only">Открыть {title} в новой вкладке</span>
+    </a>
   )
 }
 
@@ -217,7 +220,7 @@ function ResearchDialog() {
             {researchPapers.map((paper) => (
               <CarouselItem key={paper.href} className="min-w-0">
                 <div className="flex min-w-0 flex-col gap-3">
-                  <PdfPreview href={paper.href} title={paper.title} />
+                  <PdfPreview href={paper.href} preview={paper.preview} title={paper.title} />
                   <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                     <p className="font-medium text-foreground">{paper.title}</p>
                     <Button asChild variant="outline" size="sm">
