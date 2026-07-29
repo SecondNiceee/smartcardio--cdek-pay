@@ -13,6 +13,7 @@ import { RecordingsSection } from "@/components/recordings-section"
 import { ReviewsSection } from "@/components/reviews-section"
 import { OrderSection } from "@/components/order-section"
 import { ContactsSection } from "@/components/contacts-section"
+import { PracticalAdvantagesSection } from "@/components/practical-advantages-section"
 
 export default function Page() {
   return (
@@ -24,6 +25,7 @@ export default function Page() {
         <AppSection />
         <GenerationsSection />
         <HowItWorksSection />
+        <PracticalAdvantagesSection />
         <RecordingsSection />
         <AdvantagesSection />
         <ReviewsSection />
