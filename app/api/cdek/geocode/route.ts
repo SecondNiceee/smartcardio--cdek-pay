@@ -65,6 +65,39 @@ export async function GET(request: NextRequest) {
   const searchParams = request.nextUrl.searchParams
   const city = searchParams.get("city")?.trim()
   const query = searchParams.get("query")?.trim()
+  const ll = searchParams.get("ll")?.trim()
+
+  // Обратное геокодирование: координаты точки на карте → адрес
+  if (ll) {
+    const [latitude, longitude] = ll.split(",").map(Number)
+    if (!Number.isFinite(latitude) || !Number.isFinite(longitude)) {
+      return NextResponse.json({ error: "Некорректные координаты" }, { status: 400 })
+    }
+
+    try {
+      const result = await requestGeocoder(`${longitude},${latitude}`, 1)
+      if ("error" in result) {
+        return NextResponse.json({ error: result.error }, { status: result.status })
+      }
+
+      const geoObject = result.features[0]
+      const address =
+        geoObject?.metaDataProperty?.GeocoderMetaData?.text ??
+        [geoObject?.description, geoObject?.name].filter(Boolean).join(", ")
+
+      if (!address) {
+        return NextResponse.json({ error: "Адрес по точке не найден" }, { status: 404 })
+      }
+
+      return NextResponse.json({ address, latitude, longitude })
+    } catch (error) {
+      logerr2("[cdek/geocode:reverse]", error)
+      return NextResponse.json(
+        { error: "Сервис геокодирования временно недоступен" },
+        { status: 502 },
+      )
+    }
+  }
 
   if (query) {
     if (query.length > MAX_QUERY_LENGTH || (city && city.length > MAX_CITY_LENGTH)) {
