@@ -54,7 +54,7 @@ interface YandexMapsApi {
     properties: Record<string, string>,
     options: Record<string, string>,
   ) => YandexPlacemark
-  Clusterer: new (options: Record<string, boolean | number>) => YandexClusterer
+  Clusterer: new (options: Record<string, boolean | number | string>) => YandexClusterer
 }
 
 declare global {
@@ -72,7 +72,7 @@ function loadYandexMaps(): Promise<YandexMapsApi> {
 
   if (yandexMapsPromise) return yandexMapsPromise
 
-  yandexMapsPromise = new Promise((resolve, reject) => {
+  yandexMapsPromise = new Promise<YandexMapsApi>((resolve, reject) => {
     const existingScript = document.getElementById(YANDEX_SCRIPT_ID) as HTMLScriptElement | null
     const script = existingScript ?? document.createElement("script")
 
@@ -102,7 +102,7 @@ function loadYandexMaps(): Promise<YandexMapsApi> {
     throw error
   })
 
-  return yandexMapsPromise
+  return yandexMapsPromise!
 }
 
 async function getCityCenter(city: string): Promise<[number, number]> {
