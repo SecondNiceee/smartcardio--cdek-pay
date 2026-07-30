@@ -37,7 +37,12 @@ interface RawPvz {
   nearest_metro_station?: string
   nearest_station?: string
   address_comment?: string
-  location: { address_full: string; address: string }
+  location: {
+    address_full: string
+    address: string
+    latitude: number
+    longitude: number
+  }
   work_time: string
 }
 
@@ -527,8 +532,9 @@ export function StepSingle({
           <CdekMapDialog
             open={mapOpen}
             onOpenChange={setMapOpen}
-            city={data.city}
-            onSelect={(pvz) => onSelectPvz(pvz)}
+  city={data.city}
+  pvzList={pvzList}
+  onSelect={(pvz) => onSelectPvz(pvz)}
           />
           <div className="max-h-64 overflow-y-auto rounded-xl border border-border">
             {filteredPvz.length === 0 && (
