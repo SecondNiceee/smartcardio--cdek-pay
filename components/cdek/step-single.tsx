@@ -10,7 +10,6 @@ import {
   CheckCircle2,
   XCircle,
   Search,
-  Map as MapIcon,
   HelpCircle,
   Mail,
   CreditCard,
@@ -21,7 +20,7 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Checkbox } from "@/components/ui/checkbox"
 import { CityAutocomplete } from "./city-autocomplete"
-import { CdekMapDialog } from "./cdek-map-dialog"
+import { CdekMap } from "./cdek-map"
 import { cn } from "@/lib/utils"
 import type { FormData, PvzLocation, CourierLocation, DeliveryType, Tariff } from "./types"
 import { log, logerr2, logwarn } from "lib/utils"
@@ -129,7 +128,6 @@ export function StepSingle({
   const [deliveryLoading, setDeliveryLoading] = useState(false)
   const [deliveryError, setDeliveryError] = useState<string | null>(null)
   const [pvzSearch, setPvzSearch] = useState("")
-  const [mapOpen, setMapOpen] = useState(false)
   const [courierAddress, setCourierAddress] = useState(courierLocation?.address ?? "")
 
   // "Нет вашего района?"
@@ -487,16 +485,14 @@ export function StepSingle({
             Пункт выдачи <span className="text-destructive">*</span>
           </Label>
 
-          {/* Выбор на карте СДЭК */}
-          <Button
-            type="button"
-            variant="outline"
-            className="h-12 w-full justify-center gap-2"
-            onClick={() => setMapOpen(true)}
-          >
-            <MapIcon className="h-5 w-5 text-primary" />
-            Выбрать на карте
-          </Button>
+          {/* Карта ПВЗ — сразу внутри формы */}
+          <CdekMap
+            mode="pvz"
+            city={data.city}
+            pvzList={pvzList}
+            selectedPvzCode={selectedPvz?.code ?? null}
+            onSelectPvz={(pvz) => onSelectPvz(pvz)}
+          />
 
           {/* Выбранный на карте ПВЗ */}
           {selectedPvz && (
@@ -513,12 +509,6 @@ export function StepSingle({
             </div>
           )}
 
-          <div className="relative flex items-center">
-            <div className="h-px flex-1 bg-border" />
-            <span className="px-3 text-xs text-muted-foreground">или найдите в списке</span>
-            <div className="h-px flex-1 bg-border" />
-          </div>
-
           <div className="relative">
             <Search className="absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-muted-foreground" />
             <Input
@@ -529,13 +519,6 @@ export function StepSingle({
             />
           </div>
 
-          <CdekMapDialog
-            open={mapOpen}
-            onOpenChange={setMapOpen}
-  city={data.city}
-  pvzList={pvzList}
-  onSelect={(pvz) => onSelectPvz(pvz)}
-          />
           <div className="max-h-64 overflow-y-auto rounded-xl border border-border">
             {filteredPvz.length === 0 && (
               <p className="px-4 py-6 text-center text-sm text-muted-foreground">Ничего не найдено</p>
@@ -646,6 +629,16 @@ export function StepSingle({
           <Label htmlFor="cdek-courier-address">
             Адрес доставки <span className="text-destructive">*</span>
           </Label>
+          {/* Карта: тап по карте = адрес доставки */}
+          <CdekMap
+            mode="courier"
+            city={data.city}
+            onSelectAddress={(address) => {
+              setCourierAddress(address)
+              onCourierChange({ address })
+            }}
+          />
+
           <Input
             id="cdek-courier-address"
             value={courierAddress}
@@ -656,7 +649,9 @@ export function StepSingle({
             placeholder="ул. Пушкина, д. 10, кв. 5"
             required
           />
-          <p className="text-xs text-muted-foreground">Улица, дом, квартира — город указан выше</p>
+          <p className="text-xs text-muted-foreground">
+            Выберите точку на карте или уточните адрес вручную — квартиру и подъезд можно дописать
+          </p>
         </div>
       )}
 
