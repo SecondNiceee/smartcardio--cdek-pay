@@ -16,7 +16,7 @@
 
 import React from "react"
 
-const BREAKPOINTS = [360, 480, 576, 768, 1024, 1140, 1200, 1440, 1560, 3840] as const
+const BREAKPOINTS = [576, 768, 1024, 1140, 1200, 1440, 1560, 3840] as const
 
 interface ResponsivePictureProps {
   alt: string
