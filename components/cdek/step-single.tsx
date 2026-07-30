@@ -10,6 +10,7 @@ import {
   CheckCircle2,
   XCircle,
   Search,
+  Map as MapIcon,
   HelpCircle,
   Mail,
   CreditCard,
@@ -20,6 +21,7 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Checkbox } from "@/components/ui/checkbox"
 import { CityAutocomplete } from "./city-autocomplete"
+import { CdekMapDialog } from "./cdek-map-dialog"
 import { cn } from "@/lib/utils"
 import type { FormData, PvzLocation, CourierLocation, DeliveryType, Tariff } from "./types"
 import { log, logerr2, logwarn } from "lib/utils"
@@ -122,6 +124,7 @@ export function StepSingle({
   const [deliveryLoading, setDeliveryLoading] = useState(false)
   const [deliveryError, setDeliveryError] = useState<string | null>(null)
   const [pvzSearch, setPvzSearch] = useState("")
+  const [mapOpen, setMapOpen] = useState(false)
   const [courierAddress, setCourierAddress] = useState(courierLocation?.address ?? "")
 
   // "Нет вашего района?"
@@ -478,6 +481,39 @@ export function StepSingle({
           <Label>
             Пункт выдачи <span className="text-destructive">*</span>
           </Label>
+
+          {/* Выбор на карте СДЭК */}
+          <Button
+            type="button"
+            variant="outline"
+            className="h-12 w-full justify-center gap-2"
+            onClick={() => setMapOpen(true)}
+          >
+            <MapIcon className="h-5 w-5 text-primary" />
+            Выбрать на карте
+          </Button>
+
+          {/* Выбранный на карте ПВЗ */}
+          {selectedPvz && (
+            <div className="flex items-start gap-3 rounded-xl border border-primary/30 bg-primary/5 px-4 py-3">
+              <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
+              <div className="min-w-0 flex-1">
+                <p className="text-sm font-medium">{selectedPvz.name}</p>
+                <p className="mt-0.5 text-xs text-muted-foreground">{selectedPvz.address}</p>
+                {selectedPvz.workTime && (
+                  <p className="mt-0.5 text-xs text-muted-foreground">{selectedPvz.workTime}</p>
+                )}
+              </div>
+              <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
+            </div>
+          )}
+
+          <div className="relative flex items-center">
+            <div className="h-px flex-1 bg-border" />
+            <span className="px-3 text-xs text-muted-foreground">или найдите в списке</span>
+            <div className="h-px flex-1 bg-border" />
+          </div>
+
           <div className="relative">
             <Search className="absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-muted-foreground" />
             <Input
@@ -487,6 +523,13 @@ export function StepSingle({
               className="h-12 pl-10 text-base"
             />
           </div>
+
+          <CdekMapDialog
+            open={mapOpen}
+            onOpenChange={setMapOpen}
+            city={data.city}
+            onSelect={(pvz) => onSelectPvz(pvz)}
+          />
           <div className="max-h-64 overflow-y-auto rounded-xl border border-border">
             {filteredPvz.length === 0 && (
               <p className="px-4 py-6 text-center text-sm text-muted-foreground">Ничего не найдено</p>
