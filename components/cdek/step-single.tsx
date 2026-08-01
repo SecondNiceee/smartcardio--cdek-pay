@@ -9,7 +9,6 @@ import {
   Tag,
   CheckCircle2,
   XCircle,
-  Search,
   HelpCircle,
   Mail,
   CreditCard,
@@ -127,7 +126,6 @@ export function StepSingle({
   const [tariffs, setTariffs] = useState<Tariff[]>([])
   const [deliveryLoading, setDeliveryLoading] = useState(false)
   const [deliveryError, setDeliveryError] = useState<string | null>(null)
-  const [pvzSearch, setPvzSearch] = useState("")
   const [courierAddress, setCourierAddress] = useState(courierLocation?.address ?? "")
 
   // "Нет вашего района?"
@@ -168,7 +166,6 @@ export function StepSingle({
     setDeliveryError(null)
     // сбрасываем прежний выбор доставки при смене города
     onSelectPvz(null)
-    setPvzSearch("")
 
     fetch(`/api/cdek/settlements?code=${data.cityCode}`)
       .then((r) => r.json())
@@ -286,20 +283,6 @@ export function StepSingle({
     }
     promoDebounceRef.current = setTimeout(() => checkPromo(value), 600)
   }
-
-  // ── PVZ list filter ──
-  const filteredPvz = pvzSearch.trim()
-    ? pvzList.filter((pvz) => {
-        const q = pvzSearch.toLowerCase()
-        return (
-          pvz.name.toLowerCase().includes(q) ||
-          (pvz.location.address_full ?? pvz.location.address).toLowerCase().includes(q) ||
-          (pvz.nearest_metro_station ?? "").toLowerCase().includes(q) ||
-          (pvz.nearest_station ?? "").toLowerCase().includes(q) ||
-          (pvz.address_comment ?? "").toLowerCase().includes(q)
-        )
-      })
-    : pvzList
 
   // ── Pricing ──
   const isValid = promo.status === "valid"
@@ -478,7 +461,7 @@ export function StepSingle({
         </>
       )}
 
-      {/* Строка ПВЗ — выпадающий список */}
+      {/* Выбор ПВЗ — только по карте */}
       {deliveryType === "pvz" && !!data.cityCode && !deliveryLoading && !deliveryError && (
         <div className="flex flex-col gap-1.5">
           <Label>
@@ -509,66 +492,12 @@ export function StepSingle({
             </div>
           )}
 
-          <div className="relative">
-            <Search className="absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-muted-foreground" />
-            <Input
-              placeholder="Например: Арбат, Тверская, Химки..."
-              value={pvzSearch}
-              onChange={(e) => setPvzSearch(e.target.value)}
-              className="h-12 pl-10 text-base"
-            />
-          </div>
-
-          <div className="max-h-64 overflow-y-auto rounded-xl border border-border">
-            {filteredPvz.length === 0 && (
-              <p className="px-4 py-6 text-center text-sm text-muted-foreground">Ничего не найдено</p>
-            )}
-            {filteredPvz.map((pvz) => {
-              const isSelected = selectedPvz?.code === pvz.code
-              return (
-                <button
-                  key={pvz.code}
-                  type="button"
-                  onClick={() =>
-                    onSelectPvz({
-                      code: pvz.code,
-                      name: pvz.name,
-                      address: pvz.location.address_full ?? pvz.location.address,
-                      workTime: pvz.work_time,
-                    })
-                  }
-                  className={cn(
-                    "flex w-full items-start gap-3 border-b border-border px-4 py-3 text-left transition-colors last:border-b-0",
-                    isSelected ? "bg-primary/5 text-foreground" : "hover:bg-muted/50",
-                  )}
-                >
-                  <MapPin
-                    className={cn(
-                      "mt-0.5 h-4 w-4 shrink-0",
-                      isSelected ? "text-primary" : "text-muted-foreground",
-                    )}
-                  />
-                  <div className="min-w-0 flex-1">
-                    <p className="text-sm font-medium">{pvz.name}</p>
-                    <p className="mt-0.5 text-xs text-muted-foreground">
-                      {pvz.location.address_full ?? pvz.location.address}
-                    </p>
-                    {(pvz.nearest_metro_station || pvz.nearest_station) && (
-                      <p className="mt-0.5 text-xs text-muted-foreground">
-                        м. {pvz.nearest_metro_station ?? pvz.nearest_station}
-                      </p>
-                    )}
-                    {pvz.work_time && (
-                      <p className="mt-0.5 text-xs text-muted-foreground">{pvz.work_time}</p>
-                    )}
-                  </div>
-                  {isSelected && (
-                    <CheckCircle2 className="ml-auto mt-0.5 h-4 w-4 shrink-0 text-primary" />
-                  )}
-                </button>
-              )
-            })}
-          </div>
+          {!selectedPvz && (
+            <p className="text-xs text-muted-foreground">
+              Найдите свой адрес в поиске на карте и выберите подходящий пункт выдачи — отметки на
+              карте кликабельны
+            </p>
+          )}
 
           {/* "Нет вашего района?" */}
           {!showNoPvz ? (
