@@ -11,6 +11,10 @@ const YANDEX_SCRIPT_ID = "yandex-maps-api"
 const DEFAULT_ZOOM = 11
 const ADDRESS_ZOOM = 16
 const NEAREST_COUNT = 3
+/** Сколько тост "ПВЗ установлен" висит в полной непрозрачности */
+const TOAST_VISIBLE_MS = 1500
+/** Длительность плавного появления/исчезновения тоста (совпадает с duration-200) */
+const TOAST_FADE_MS = 200
 
 export interface MapPvz {
   code: string
@@ -212,18 +216,25 @@ export function CdekMap({
   const [pickedAddress, setPickedAddress] = useState<string | null>(null)
   const [picking, setPicking] = useState(false)
 
-  const [toastVisible, setToastVisible] = useState(false)
-  const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+  // Тост живёт в двух состояниях: `mounted` держит узел в DOM, `shown` управляет
+  // opacity — иначе элемент исчезал бы мгновенно, без обратной анимации.
+  const [toastMounted, setToastMounted] = useState(false)
+  const [toastShown, setToastShown] = useState(false)
+  const toastHideTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const toastUnmountTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const toastFrameRef = useRef<number | null>(null)
 
   // Метки создаются один раз при инициализации карты, поэтому обработчик клика
   // читает актуальный selectPvz через ref, а не через устаревшее замыкание.
   const selectPvzRef = useRef(selectPvz)
   selectPvzRef.current = selectPvz
 
-  // Таймер тоста живёт вне React — гасим его при размонтировании карты.
+  // Таймеры тоста живут вне React — гасим их при размонтировании карты.
   useEffect(() => {
     return () => {
-      if (toastTimerRef.current) clearTimeout(toastTimerRef.current)
+      if (toastHideTimerRef.current) clearTimeout(toastHideTimerRef.current)
+      if (toastUnmountTimerRef.current) clearTimeout(toastUnmountTimerRef.current)
+      if (toastFrameRef.current) cancelAnimationFrame(toastFrameRef.current)
     }
   }, [])
 
@@ -472,7 +483,7 @@ export function CdekMap({
     }
   }
 
-  /** Выбор пункта в один шаг: центрируем карту и сразу отдаём ПВЗ ��аверх. */
+  /** Выбор пункта в один шаг: центрируем карту и сразу отдаём ПВЗ наверх. */
   function selectPvz(pvz: MapPvz) {
     mapRef.current?.setCenter(
       [pvz.location.latitude, pvz.location.longitude],
@@ -485,10 +496,25 @@ export function CdekMap({
       workTime: pvz.work_time,
     })
 
-    // Короткое зелёное подтверждение: перезапускаем таймер, если жмут пункты подряд.
-    if (toastTimerRef.current) clearTimeout(toastTimerRef.current)
-    setToastVisible(true)
-    toastTimerRef.current = setTimeout(() => setToastVisible(false), 1000)
+    // Список ближайших пунктов — одноразовая подсказка: после выбора он больше не нужен,
+    // карта уже отцентрирована на выбранном ПВЗ.
+    setNearest([])
+
+    // Короткое зелёное подтверждение: перезапускаем таймеры, если жмут пункты подряд.
+    if (toastHideTimerRef.current) clearTimeout(toastHideTimerRef.current)
+    if (toastUnmountTimerRef.current) clearTimeout(toastUnmountTimerRef.current)
+    if (toastFrameRef.current) cancelAnimationFrame(toastFrameRef.current)
+
+    setToastMounted(true)
+    // Первый кадр отдаём прозрачному состоянию, чтобы transition реально сработал.
+    toastFrameRef.current = requestAnimationFrame(() => {
+      toastFrameRef.current = requestAnimationFrame(() => setToastShown(true))
+    })
+
+    toastHideTimerRef.current = setTimeout(() => {
+      setToastShown(false)
+      toastUnmountTimerRef.current = setTimeout(() => setToastMounted(false), TOAST_FADE_MS)
+    }, TOAST_VISIBLE_MS)
   }
 
   return (
@@ -566,11 +592,14 @@ export function CdekMap({
             )}
             <div ref={containerRef} className="h-[320px] w-full sm:h-[380px]" />
 
-            {toastVisible && (
+            {toastMounted && (
               <div
                 role="status"
                 aria-live="polite"
-                className="pointer-events-none absolute left-1/2 top-3 z-30 flex -translate-x-1/2 items-center gap-2 rounded-full bg-success px-4 py-2 text-sm font-semibold text-success-foreground shadow-lg duration-200 animate-in fade-in zoom-in-95"
+                className={cn(
+                  "pointer-events-none absolute left-1/2 top-3 z-30 flex -translate-x-1/2 items-center gap-2 rounded-full bg-success px-4 py-2 text-sm font-semibold text-success-foreground shadow-lg transition-[opacity,scale] duration-200 ease-out",
+                  toastShown ? "scale-100 opacity-100" : "scale-95 opacity-0",
+                )}
               >
                 <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
                 ПВЗ установлен
