@@ -89,10 +89,17 @@ export function CdekMap({
 
       if (node.parentElement !== host) host.appendChild(node)
 
-      // После переноса из fullscreen обратно в попап React уже вставил DOM-узел,
-      // но браузер ещё не успел применить ширину нового контейнера. Пересчитываем
-      // viewport после layout, иначе ymaps сохраняет полноэкранную ширину.
+      // Внутренние слои ymaps получают пиксельную ширину fullscreen-контейнера.
+      // Сначала жёстко подгоняем корневой DOM-узел под новую ширину попапа и лишь
+      // затем просим API пересчитать viewport — одного fitToViewport недостаточно,
+      // потому что старая широкая карта сама растягивает flex-контейнер по min-content.
       const fit = () => {
+        const width = Math.floor(host.getBoundingClientRect().width)
+        if (width > 0) {
+          node.style.width = `${width}px`
+          node.style.maxWidth = `${width}px`
+        }
+
         try {
           mapRef.current?.container.fitToViewport()
         } catch (caughtError: unknown) {
@@ -458,7 +465,7 @@ export function CdekMap({
 
         <div
           className={cn(
-            "relative overflow-hidden rounded-xl border border-border",
+            "relative min-w-0 max-w-full overflow-hidden rounded-xl border border-border",
             isFullscreen && "min-h-0 flex-1",
           )}
         >
@@ -477,7 +484,10 @@ export function CdekMap({
 
               <div
                 ref={attachMapNode}
-                className={cn("w-full", isFullscreen ? "h-full" : "h-[320px] sm:h-[380px]")}
+                className={cn(
+                  "min-w-0 max-w-full overflow-hidden",
+                  isFullscreen ? "h-full" : "h-[320px] sm:h-[380px]",
+                )}
               />
 
               {ready && (
@@ -523,7 +533,7 @@ export function CdekMap({
   }
 
   return (
-    <div className={className}>
+    <div className={cn("min-w-0 max-w-full overflow-x-hidden", className)}>
       {/* Инлайн-панель всегда остаётся в потоке: пока карта развёрнута, её место
           занимает заглушка той же высоты — форма под ней не «прыгает». */}
       <div className="flex flex-col gap-2">
