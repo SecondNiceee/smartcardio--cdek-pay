@@ -76,19 +76,21 @@ export function PickedAddressCard({ address }: { address: string }) {
 export function NearestPvzList({
   items,
   selectedPvzCode,
+  title = "Ближайшие пункты к адресу",
   onSelect,
   onClose,
 }: {
   items: NearestPvz[]
   selectedPvzCode?: string | null
+  title?: string
   onSelect: (pvz: NearestPvz["pvz"]) => void
   onClose: () => void
 }) {
   return (
-    <div className="absolute inset-x-3 bottom-3 z-20 flex flex-col gap-2 rounded-xl border border-border bg-background p-3 shadow-lg sm:inset-x-auto sm:left-3 sm:max-w-sm">
+    <div className="absolute inset-x-3 bottom-3 z-20 flex max-h-[45%] flex-col gap-2 overflow-y-auto rounded-xl border border-border bg-background p-3 shadow-lg sm:inset-x-auto sm:left-3 sm:w-80 sm:max-w-sm">
       <div className="flex items-start justify-between gap-2">
         <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-          Ближайшие пункты к адресу
+          {title}
         </p>
         <button
           type="button"
