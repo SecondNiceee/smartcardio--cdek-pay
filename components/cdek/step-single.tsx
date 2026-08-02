@@ -9,6 +9,7 @@ import {
   Tag,
   CheckCircle2,
   XCircle,
+  Search,
   HelpCircle,
   Mail,
   CreditCard,
@@ -128,6 +129,10 @@ export function StepSingle({
   const [deliveryError, setDeliveryError] = useState<string | null>(null)
   const [courierAddress, setCourierAddress] = useState(courierLocation?.address ?? "")
 
+  // Карта недоступна (нет ключа / упал геокодер) → текстовый режим выбора ПВЗ
+  const [mapUnavailable, setMapUnavailable] = useState(false)
+  const [pvzSearch, setPvzSearch] = useState("")
+
   // "Нет вашего района?"
   const [showNoPvz, setShowNoPvz] = useState(false)
   const [noPvzSending, setNoPvzSending] = useState(false)
@@ -166,6 +171,9 @@ export function StepSingle({
     setDeliveryError(null)
     // сбрасываем прежний выбор доставки при смене города
     onSelectPvz(null)
+    // при новом городе пробуем карту заново
+    setMapUnavailable(false)
+    setPvzSearch("")
 
     fetch(`/api/cdek/settlements?code=${data.cityCode}`)
       .then((r) => r.json())
@@ -283,6 +291,20 @@ export function StepSingle({
     }
     promoDebounceRef.current = setTimeout(() => checkPromo(value), 600)
   }
+
+  // ── Текстовый поиск ПВЗ (используется, когда карта недоступна) ──
+  const filteredPvz = pvzSearch.trim()
+    ? pvzList.filter((pvz) => {
+        const q = pvzSearch.trim().toLowerCase()
+        return (
+          pvz.name.toLowerCase().includes(q) ||
+          (pvz.location.address_full ?? pvz.location.address).toLowerCase().includes(q) ||
+          (pvz.nearest_metro_station ?? "").toLowerCase().includes(q) ||
+          (pvz.nearest_station ?? "").toLowerCase().includes(q) ||
+          (pvz.address_comment ?? "").toLowerCase().includes(q)
+        )
+      })
+    : pvzList
 
   // ── Pricing ──
   const isValid = promo.status === "valid"
@@ -468,14 +490,102 @@ export function StepSingle({
             Пункт выдачи <span className="text-destructive">*</span>
           </Label>
 
-          {/* Карта ПВЗ — сразу внутри формы */}
-          <CdekMap
-            mode="pvz"
-            city={data.city}
-            pvzList={pvzList}
-            selectedPvzCode={selectedPvz?.code ?? null}
-            onSelectPvz={(pvz) => onSelectPvz(pvz)}
-          />
+          {/* Карта ПВЗ — сразу внутри формы. Если карта недоступна, показываем текстовый поиск */}
+          {!mapUnavailable ? (
+            <CdekMap
+              mode="pvz"
+              city={data.city}
+              pvzList={pvzList}
+              selectedPvzCode={selectedPvz?.code ?? null}
+              onSelectPvz={(pvz) => onSelectPvz(pvz)}
+              onUnavailable={() => setMapUnavailable(true)}
+            />
+          ) : (
+            <>
+              <p className="text-xs text-muted-foreground">
+                Карта временно недоступна — выберите пункт выдачи из списка.
+              </p>
+
+              <div className="relative">
+                <label htmlFor="cdek-pvz-search" className="sr-only">
+                  Поиск пункта выдачи
+                </label>
+                <Search
+                  className="absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-muted-foreground"
+                  aria-hidden="true"
+                />
+                <Input
+                  id="cdek-pvz-search"
+                  autoComplete="off"
+                  placeholder="Например: Арбат, Тверская, Химки..."
+                  value={pvzSearch}
+                  onChange={(e) => setPvzSearch(e.target.value)}
+                  className="h-12 pl-10 text-base"
+                />
+              </div>
+
+              <div className="max-h-64 overflow-y-auto rounded-xl border border-border">
+                {filteredPvz.length === 0 && (
+                  <p className="px-4 py-6 text-center text-sm text-muted-foreground">
+                    Ничего не найдено
+                  </p>
+                )}
+                {filteredPvz.map((pvz) => {
+                  const isSelected = selectedPvz?.code === pvz.code
+                  return (
+                    <button
+                      key={pvz.code}
+                      type="button"
+                      onClick={() =>
+                        onSelectPvz({
+                          code: pvz.code,
+                          name: pvz.name,
+                          address: pvz.location.address_full ?? pvz.location.address,
+                          workTime: pvz.work_time,
+                        })
+                      }
+                      className={cn(
+                        "flex w-full items-start gap-3 border-b border-border px-4 py-3 text-left transition-colors last:border-b-0",
+                        isSelected ? "bg-primary/5 text-foreground" : "hover:bg-muted/50",
+                      )}
+                    >
+                      <MapPin
+                        className={cn(
+                          "mt-0.5 h-4 w-4 shrink-0",
+                          isSelected ? "text-primary" : "text-muted-foreground",
+                        )}
+                      />
+                      <div className="min-w-0 flex-1">
+                        <p className="text-sm font-medium">{pvz.name}</p>
+                        <p className="mt-0.5 text-xs text-muted-foreground">
+                          {pvz.location.address_full ?? pvz.location.address}
+                        </p>
+                        {(pvz.nearest_metro_station || pvz.nearest_station) && (
+                          <p className="mt-0.5 text-xs text-muted-foreground">
+                            м. {pvz.nearest_metro_station ?? pvz.nearest_station}
+                          </p>
+                        )}
+                        {pvz.work_time && (
+                          <p className="mt-0.5 text-xs text-muted-foreground">{pvz.work_time}</p>
+                        )}
+                      </div>
+                      {isSelected && (
+                        <CheckCircle2 className="ml-auto mt-0.5 h-4 w-4 shrink-0 text-primary" />
+                      )}
+                    </button>
+                  )
+                })}
+              </div>
+
+              <button
+                type="button"
+                onClick={() => setMapUnavailable(false)}
+                className="self-start text-xs text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
+              >
+                Попробовать загрузить карту снова
+              </button>
+            </>
+          )}
 
           {/* Выбранный на карте ПВЗ */}
           {selectedPvz && (
@@ -492,7 +602,7 @@ export function StepSingle({
             </div>
           )}
 
-          {!selectedPvz && (
+          {!selectedPvz && !mapUnavailable && (
             <p className="text-xs text-muted-foreground">
               Найдите свой адрес в поиске на карте и выберите подходящий пункт выдачи — отметки на
               карте кликабельны
@@ -558,15 +668,22 @@ export function StepSingle({
           <Label htmlFor="cdek-courier-address">
             Адрес доставки <span className="text-destructive">*</span>
           </Label>
-          {/* Карта: тап по карте = адрес доставки */}
-          <CdekMap
-            mode="courier"
-            city={data.city}
-            onSelectAddress={(address) => {
-              setCourierAddress(address)
-              onCourierChange({ address })
-            }}
-          />
+          {/* Карта: тап по карте = адрес доставки. Если недоступна — только ручной ввод */}
+          {!mapUnavailable ? (
+            <CdekMap
+              mode="courier"
+              city={data.city}
+              onSelectAddress={(address) => {
+                setCourierAddress(address)
+                onCourierChange({ address })
+              }}
+              onUnavailable={() => setMapUnavailable(true)}
+            />
+          ) : (
+            <p className="text-xs text-muted-foreground">
+              Карта временно недоступна — укажите адрес доставки вручную.
+            </p>
+          )}
 
           <Input
             id="cdek-courier-address"
@@ -579,8 +696,19 @@ export function StepSingle({
             required
           />
           <p className="text-xs text-muted-foreground">
-            Выберите точку на карте или уточните адрес вручную — квартиру и подъезд можно дописать
+            {mapUnavailable
+              ? "Укажите улицу, дом, квартиру и подъезд"
+              : "Выберите точку на карте или уточните адрес вручную — квартиру и подъезд можно дописать"}
           </p>
+          {mapUnavailable && (
+            <button
+              type="button"
+              onClick={() => setMapUnavailable(false)}
+              className="self-start text-xs text-muted-foreground underline-offset-4 hover:text-foreground hover:underline"
+            >
+              Попробовать загрузить карту снова
+            </button>
+          )}
         </div>
       )}
 

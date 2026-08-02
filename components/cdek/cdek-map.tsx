@@ -153,6 +153,7 @@ export function CdekMap({
   selectedPvzCode,
   onSelectPvz,
   onSelectAddress,
+  onUnavailable,
   className,
 }: {
   mode: "pvz" | "courier"
@@ -161,6 +162,8 @@ export function CdekMap({
   selectedPvzCode?: string | null
   onSelectPvz?: (pvz: PvzLocation) => void
   onSelectAddress?: (address: string, latitude: number, longitude: number) => void
+  /** Карта/геокодер недоступны — родитель может показать текстовый режим выбора */
+  onUnavailable?: (reason: string) => void
   className?: string
 }) {
   const containerRef = useRef<HTMLDivElement>(null)
@@ -168,6 +171,8 @@ export function CdekMap({
   const ymapsRef = useRef<YandexMapsApi | null>(null)
   const addressMarkerRef = useRef<YandexPlacemark | null>(null)
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const onUnavailableRef = useRef(onUnavailable)
+  onUnavailableRef.current = onUnavailable
 
   const [ready, setReady] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -183,7 +188,9 @@ export function CdekMap({
 
   useEffect(() => {
     if (!YANDEX_API_KEY) {
-      setError("Не задан ключ JavaScript API Яндекс.Карт.")
+      const reason = "Не задан ключ JavaScript API Яндекс.Карт."
+      setError(reason)
+      onUnavailableRef.current?.(reason)
       return
     }
 
@@ -262,11 +269,12 @@ export function CdekMap({
       .catch((caughtError: unknown) => {
         logerr2("[cdek-map] init failed", caughtError)
         if (!cancelled) {
-          setError(
+          const reason =
             caughtError instanceof Error
               ? caughtError.message
-              : "Не удалось загрузить карту. Попробуйте ещё раз.",
-          )
+              : "Не удалось загрузить карту. Попробуйте ещё раз."
+          setError(reason)
+          onUnavailableRef.current?.(reason)
         }
       })
 
