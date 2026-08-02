@@ -1,6 +1,6 @@
 "use client"
 
-import { useEffect, useRef, useState } from "react"
+import { useEffect, useMemo, useRef, useState } from "react"
 import { Loader2, MapPin, Search, X } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -113,15 +113,34 @@ function loadYandexMaps(): Promise<YandexMapsApi> {
   return yandexMapsPromise!
 }
 
-async function getCityCenter(city: string): Promise<[number, number]> {
-  const response = await fetch(`/api/cdek/geocode?city=${encodeURIComponent(city)}`)
-  const data = (await response.json()) as { latitude?: number; longitude?: number; error?: string }
+// Кэш координат города на время жизни страницы: переключение режимов
+// "ПВЗ" / "Курьером" не должно дергать геокодер повторно.
+const cityCenterCache = new Map<string, Promise<[number, number]>>()
 
-  if (!response.ok || !Number.isFinite(data.latitude) || !Number.isFinite(data.longitude)) {
-    throw new Error(data.error ?? "Не удалось определить координаты города")
-  }
+function getCityCenter(city: string): Promise<[number, number]> {
+  const key = city.trim().toLowerCase()
+  const cached = cityCenterCache.get(key)
+  if (cached) return cached
 
-  return [data.latitude!, data.longitude!]
+  const request = (async () => {
+    const response = await fetch(`/api/cdek/geocode?city=${encodeURIComponent(city)}`)
+    const data = (await response.json()) as {
+      latitude?: number
+      longitude?: number
+      error?: string
+    }
+
+    if (!response.ok || !Number.isFinite(data.latitude) || !Number.isFinite(data.longitude)) {
+      throw new Error(data.error ?? "Не удалось определить координаты города")
+    }
+
+    return [data.latitude!, data.longitude!] as [number, number]
+  })()
+
+  // Неудачный запрос не кэшируем, чтобы можно было повторить попытку.
+  request.catch(() => cityCenterCache.delete(key))
+  cityCenterCache.set(key, request)
+  return request
 }
 
 async function reverseGeocode(point: [number, number]): Promise<string | null> {
@@ -173,6 +192,15 @@ export function CdekMap({
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const onUnavailableRef = useRef(onUnavailable)
   onUnavailableRef.current = onUnavailable
+
+  // Список ПВЗ читаем через ref, а в зависимостях эффекта держим стабильный строковый ключ:
+  // иначе дефолтный `[]` (режим "курьер") — новая ссылка на каждый рендер и эффект зацикливается.
+  const pvzListRef = useRef(pvzList)
+  pvzListRef.current = pvzList
+  const pvzKey = useMemo(
+    () => (mode === "pvz" ? pvzList.map((pvz) => pvz.code).join(",") : ""),
+    [mode, pvzList],
+  )
 
   const [ready, setReady] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -232,7 +260,7 @@ export function CdekMap({
         }
 
         if (mode === "pvz") {
-          const placemarks = pvzList
+          const placemarks = pvzListRef.current
             .filter(
               (pvz) =>
                 Number.isFinite(pvz.location.latitude) && Number.isFinite(pvz.location.longitude),
@@ -287,7 +315,7 @@ export function CdekMap({
       addressMarkerRef.current = null
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [mode, city, pvzList])
+  }, [mode, city, pvzKey])
 
   function placeHomeMarker(point: [number, number], hint: string) {
     const map = mapRef.current
