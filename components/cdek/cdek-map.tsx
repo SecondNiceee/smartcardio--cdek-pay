@@ -212,10 +212,20 @@ export function CdekMap({
   const [pickedAddress, setPickedAddress] = useState<string | null>(null)
   const [picking, setPicking] = useState(false)
 
+  const [toastVisible, setToastVisible] = useState(false)
+  const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+
   // Метки создаются один раз при инициализации карты, поэтому обработчик клика
   // читает актуальный selectPvz через ref, а не через устаревшее замыкание.
   const selectPvzRef = useRef(selectPvz)
   selectPvzRef.current = selectPvz
+
+  // Таймер тоста живёт вне React — гасим его при размонтировании карты.
+  useEffect(() => {
+    return () => {
+      if (toastTimerRef.current) clearTimeout(toastTimerRef.current)
+    }
+  }, [])
 
   useEffect(() => {
     if (!YANDEX_API_KEY) {
@@ -462,7 +472,7 @@ export function CdekMap({
     }
   }
 
-  /** Выбор пункта в один шаг: центрируем карту и сразу отдаём ПВЗ наверх. */
+  /** Выбор пункта в один шаг: центрируем карту и сразу отдаём ПВЗ ��аверх. */
   function selectPvz(pvz: MapPvz) {
     mapRef.current?.setCenter(
       [pvz.location.latitude, pvz.location.longitude],
@@ -474,6 +484,11 @@ export function CdekMap({
       address: pvz.location.address_full ?? pvz.location.address,
       workTime: pvz.work_time,
     })
+
+    // Короткое зелёное подтверждение: перезапускаем таймер, если жмут пункты подряд.
+    if (toastTimerRef.current) clearTimeout(toastTimerRef.current)
+    setToastVisible(true)
+    toastTimerRef.current = setTimeout(() => setToastVisible(false), 1000)
   }
 
   return (
@@ -550,6 +565,17 @@ export function CdekMap({
               </div>
             )}
             <div ref={containerRef} className="h-[320px] w-full sm:h-[380px]" />
+
+            {toastVisible && (
+              <div
+                role="status"
+                aria-live="polite"
+                className="pointer-events-none absolute left-1/2 top-3 z-30 flex -translate-x-1/2 items-center gap-2 rounded-full bg-success px-4 py-2 text-sm font-semibold text-success-foreground shadow-lg duration-200 animate-in fade-in zoom-in-95"
+              >
+                <CheckCircle2 className="h-4 w-4 shrink-0" aria-hidden="true" />
+                ПВЗ установлен
+              </div>
+            )}
 
             {ready && mode === "courier" && !pickedAddress && (
               <div className="pointer-events-none absolute inset-x-3 top-3 rounded-lg border border-border bg-background/95 px-3 py-2 text-center text-xs text-muted-foreground shadow-sm">
