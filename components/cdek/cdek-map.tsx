@@ -1,6 +1,7 @@
 "use client"
 
 import { useEffect, useMemo, useRef, useState } from "react"
+import { createPortal } from "react-dom"
 import { Loader2 } from "lucide-react"
 import { cn, logerr2 } from "@/lib/utils"
 import type { PvzLocation } from "./types"
@@ -32,6 +33,7 @@ import type {
 } from "./map/types"
 import { useFadeToast } from "./map/use-fade-toast"
 import { useMapExpand } from "./map/use-map-expand"
+import { useMapHost } from "./map/use-map-host"
 import { YANDEX_API_KEY, loadYandexMaps } from "./map/yandex-loader"
 
 export type { MapPvz } from "./map/types"
@@ -56,7 +58,6 @@ export function CdekMap({
   onUnavailable?: (reason: string) => void
   className?: string
 }) {
-  const containerRef = useRef<HTMLDivElement>(null)
   const mapRef = useRef<YandexMap | null>(null)
   const ymapsRef = useRef<YandexMapsApi | null>(null)
   const addressMarkerRef = useRef<YandexPlacemark | null>(null)
@@ -85,6 +86,7 @@ export function CdekMap({
   const [picking, setPicking] = useState(false)
 
   const toast = useFadeToast()
+  const { getHost, slotRef } = useMapHost()
   const { panelRef, isExpanded, reservedHeight, toggle } = useMapExpand({
     mapRef,
     ready,
@@ -122,11 +124,12 @@ export function CdekMap({
 
     Promise.all([loadYandexMaps(), getCityCenter(city)])
       .then(([ymaps, center]) => {
-        if (cancelled || !containerRef.current) return
+        const host = getHost()
+        if (cancelled || !host) return
 
         ymapsRef.current = ymaps
 
-        const map = new ymaps.Map(containerRef.current, {
+        const map = new ymaps.Map(host, {
           center,
           zoom: DEFAULT_ZOOM,
           // Штатный "fullscreenControl" не используем: в iframe нативный Fullscreen API

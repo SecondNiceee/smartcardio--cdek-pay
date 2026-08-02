@@ -7,11 +7,16 @@ import type { YandexMap } from "./types"
 /**
  * Разворот карты на весь экран.
  *
- * Основная сложность — не «дёрнуть» страницу. Когда панель карты становится
- * `position: fixed`, она выпадает из потока, документ становится ниже на свою высоту,
- * и браузер подтягивает скролл — визуально это выглядит как резкий прыжок вниз.
- * Поэтому перед разворотом мы измеряем высоту панели и оставляем на её месте
- * распорку той же высоты: высота документа не меняется, скролл остаётся на месте.
+ * Почему через портал, а не просто `position: fixed`: карта открывается внутри
+ * диалога заказа, а у `DialogContent` есть `translate-x/y-[-50%]`. Любой transform
+ * создаёт containing block, поэтому `fixed inset-0` внутри диалога отсчитывается
+ * от самого диалога, а не от окна — карта «уезжала» вверх и не занимала экран.
+ * Портал в `document.body` выносит оверлей из-под transform, и `inset-0` снова
+ * означает именно вьюпорт.
+ *
+ * Второй момент — стабильность layout. Пока содержимое панели живёт в портале,
+ * её место в потоке остаётся занятым распоркой той же высоты, поэтому диалог
+ * не «схлопывается» и скролл не прыгает.
  */
 export function useMapExpand({
   mapRef,
@@ -33,7 +38,7 @@ export function useMapExpand({
   const toggle = useCallback(() => {
     setExpanded((previous) => {
       if (previous) return false
-      // Запоминаем текущую высоту панели до того, как она уйдёт из потока.
+      // Запоминаем текущую высоту панели до того, как её содержимое уйдёт в портал.
       const height = panelRef.current?.getBoundingClientRect().height ?? null
       setReservedHeight(height)
       return true
@@ -56,22 +61,20 @@ export function useMapExpand({
     return () => cancelAnimationFrame(frame)
   }, [isExpanded, ready, mapRef])
 
-  // На весь экран — значит фон не скроллим, а Escape закрывает.
+  // Escape должен свернуть карту, а не закрыть весь диалог заказа. Слушаем в фазе
+  // захвата и гасим событие до того, как его увидит Radix.
   useEffect(() => {
     if (!isExpanded) return
 
-    const previousOverflow = document.body.style.overflow
-    document.body.style.overflow = "hidden"
-
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setExpanded(false)
+      if (event.key !== "Escape") return
+      event.preventDefault()
+      event.stopPropagation()
+      setExpanded(false)
     }
-    window.addEventListener("keydown", handleKeyDown)
 
-    return () => {
-      document.body.style.overflow = previousOverflow
-      window.removeEventListener("keydown", handleKeyDown)
-    }
+    document.addEventListener("keydown", handleKeyDown, true)
+    return () => document.removeEventListener("keydown", handleKeyDown, true)
   }, [isExpanded])
 
   return { panelRef, isExpanded, reservedHeight, toggle, collapse }
