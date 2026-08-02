@@ -176,8 +176,6 @@ export async function createCdekPayLink(params: CdekPayOrderParams): Promise<Cde
     payment_order: paymentOrder,
   }
 
-  console.log("[v0] CDEK Pay request body:", JSON.stringify(body, null, 2))
-
   const res = await fetch(`${CDEK_PAY_BASE}/merchant_api/payment_orders`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -185,8 +183,6 @@ export async function createCdekPayLink(params: CdekPayOrderParams): Promise<Cde
   })
 
   const responseText = await res.text()
-  console.log("[v0] CDEK Pay response status:", res.status)
-  console.log("[v0] CDEK Pay response body:", responseText)
 
   if (!res.ok) {
     throw new Error(`CDEK Pay API error ${res.status}: ${responseText}`)
@@ -288,7 +284,6 @@ export async function isCdekPayOrderPaid(orderId: number): Promise<boolean> {
   })
 
   const responseText = await res.text()
-  console.log("[v0] CDEK Pay status check:", res.status, responseText)
 
   if (!res.ok) {
     throw new Error(`CDEK Pay payments API error ${res.status}: ${responseText}`)

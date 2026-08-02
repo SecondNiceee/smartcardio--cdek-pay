@@ -1,11 +1,10 @@
 "use client"
 
 import { useEffect, useMemo, useRef, useState } from "react"
-import { Loader2, MapPin, Search, X } from "lucide-react"
-import { Button } from "@/components/ui/button"
+import { CheckCircle2, Loader2, MapPin, Search, X } from "lucide-react"
 import { Input } from "@/components/ui/input"
 import type { PvzLocation } from "./types"
-import { logerr2 } from "@/lib/utils"
+import { cn, logerr2 } from "@/lib/utils"
 
 const YANDEX_API_KEY = process.env.NEXT_PUBLIC_YANDEX_MAPS_API_KEY
 const YANDEX_SCRIPT_ID = "yandex-maps-api"
@@ -204,7 +203,6 @@ export function CdekMap({
 
   const [ready, setReady] = useState(false)
   const [error, setError] = useState<string | null>(null)
-  const [activePvz, setActivePvz] = useState<MapPvz | null>(null)
   const [search, setSearch] = useState("")
   const [suggestions, setSuggestions] = useState<AddressSuggestion[]>([])
   const [suggestOpen, setSuggestOpen] = useState(false)
@@ -213,6 +211,11 @@ export function CdekMap({
   const [nearest, setNearest] = useState<Array<{ pvz: MapPvz; km: number }>>([])
   const [pickedAddress, setPickedAddress] = useState<string | null>(null)
   const [picking, setPicking] = useState(false)
+
+  // Метки создаются один раз при инициализации карты, поэтому обработчик клика
+  // читает актуальный selectPvz через ref, а не через устаревшее замыкание.
+  const selectPvzRef = useRef(selectPvz)
+  selectPvzRef.current = selectPvz
 
   useEffect(() => {
     if (!YANDEX_API_KEY) {
@@ -230,7 +233,6 @@ export function CdekMap({
     let cancelled = false
     setReady(false)
     setError(null)
-    setActivePvz(null)
     setSearch("")
     setSuggestions([])
     setSuggestOpen(false)
@@ -271,12 +273,9 @@ export function CdekMap({
                 { hintContent: pvz.location.address_full ?? pvz.location.address },
                 { preset: "islands#redDeliveryIcon" },
               )
+              // Клик по метке сразу выбирает пункт — без промежуточного подтверждения.
               placemark.events.add("click", () => {
-                setActivePvz(pvz)
-                map.setCenter(
-                  [pvz.location.latitude, pvz.location.longitude],
-                  Math.max(DEFAULT_ZOOM, 14),
-                )
+                selectPvzRef.current(pvz)
               })
               return placemark
             })
@@ -436,7 +435,6 @@ export function CdekMap({
       .slice(0, NEAREST_COUNT)
 
     setNearest(sorted)
-    setActivePvz(null)
   }
 
   function handleSearchKeyDown(event: React.KeyboardEvent<HTMLInputElement>) {
@@ -464,21 +462,17 @@ export function CdekMap({
     }
   }
 
-  function focusPvz(pvz: MapPvz) {
-    setActivePvz(pvz)
+  /** Выбор пункта в один шаг: центрируем карту и сразу отдаём ПВЗ наверх. */
+  function selectPvz(pvz: MapPvz) {
     mapRef.current?.setCenter(
       [pvz.location.latitude, pvz.location.longitude],
       Math.max(DEFAULT_ZOOM, 15),
     )
-  }
-
-  function selectActivePvz() {
-    if (!activePvz) return
     onSelectPvz?.({
-      code: activePvz.code,
-      name: activePvz.name,
-      address: activePvz.location.address_full ?? activePvz.location.address,
-      workTime: activePvz.work_time,
+      code: pvz.code,
+      name: pvz.name,
+      address: pvz.location.address_full ?? pvz.location.address,
+      workTime: pvz.work_time,
     })
   }
 
@@ -581,53 +575,55 @@ export function CdekMap({
               </div>
             )}
 
-            {ready && mode === "pvz" && !activePvz && nearest.length > 0 && (
+            {ready && mode === "pvz" && nearest.length > 0 && (
               <div className="absolute inset-x-3 bottom-3 flex flex-col gap-2 rounded-xl border border-border bg-background p-3 shadow-lg sm:inset-x-auto sm:left-3 sm:max-w-sm">
-                <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
-                  Ближайшие пункты к адресу
-                </p>
-                <ul className="flex flex-col gap-1">
-                  {nearest.map(({ pvz, km }) => (
-                    <li key={pvz.code}>
-                      <button
-                        type="button"
-                        onClick={() => focusPvz(pvz)}
-                        className="flex w-full items-start justify-between gap-3 rounded-lg px-2 py-2 text-left text-sm hover:bg-accent hover:text-accent-foreground"
-                      >
-                        <span className="text-foreground">
-                          {pvz.location.address_full ?? pvz.location.address}
-                        </span>
-                        <span className="shrink-0 text-xs text-muted-foreground">
-                          {formatDistance(km)}
-                        </span>
-                      </button>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            )}
-
-            {mode === "pvz" && activePvz && (
-              <div className="absolute inset-x-3 bottom-3 flex flex-col gap-3 rounded-xl border border-border bg-background p-4 shadow-lg sm:inset-x-auto sm:left-3 sm:max-w-sm">
-                <div className="flex flex-col gap-1">
-                  <p className="font-semibold text-foreground">{activePvz.name}</p>
-                  <p className="text-sm text-muted-foreground">
-                    {activePvz.location.address_full ?? activePvz.location.address}
+                <div className="flex items-start justify-between gap-2">
+                  <p className="text-xs font-semibold uppercase tracking-wide text-muted-foreground">
+                    Ближайшие пункты к адресу
                   </p>
-                  {activePvz.work_time && (
-                    <p className="text-sm text-muted-foreground">{activePvz.work_time}</p>
-                  )}
+                  <button
+                    type="button"
+                    onClick={() => setNearest([])}
+                    className="-mr-1 -mt-1 shrink-0 rounded-md p-1 text-muted-foreground hover:bg-accent hover:text-accent-foreground"
+                  >
+                    <X className="h-4 w-4" aria-hidden="true" />
+                    <span className="sr-only">Скрыть список ближайших пунктов</span>
+                  </button>
                 </div>
-                <div className="flex gap-2">
-                  <Button type="button" onClick={selectActivePvz} className="flex-1">
-                    {selectedPvzCode === activePvz.code ? "Пункт выбран" : "Выбрать этот пункт"}
-                  </Button>
-                  {nearest.length > 0 && (
-                    <Button type="button" variant="outline" onClick={() => setActivePvz(null)}>
-                      Назад
-                    </Button>
-                  )}
-                </div>
+                <ul className="flex flex-col gap-1">
+                  {nearest.map(({ pvz, km }) => {
+                    const isSelected = selectedPvzCode === pvz.code
+                    return (
+                      <li key={pvz.code}>
+                        <button
+                          type="button"
+                          onClick={() => selectPvz(pvz)}
+                          className={cn(
+                            "flex w-full items-start justify-between gap-3 rounded-lg px-2 py-2 text-left text-sm",
+                            isSelected
+                              ? "bg-primary/10 text-foreground"
+                              : "hover:bg-accent hover:text-accent-foreground",
+                          )}
+                        >
+                          <span className="flex min-w-0 items-start gap-2">
+                            {isSelected && (
+                              <CheckCircle2
+                                className="mt-0.5 h-4 w-4 shrink-0 text-primary"
+                                aria-hidden="true"
+                              />
+                            )}
+                            <span className="text-foreground">
+                              {pvz.location.address_full ?? pvz.location.address}
+                            </span>
+                          </span>
+                          <span className="shrink-0 text-xs text-muted-foreground">
+                            {formatDistance(km)}
+                          </span>
+                        </button>
+                      </li>
+                    )
+                  })}
+                </ul>
               </div>
             )}
           </>
