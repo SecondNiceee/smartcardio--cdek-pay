@@ -354,7 +354,7 @@ export function StepSingle({
   }
 
   return (
-    <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+    <form onSubmit={handleSubmit} className="flex min-w-0 max-w-full flex-col gap-4 overflow-x-hidden">
       {/* Контактные данные */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div className="flex flex-col gap-1.5">

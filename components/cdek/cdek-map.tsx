@@ -87,19 +87,15 @@ export function CdekMap({
       const node = getMapNode()
       if (!host || !node) return
 
+      // До переноса сбрасываем полноэкранную пиксельную ширину. Иначе широкий
+      // DOM-узел карты становится min-content шириной формы и растягивает весь её
+      // контент за пределы попапа ещё до вызова fitToViewport().
+      node.style.width = "100%"
+      node.style.maxWidth = "100%"
+      node.style.minWidth = "0"
       if (node.parentElement !== host) host.appendChild(node)
 
-      // Внутренние слои ymaps получают пиксельную ширину fullscreen-контейнера.
-      // Сначала жёстко подгоняем корневой DOM-узел под новую ширину попапа и лишь
-      // затем просим API пересчитать viewport — одного fitToViewport недостаточно,
-      // потому что старая широкая карта сама растягивает flex-контейнер по min-content.
       const fit = () => {
-        const width = Math.floor(host.getBoundingClientRect().width)
-        if (width > 0) {
-          node.style.width = `${width}px`
-          node.style.maxWidth = `${width}px`
-        }
-
         try {
           mapRef.current?.container.fitToViewport()
         } catch (caughtError: unknown) {
