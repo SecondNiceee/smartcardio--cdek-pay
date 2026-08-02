@@ -237,7 +237,15 @@ export function CdekOrderDialog({
     <Dialog open={open} onOpenChange={handleOpenChange}>
       {trigger ? <span onClick={() => setOpen(true)}>{trigger}</span> : null}
 
-      <DialogContent className="max-h-[92vh] overflow-y-auto sm:max-w-2xl">
+      <DialogContent
+        className="max-h-[92vh] overflow-y-auto sm:max-w-2xl"
+        onInteractOutside={(event) => {
+          const target = event.target
+          if (target instanceof Element && target.closest('[data-cdek-map-fullscreen="true"]')) {
+            event.preventDefault()
+          }
+        }}
+      >
         <>
             <DialogHeader>
             <div className="md:w-[45%] w-[70%] overflow-hidden mx-auto rounded-xl mb-3" style={{ height: 200 }}>

@@ -550,6 +550,7 @@ export function CdekMap({
           <section
             role="dialog"
             aria-modal="true"
+            data-cdek-map-fullscreen="true"
             aria-label={mode === "pvz" ? "Карта пунктов выдачи" : "Карта адреса доставки"}
             className="fixed inset-0 z-[100] flex h-[100dvh] w-screen flex-col gap-2 overflow-hidden bg-background p-3 sm:p-4"
           >
