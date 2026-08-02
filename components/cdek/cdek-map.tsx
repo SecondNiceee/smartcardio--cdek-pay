@@ -204,7 +204,7 @@ export function CdekMap({
                 { hintContent: pvzAddress(pvz) },
                 { preset: "islands#redDeliveryIcon" },
               )
-              // Клик по метке сразу выбирает пункт — без промежуточного подтверждения.
+              // Клик по метке сразу выбирает пункт — без промежуточного ��одтверждения.
               placemark.events.add("click", () => {
                 selectPvzRef.current(pvz)
               })
@@ -461,8 +461,11 @@ export function CdekMap({
 
         <div
           className={cn(
-            "relative min-w-0 max-w-full overflow-hidden rounded-xl border border-border",
-            isFullscreen && "min-h-0 flex-1",
+            // Высота задаётся самим контейнером, ширина — всегда 100% родителя.
+            // Внутренние размеры карты не участвуют в расчёте, потому что DOM-узел
+            // ymaps позиционирован абсолютно (см. ниже).
+            "relative w-full min-w-0 max-w-full overflow-hidden rounded-xl border border-border",
+            isFullscreen ? "min-h-0 flex-1" : !error && "h-[320px] sm:h-[380px]",
           )}
         >
           {error ? (
@@ -478,13 +481,10 @@ export function CdekMap({
                 </div>
               )}
 
-              <div
-                ref={attachMapNode}
-                className={cn(
-                  "min-w-0 max-w-full overflow-hidden",
-                  isFullscreen ? "h-full" : "h-[320px] sm:h-[380px]",
-                )}
-              />
+              {/* absolute: узел карты полностью выведен из потока, поэтому пиксельные
+                  размеры, которые ymaps выставляет своим внутренним слоям, не могут
+                  растянуть форму после возврата из полноэкранного режима. */}
+              <div ref={attachMapNode} className="absolute inset-0 overflow-hidden" />
 
               {ready && (
                 <ExpandToggle

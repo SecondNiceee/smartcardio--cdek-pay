@@ -186,7 +186,7 @@ export function CdekOrderDialog({
           return
         }
 
-        // Сохраняем order_id, чтобы страница «Спасибо» могла проверить статус оплаты
+        // Сохраняем order_id, чтобы страница «Спасибо» могла ��роверить статус оплаты
         if (typeof window !== "undefined" && payJson.order_id) {
           window.sessionStorage.setItem("cdek_pay_order_id", String(payJson.order_id))
         }
@@ -267,7 +267,7 @@ export function CdekOrderDialog({
               </DialogDescription>
             </DialogHeader>
 
-            <div className="mt-1">
+            <div className="mt-1 min-w-0">
               <StepSingle
                 data={formData}
                 onChange={(patch) => setFormData((prev) => ({ ...prev, ...patch }))}
