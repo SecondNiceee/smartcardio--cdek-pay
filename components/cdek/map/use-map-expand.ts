@@ -1,17 +1,20 @@
 "use client"
 
-import { useCallback, useEffect, useRef, useState } from "react"
+import { useCallback, useEffect, useState } from "react"
 import { logerr2 } from "@/lib/utils"
 import type { YandexMap } from "./types"
 
 /**
  * Разворот карты на весь экран.
  *
- * Основная сложность — не «дёрнуть» страницу. Когда панель карты становится
- * `position: fixed`, она выпадает из потока, документ становится ниже на свою высоту,
- * и браузер подтягивает скролл — визуально это выглядит как резкий прыжок вниз.
- * Поэтому перед разворотом мы измеряем высоту панели и оставляем на её месте
- * распорку той же высоты: высота документа не меняется, скролл остаётся на месте.
+ * Карта живёт внутри модалки оформления заказа, а у `DialogContent` есть
+ * `translate(-50%, -50%)`. Трансформация создаёт новый containing block, поэтому
+ * `position: fixed` внутри неё считается не от вьюпорта, а от самой модалки —
+ * из-за этого «фуллскрин» раньше раскрывался внутри попапа и оставлял пустоту.
+ *
+ * Решение: развёрнутая карта рендерится отдельным вложенным диалогом (свой портал
+ * в body), а DOM-узел карты переносится между инлайн- и фуллскрин-контейнером
+ * вручную — так экземпляр ymaps не пересоздаётся.
  */
 export function useMapExpand({
   mapRef,
@@ -24,55 +27,35 @@ export function useMapExpand({
   /** Разворот запрещён (например, карта упала в ошибку) */
   disabled?: boolean
 }) {
-  const panelRef = useRef<HTMLDivElement>(null)
   const [expanded, setExpanded] = useState(false)
-  const [reservedHeight, setReservedHeight] = useState<number | null>(null)
 
   const isExpanded = expanded && !disabled
 
-  const toggle = useCallback(() => {
-    setExpanded((previous) => {
-      if (previous) return false
-      // Запоминаем текущую высоту панели до того, как она уйдёт из потока.
-      const height = panelRef.current?.getBoundingClientRect().height ?? null
-      setReservedHeight(height)
-      return true
-    })
-  }, [])
-
+  const expand = useCallback(() => setExpanded(true), [])
   const collapse = useCallback(() => setExpanded(false), [])
 
-  // Размер контейнера изменился — карта обязана пересчитать геометрию,
-  // иначе перетаскивание и клики попадают «мимо».
+  // Контейнер сменил размер и родителя — карта обязана пересчитать геометрию,
+  // иначе перетаскивание и клики попадают «мимо». Второй вызов — после того,
+  // как отыграет анимация появления диалога.
   useEffect(() => {
     if (!ready) return
-    const frame = requestAnimationFrame(() => {
+
+    const fit = () => {
       try {
         mapRef.current?.container.fitToViewport()
       } catch (error) {
         logerr2("[cdek-map] fitToViewport failed", error)
       }
-    })
-    return () => cancelAnimationFrame(frame)
-  }, [isExpanded, ready, mapRef])
-
-  // На весь экран — значит фон не скроллим, а Escape закрывает.
-  useEffect(() => {
-    if (!isExpanded) return
-
-    const previousOverflow = document.body.style.overflow
-    document.body.style.overflow = "hidden"
-
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setExpanded(false)
     }
-    window.addEventListener("keydown", handleKeyDown)
+
+    const frame = requestAnimationFrame(fit)
+    const timer = setTimeout(fit, 260)
 
     return () => {
-      document.body.style.overflow = previousOverflow
-      window.removeEventListener("keydown", handleKeyDown)
+      cancelAnimationFrame(frame)
+      clearTimeout(timer)
     }
-  }, [isExpanded])
+  }, [isExpanded, ready, mapRef])
 
-  return { panelRef, isExpanded, reservedHeight, toggle, collapse }
+  return { isExpanded, expand, collapse }
 }

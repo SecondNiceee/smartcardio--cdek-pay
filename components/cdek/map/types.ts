@@ -43,6 +43,7 @@ export interface YandexMap {
   geoObjects: { add(object: unknown): void; remove(object: unknown): void }
   events: { add(event: string, handler: (event: YandexEvent) => void): void }
   setCenter(center: [number, number], zoom?: number): void
+  getCenter(): [number, number]
   /**
    * `fitToViewport` пересчитывает размеры и смещение контейнера. Без вызова после
    * изменения размера карта продолжает считать, что она прежнего размера и в прежней

@@ -1,7 +1,8 @@
 "use client"
 
-import { useEffect, useMemo, useRef, useState } from "react"
+import { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import { Loader2 } from "lucide-react"
+import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog"
 import { cn, logerr2 } from "@/lib/utils"
 import type { PvzLocation } from "./types"
 import {
@@ -56,13 +57,39 @@ export function CdekMap({
   onUnavailable?: (reason: string) => void
   className?: string
 }) {
-  const containerRef = useRef<HTMLDivElement>(null)
   const mapRef = useRef<YandexMap | null>(null)
   const ymapsRef = useRef<YandexMapsApi | null>(null)
   const addressMarkerRef = useRef<YandexPlacemark | null>(null)
   const debounceRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const onUnavailableRef = useRef(onUnavailable)
   onUnavailableRef.current = onUnavailable
+
+  /**
+   * DOM-узел карты создаём вручную и переносим между инлайн-контейнером и
+   * фуллскрин-диалогом. Если бы узел рендерил React в двух разных местах, он бы
+   * пересоздавался — ymaps потерял бы своё содержимое и карту пришлось бы
+   * инициализировать заново.
+   */
+  const mapNodeRef = useRef<HTMLDivElement | null>(null)
+  const getMapNode = useCallback(() => {
+    if (typeof document === "undefined") return null
+    if (!mapNodeRef.current) {
+      const node = document.createElement("div")
+      node.style.width = "100%"
+      node.style.height = "100%"
+      mapNodeRef.current = node
+    }
+    return mapNodeRef.current
+  }, [])
+
+  const attachMapNode = useCallback(
+    (host: HTMLDivElement | null) => {
+      const node = getMapNode()
+      if (!host || !node) return
+      if (node.parentElement !== host) host.appendChild(node)
+    },
+    [getMapNode],
+  )
 
   // Список ПВЗ читаем через ref, а в зависимостях эффекта держим стабильный строковый ключ:
   // иначе дефолтный `[]` (режим "курьер") — новая ссылка на каждый рендер и эффект зацикливается.
@@ -84,8 +111,12 @@ export function CdekMap({
   const [pickedAddress, setPickedAddress] = useState<string | null>(null)
   const [picking, setPicking] = useState(false)
 
+  // Список ближайших ПВЗ, посчитанный от центра карты при развороте (а не от найденного
+  // адреса). Такой список нужен только на весь экран и убирается при сворачивании.
+  const autoNearestRef = useRef(false)
+
   const toast = useFadeToast()
-  const { panelRef, isExpanded, reservedHeight, toggle } = useMapExpand({
+  const { isExpanded, expand, collapse } = useMapExpand({
     mapRef,
     ready,
     disabled: Boolean(error),
@@ -122,11 +153,12 @@ export function CdekMap({
 
     Promise.all([loadYandexMaps(), getCityCenter(city)])
       .then(([ymaps, center]) => {
-        if (cancelled || !containerRef.current) return
+        const container = getMapNode()
+        if (cancelled || !container) return
 
         ymapsRef.current = ymaps
 
-        const map = new ymaps.Map(containerRef.current, {
+        const map = new ymaps.Map(container, {
           center,
           zoom: DEFAULT_ZOOM,
           // Штатный "fullscreenControl" не используем: в iframe нативный Fullscreen API
@@ -305,6 +337,7 @@ export function CdekMap({
       return
     }
 
+    autoNearestRef.current = false
     setNearest(findNearestPvz(point, pvzList))
   }
 
@@ -326,6 +359,7 @@ export function CdekMap({
     setSuggestOpen(false)
     setSearchError(null)
     setNearest([])
+    autoNearestRef.current = false
     const map = mapRef.current
     if (map && addressMarkerRef.current) {
       map.geoObjects.remove(addressMarkerRef.current)
@@ -349,26 +383,51 @@ export function CdekMap({
     // Список ближайших пунктов — одноразовая подсказка: после выбора он больше не нужен,
     // карта уже отцентрирована на выбранном ПВЗ.
     setNearest([])
+    autoNearestRef.current = false
     toast.show()
   }
 
-  return (
-    <div className={className}>
-      {/* Распорка: держит высоту документа, пока панель ушла в fullscreen */}
-      {isExpanded && reservedHeight !== null && (
-        <div style={{ height: reservedHeight }} aria-hidden="true" />
-      )}
+  /** Разворот: в режиме ПВЗ сразу подсказываем ближайшие пункты от центра карты. */
+  function handleExpand() {
+    if (mode === "pvz" && nearest.length === 0) {
+      try {
+        const center = mapRef.current?.getCenter()
+        if (center) {
+          const items = findNearestPvz(center, pvzListRef.current)
+          if (items.length > 0) {
+            setNearest(items)
+            autoNearestRef.current = true
+          }
+        }
+      } catch (caughtError: unknown) {
+        logerr2("[cdek-map] getCenter failed", caughtError)
+      }
+    }
+    expand()
+  }
 
-      <div
-        ref={panelRef}
-        className={cn(
-          "flex flex-col gap-2",
-          isExpanded && "fixed inset-0 z-[60] bg-background p-3 sm:p-4",
-        )}
-      >
+  function handleCollapse() {
+    // Автоподсказка живёт только в развёрнутом режиме.
+    if (autoNearestRef.current) {
+      setNearest([])
+      autoNearestRef.current = false
+    }
+    collapse()
+  }
+
+  const nearestTitle = autoNearestRef.current
+    ? "Ближайшие пункты выдачи"
+    : "Ближайшие пункты к адресу"
+
+  /** Панель карты: строка поиска + сама карта с оверлеями. */
+  function renderPanel(variant: "inline" | "fullscreen") {
+    const isFullscreen = variant === "fullscreen"
+
+    return (
+      <>
         {!error && (
           <MapSearch
-            inputId={`cdek-map-search-${mode}`}
+            inputId={`cdek-map-search-${mode}-${variant}`}
             value={search}
             busy={searching || picking}
             suggestions={suggestions}
@@ -386,7 +445,7 @@ export function CdekMap({
         <div
           className={cn(
             "relative overflow-hidden rounded-xl border border-border",
-            isExpanded && "min-h-0 flex-1",
+            isFullscreen && "min-h-0 flex-1",
           )}
         >
           {error ? (
@@ -403,11 +462,16 @@ export function CdekMap({
               )}
 
               <div
-                ref={containerRef}
-                className={cn("w-full", isExpanded ? "h-full" : "h-[320px] sm:h-[380px]")}
+                ref={attachMapNode}
+                className={cn("w-full", isFullscreen ? "h-full" : "h-[320px] sm:h-[380px]")}
               />
 
-              {ready && <ExpandToggle expanded={isExpanded} onToggle={toggle} />}
+              {ready && (
+                <ExpandToggle
+                  expanded={isFullscreen}
+                  onToggle={isFullscreen ? handleCollapse : handleExpand}
+                />
+              )}
 
               {toast.mounted && <PvzSelectedToast shown={toast.shown} />}
 
@@ -429,14 +493,56 @@ export function CdekMap({
                 <NearestPvzList
                   items={nearest}
                   selectedPvzCode={selectedPvzCode}
+                  title={nearestTitle}
                   onSelect={selectPvz}
-                  onClose={() => setNearest([])}
+                  onClose={() => {
+                    setNearest([])
+                    autoNearestRef.current = false
+                  }}
                 />
               )}
             </>
           )}
         </div>
+      </>
+    )
+  }
+
+  return (
+    <div className={className}>
+      {/* Инлайн-панель всегда остаётся в потоке: пока карта развёрнута, её место
+          занимает заглушка той же высоты — форма под ней не «прыгает». */}
+      <div className="flex flex-col gap-2">
+        {isExpanded ? (
+          <>
+            <div className="h-11 rounded-md border border-dashed border-border" aria-hidden="true" />
+            <div className="flex h-[320px] items-center justify-center rounded-xl border border-dashed border-border px-4 text-center text-sm text-muted-foreground sm:h-[380px]">
+              Карта открыта на весь экран
+            </div>
+          </>
+        ) : (
+          renderPanel("inline")
+        )}
       </div>
+
+      {/* Фуллскрин — отдельный вложенный диалог со своим порталом в body.
+          Иначе `position: fixed` считался бы от трансформированной модалки заказа. */}
+      <Dialog
+        open={isExpanded}
+        onOpenChange={(open) => {
+          if (!open) handleCollapse()
+        }}
+      >
+        <DialogContent
+          showCloseButton={false}
+          className="inset-0 flex h-[100dvh] w-full max-w-none translate-x-0 translate-y-0 scale-100 flex-col gap-2 rounded-none border-0 p-3 sm:max-w-none sm:p-4"
+        >
+          <DialogTitle className="sr-only">
+            {mode === "pvz" ? "Карта пунктов выдачи" : "Карта адреса доставки"}
+          </DialogTitle>
+          {isExpanded && renderPanel("fullscreen")}
+        </DialogContent>
+      </Dialog>
     </div>
   )
 }
