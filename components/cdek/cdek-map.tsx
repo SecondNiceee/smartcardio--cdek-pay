@@ -1,7 +1,7 @@
 "use client"
 
 import { useEffect, useMemo, useRef, useState } from "react"
-import { CheckCircle2, Loader2, MapPin, Search, X } from "lucide-react"
+import { CheckCircle2, Loader2, Maximize2, MapPin, Minimize2, Search, X } from "lucide-react"
 import { Input } from "@/components/ui/input"
 import type { PvzLocation } from "./types"
 import { cn, logerr2 } from "@/lib/utils"
@@ -44,6 +44,12 @@ interface YandexMap {
   geoObjects: { add(object: unknown): void; remove(object: unknown): void }
   events: { add(event: string, handler: (event: YandexEvent) => void): void }
   setCenter(center: [number, number], zoom?: number): void
+  /**
+   * `fitToViewport` пересчитывает размеры и смещение контейнера. Без вызова после
+   * изменения размера карта продолжает считать, что она прежнего размера и в прежней
+   * точке экрана — из-за этого ломается перетаскивание мышью.
+   */
+  container: { fitToViewport(): void }
   destroy(): void
 }
 
@@ -218,6 +224,7 @@ export function CdekMap({
 
   // Тост живёт в двух состояниях: `mounted` держит узел в DOM, `shown` управляет
   // opacity — иначе элемент исчезал бы мгновенно, без обратной анимации.
+  const [expanded, setExpanded] = useState(false)
   const [toastMounted, setToastMounted] = useState(false)
   const [toastShown, setToastShown] = useState(false)
   const toastHideTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
@@ -237,6 +244,39 @@ export function CdekMap({
       if (toastFrameRef.current) cancelAnimationFrame(toastFrameRef.current)
     }
   }, [])
+
+  // Разворот меняет размер контейнера, поэтому карте нужно пересчитать геометрию:
+  // ждём кадр (чтобы браузер применил новые классы) и вызываем fitToViewport.
+  useEffect(() => {
+    if (!ready) return
+    const frame = requestAnimationFrame(() => {
+      try {
+        mapRef.current?.container.fitToViewport()
+      } catch (caughtError) {
+        logerr2("[cdek-map] fitToViewport failed", caughtError)
+      }
+    })
+    return () => cancelAnimationFrame(frame)
+  }, [expanded, ready])
+
+  // В развёрнутом режиме карта занимает весь экран: блокируем прокрутку страницы
+  // и разрешаем выход по Escape.
+  useEffect(() => {
+    if (!expanded) return
+
+    const previousOverflow = document.body.style.overflow
+    document.body.style.overflow = "hidden"
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setExpanded(false)
+    }
+    window.addEventListener("keydown", handleKeyDown)
+
+    return () => {
+      document.body.style.overflow = previousOverflow
+      window.removeEventListener("keydown", handleKeyDown)
+    }
+  }, [expanded])
 
   useEffect(() => {
     if (!YANDEX_API_KEY) {
@@ -271,7 +311,10 @@ export function CdekMap({
         const map = new ymaps.Map(containerRef.current, {
           center,
           zoom: DEFAULT_ZOOM,
-          controls: ["zoomControl", "fullscreenControl", "geolocationControl"],
+          // Штатный "fullscreenControl" не используем: в iframe нативный Fullscreen API
+          // недоступен, ymaps переключается на CSS-фолбэк и карта теряет корректные
+          // размеры/смещение — перетаскивание перестаёт работать. Разворот делаем сами.
+          controls: ["zoomControl", "geolocationControl"],
         })
         mapRef.current = map
 
@@ -517,10 +560,18 @@ export function CdekMap({
     }, TOAST_VISIBLE_MS)
   }
 
+  // Если карта упала в ошибку, разворачивать нечего.
+  const isExpanded = expanded && !error
+
   return (
-    <div className={className}>
+    <div
+      className={cn(
+        className,
+        isExpanded && "fixed inset-0 z-50 flex flex-col gap-2 bg-background p-3 sm:p-4",
+      )}
+    >
       {!error && (
-        <div className="relative mb-2">
+        <div className={cn("relative", !isExpanded && "mb-2")}>
           <label htmlFor={`cdek-map-search-${mode}`} className="sr-only">
             Поиск адреса на карте
           </label>
@@ -577,7 +628,12 @@ export function CdekMap({
         </div>
       )}
 
-      <div className="relative overflow-hidden rounded-xl border border-border">
+      <div
+        className={cn(
+          "relative overflow-hidden rounded-xl border border-border",
+          isExpanded && "min-h-0 flex-1",
+        )}
+      >
         {error ? (
           <div className="flex h-64 items-center justify-center p-6 text-center text-sm text-destructive">
             {error}
@@ -590,7 +646,27 @@ export function CdekMap({
                 <span className="sr-only">Загрузка карты</span>
               </div>
             )}
-            <div ref={containerRef} className="h-[320px] w-full sm:h-[380px]" />
+            <div
+              ref={containerRef}
+              className={cn("w-full", isExpanded ? "h-full" : "h-[320px] sm:h-[380px]")}
+            />
+
+            {ready && (
+              <button
+                type="button"
+                onClick={() => setExpanded((previous) => !previous)}
+                className="absolute right-3 top-3 z-20 flex h-9 w-9 items-center justify-center rounded-lg border border-border bg-background/95 text-foreground shadow-md transition-colors hover:bg-accent hover:text-accent-foreground"
+              >
+                {isExpanded ? (
+                  <Minimize2 className="h-4 w-4" aria-hidden="true" />
+                ) : (
+                  <Maximize2 className="h-4 w-4" aria-hidden="true" />
+                )}
+                <span className="sr-only">
+                  {isExpanded ? "Свернуть карту" : "Развернуть карту на весь экран"}
+                </span>
+              </button>
+            )}
 
             {toastMounted && (
               <div
@@ -607,7 +683,7 @@ export function CdekMap({
             )}
 
             {ready && mode === "courier" && !pickedAddress && (
-              <div className="pointer-events-none absolute inset-x-3 top-3 rounded-lg border border-border bg-background/95 px-3 py-2 text-center text-xs text-muted-foreground shadow-sm">
+              <div className="pointer-events-none absolute left-3 right-14 top-3 rounded-lg border border-border bg-background/95 px-3 py-2 text-center text-xs text-muted-foreground shadow-sm">
                 Нажмите на карту, чтобы указать адрес доставки — или найдите его в поиске выше
               </div>
             )}
@@ -625,7 +701,7 @@ export function CdekMap({
             )}
 
             {ready && mode === "pvz" && pvzList.length === 0 && (
-              <div className="absolute inset-x-4 top-4 rounded-lg border border-border bg-background p-3 text-center text-sm text-muted-foreground shadow-sm">
+              <div className="absolute left-4 right-14 top-4 rounded-lg border border-border bg-background p-3 text-center text-sm text-muted-foreground shadow-sm">
                 В выбранном городе пункты выдачи не найдены.
               </div>
             )}
