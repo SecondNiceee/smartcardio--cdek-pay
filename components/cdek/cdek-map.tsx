@@ -86,7 +86,21 @@ export function CdekMap({
     (host: HTMLDivElement | null) => {
       const node = getMapNode()
       if (!host || !node) return
+
       if (node.parentElement !== host) host.appendChild(node)
+
+      // После переноса из fullscreen обратно в попап React уже вставил DOM-узел,
+      // но браузер ещё не успел применить ширину нового контейнера. Пересчитываем
+      // viewport после layout, иначе ymaps сохраняет полноэкранную ширину.
+      const fit = () => {
+        try {
+          mapRef.current?.container.fitToViewport()
+        } catch (caughtError: unknown) {
+          logerr2("[cdek-map] fit after reparent failed", caughtError)
+        }
+      }
+      requestAnimationFrame(() => requestAnimationFrame(fit))
+      setTimeout(fit, 300)
     },
     [getMapNode],
   )
