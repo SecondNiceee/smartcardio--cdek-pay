@@ -94,31 +94,6 @@ export interface CdekOrderResponse {
   requests?: { state: string; errors?: { code: string; message: string }[] }[]
 }
 
-/** [v0] ВРЕМЕННО (для отладки): ответ GET /orders/{uuid} */
-export interface CdekOrderInfoResponse {
-  entity?: {
-    uuid?: string
-    cdek_number?: string
-    number?: string
-    tariff_code?: number
-    delivery_point?: string
-    delivery_recipient_cost?: { value?: number }
-    to_location?: { city?: string; address?: string }
-    recipient?: { name?: string; phones?: { number: string }[] }
-    packages?: { number?: string; weight?: number; items?: { name?: string }[] }[]
-    statuses?: { code?: string; name?: string; date_time?: string }[]
-  }
-  requests?: {
-    request_uuid?: string
-    type?: string
-    state?: string
-    date_time?: string
-    errors?: { code: string; message: string }[]
-    warnings?: { code: string; message: string }[]
-  }[]
-  related_entities?: { type?: string; uuid?: string; url?: string }[]
-}
-
 // ─── API helpers ─────────────────────────────────────────────────────────────
 
 async function cdekFetch<T>(
@@ -305,13 +280,4 @@ export async function createOrder(
     method: "POST",
     body: JSON.stringify(payload),
   })
-}
-
-/**
- * [v0] ВРЕМЕННО (для отладки): получить информацию о заказе по uuid.
- * СДЭК создаёт заказ асинхронно, поэтому POST /orders отдаёт только uuid,
- * а реальный результат (номер заказа, статусы, ошибки валидации) виден здесь.
- */
-export async function getOrderInfo(uuid: string): Promise<CdekOrderInfoResponse> {
-  return cdekFetch<CdekOrderInfoResponse>(`/orders/${encodeURIComponent(uuid)}`)
 }
