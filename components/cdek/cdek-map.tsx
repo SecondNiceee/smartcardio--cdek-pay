@@ -1,8 +1,8 @@
 "use client"
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react"
-import { createPortal } from "react-dom"
 import { Loader2 } from "lucide-react"
+import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog"
 import { cn, logerr2 } from "@/lib/utils"
 import type { PvzLocation } from "./types"
 import {
@@ -121,23 +121,6 @@ export function CdekMap({
     ready,
     disabled: Boolean(error),
   })
-
-  // Полноэкранная панель не должна прокручивать страницу под собой и закрывается по Escape.
-  useEffect(() => {
-    if (!isExpanded) return
-
-    const previousOverflow = document.body.style.overflow
-    document.body.style.overflow = "hidden"
-    const handleEscape = (event: KeyboardEvent) => {
-      if (event.key === "Escape") collapse()
-    }
-    window.addEventListener("keydown", handleEscape)
-
-    return () => {
-      document.body.style.overflow = previousOverflow
-      window.removeEventListener("keydown", handleEscape)
-    }
-  }, [collapse, isExpanded])
 
   // Метки создаются один раз при инициализации карты, поэтому обработчик клика
   // читает актуальный selectPvz через ref, а не через устаревшее замыкание.
@@ -542,22 +525,26 @@ export function CdekMap({
         )}
       </div>
 
-      {/* Портал напрямую в body не наследует transform/overflow модалки заказа.
-          Поэтому карта всегда занимает именно viewport, а не размеры попапа. */}
-      {isExpanded &&
-        typeof document !== "undefined" &&
-        createPortal(
-          <section
-            role="dialog"
-            aria-modal="true"
-            data-cdek-map-fullscreen="true"
-            aria-label={mode === "pvz" ? "Карта пунктов выдачи" : "Карта адреса доставки"}
-            className="fixed inset-0 z-[100] flex h-[100dvh] w-screen flex-col gap-2 overflow-hidden bg-background p-3 sm:p-4"
-          >
-            {renderPanel("fullscreen")}
-          </section>,
-          document.body,
-        )}
+      {/* Отдельный вложенный Dialog даёт полноэкранной карте собственный modal-layer.
+          Так Radix направляет события и фокус в карту, а не в родительский попап заказа. */}
+      <Dialog
+        open={isExpanded}
+        onOpenChange={(open) => {
+          if (!open) collapse()
+        }}
+      >
+        <DialogContent
+          showCloseButton={false}
+          data-cdek-map-fullscreen="true"
+          aria-label={mode === "pvz" ? "Карта пунктов выдачи" : "Карта адреса доставки"}
+          className="!inset-0 !top-0 !left-0 z-[100] flex !h-[100dvh] !w-screen !max-w-none !translate-x-0 !translate-y-0 !scale-100 flex-col gap-2 overflow-hidden rounded-none border-0 bg-background p-3 sm:!max-w-none sm:p-4"
+        >
+          <DialogTitle className="sr-only">
+            {mode === "pvz" ? "Карта пунктов выдачи" : "Карта адреса доставки"}
+          </DialogTitle>
+          {isExpanded && renderPanel("fullscreen")}
+        </DialogContent>
+      </Dialog>
     </div>
   )
 }
