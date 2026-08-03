@@ -94,6 +94,39 @@ export interface CdekOrderResponse {
   requests?: { state: string; errors?: { code: string; message: string }[] }[]
 }
 
+/**
+ * Компактная сводка ВСЕХ денежных полей накладной — для логов.
+ * Позволяет одним взглядом убедиться, с какой ценой заказ ушёл в СДЭК
+ * (в частности, что для CDEK Pay везде нули).
+ */
+export function summarizeOrderMoney(payload: CdekOrderRequest): string {
+  const items = (payload.packages ?? []).flatMap((p) => p.items ?? [])
+
+  // Сколько СДЭК возьмёт с получателя при выдаче (наложенный платёж)
+  const totalPayment = items.reduce((acc, it) => acc + (it.payment?.value ?? 0) * (it.amount ?? 1), 0)
+  // Объявленная стоимость товаров
+  const totalCost = items.reduce((acc, it) => acc + (it.cost ?? 0) * (it.amount ?? 1), 0)
+
+  const itemsDetail = items
+    .map(
+      (it) =>
+        `{name:"${it.name}", ware_key:${it.ware_key}, amount:${it.amount}, ` +
+        `payment:${it.payment?.value ?? 0}, vat_sum:${it.payment?.vat_sum ?? "-"}, ` +
+        `vat_rate:${it.payment?.vat_rate ?? "-"}, cost:${it.cost ?? 0}}`,
+    )
+    .join(", ")
+
+  return (
+    `tariff=${payload.tariff_code}` +
+    ` | sum(объявл. ценность)=${payload.sum ?? "-"}` +
+    ` | value=${payload.value ?? "-"}` +
+    ` | delivery_recipient_cost=${payload.delivery_recipient_cost?.value ?? "-"}` +
+    ` | ИТОГО с получателя (payment*amount)=${totalPayment}` +
+    ` | ИТОГО cost*amount=${totalCost}` +
+    ` | items=[${itemsDetail}]`
+  )
+}
+
 // ─── API helpers ─────────────────────────────────────────────────────────────
 
 async function cdekFetch<T>(

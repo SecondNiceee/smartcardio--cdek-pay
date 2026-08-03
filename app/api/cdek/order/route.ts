@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server"
-import { createOrder, type CdekOrderRequest } from "@/lib/cdek"
+import { createOrder, summarizeOrderMoney, type CdekOrderRequest } from "@/lib/cdek"
 import { getShipmentPoint } from "@/lib/cdek-config"
-import { logerr, logerr2 } from 'lib/utils'
+import { log, logerr, logerr2 } from 'lib/utils'
 
 export async function POST(req: NextRequest) {
   let body: CdekOrderRequest
@@ -33,6 +33,9 @@ export async function POST(req: NextRequest) {
     shipment_point: shipmentPoint,
   }
 
+  // Наложенный платёж (НЕ CDEK Pay) — суммы здесь остаются реальными, не обнуляются
+  log("[cdek/order][ЦЕНЫ наложенный платёж → уходит в накладную СДЭК] " + summarizeOrderMoney(payload))
+
   try {
     const result = await createOrder(payload)
 
@@ -47,6 +50,9 @@ export async function POST(req: NextRequest) {
     }
 
     const uuid = result.entity?.uuid
+    log(
+      "[cdek/order][ИТОГ ЦЕНЫ] uuid " + uuid + " — накладная ушла с суммами: " + summarizeOrderMoney(payload),
+    )
 
     return NextResponse.json({ uuid })
   } catch (err) {

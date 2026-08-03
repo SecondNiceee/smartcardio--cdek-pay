@@ -1,5 +1,5 @@
 import "server-only"
-import { createOrder, type CdekOrderRequest } from "@/lib/cdek"
+import { createOrder, summarizeOrderMoney, type CdekOrderRequest } from "@/lib/cdek"
 import { getShipmentPoint } from "@/lib/cdek-config"
 import { claimForFulfillment, getDraftOrder, updateOrderStatus } from "@/lib/db"
 import { incrementSales } from "@/lib/partner"
@@ -81,15 +81,34 @@ export async function fulfillPaidOrder(orderId: number, paymentId?: number): Pro
   // Добавляем shipment_point (код ПВЗ отправителя) — его нет в клиентском payload.
   // Плюс обнуляем все суммы: заказ уже оплачен через CDEK Pay, накладная идёт на 0 руб.
   let payload: CdekOrderRequest
+  const originalPayload = draft.order_payload as unknown as CdekOrderRequest
+
+  // Цены ДО обнуления — реально оплаченная покупателем сумма (для сверки)
+  log(
+    "[fulfill][ЦЕНЫ ДО обнуления] order_id " +
+      orderId +
+      " (оплачено через CDEK Pay, из БД): " +
+      summarizeOrderMoney(originalPayload),
+  )
+  log("[fulfill][ЦЕНЫ] order_id " + orderId + " amount_kopecks в БД = " + (draft.amount_kopecks ?? "-"))
+
   try {
     payload = {
-      ...zeroOutInvoiceAmounts(draft.order_payload as unknown as CdekOrderRequest),
+      ...zeroOutInvoiceAmounts(originalPayload),
       shipment_point: getShipmentPoint(),
     }
   } catch {
     await updateOrderStatus(orderId, "failed", { paymentId, error: "CDEK_SHIPMENT_POINT не задан" })
     return { status: "error", error: "CDEK_SHIPMENT_POINT не задан" }
   }
+
+  // Цены ПОСЛЕ обнуления — ровно то, что уходит в накладную. Должны быть нули.
+  log(
+    "[fulfill][ЦЕНЫ ПОСЛЕ обнуления → уходит в накладную СДЭК] order_id " +
+      orderId +
+      ": " +
+      summarizeOrderMoney(payload),
+  )
 
   log("[fulfill] отправляю заказ доставки в СДЭК для order_id " + orderId + ": " + JSON.stringify(payload))
 
@@ -113,6 +132,14 @@ export async function fulfillPaidOrder(orderId: number, paymentId?: number): Pro
     const uuid = result.entity?.uuid
     await updateOrderStatus(orderId, "fulfilled", { paymentId, cdekOrderUuid: uuid })
     log("[fulfill] заказ доставки создан для order_id " + orderId + ", uuid " + uuid)
+    log(
+      "[fulfill][ИТОГ ЦЕНЫ] order_id " +
+        orderId +
+        ", uuid " +
+        uuid +
+        " — накладная ушла с суммами: " +
+        summarizeOrderMoney(payload),
+    )
 
     if (!uuid) {
       logerr("[fulfill] СДЭК не вернул uuid для order_id " + orderId)
