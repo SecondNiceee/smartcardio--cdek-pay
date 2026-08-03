@@ -12,6 +12,44 @@ export interface FulfillResult {
 }
 
 /**
+ * Обнуляет ВСЕ денежные поля накладной СДЭК (0 руб. 00 коп.).
+ *
+ * Применяется ТОЛЬКО к заказам, оплаченным через CDEK Pay: деньги уже
+ * получены на этапе онлайн-оплаты, поэтому СДЭК не должен ничего брать
+ * с получателя при выдаче, и в накладной должны стоять нули.
+ *
+ * ВАЖНО: наложенный платёж (COD) идёт другим путём — напрямую через
+ * /api/cdek/order — и сюда НЕ попадает, там цены остаются реальными.
+ *
+ * Реальные суммы заказа сохраняются в БД (amount_kopecks и черновик payload),
+ * поэтому обнуление здесь ничего не ломает для аудита.
+ */
+function zeroOutInvoiceAmounts(payload: CdekOrderRequest): CdekOrderRequest {
+  const zeroed: CdekOrderRequest = {
+    ...payload,
+    // Объявленная ценность отправления
+    sum: 0,
+    // Стоимость доставки, которую оплачивает получатель
+    delivery_recipient_cost: { value: 0 },
+    packages: (payload.packages ?? []).map((pkg) => ({
+      ...pkg,
+      items: pkg.items?.map((item) => ({
+        ...item,
+        // Сколько СДЭК берёт с покупателя при выдаче
+        payment: { value: 0, vat_sum: 0, vat_rate: 0 },
+        // Объявленная стоимость товара / сумма к перечислению продавцу
+        cost: 0,
+      })),
+    })),
+  }
+
+  // value присутствует не всегда — обнуляем только если поле реально было передано
+  if (payload.value !== undefined) zeroed.value = 0
+
+  return zeroed
+}
+
+/**
  * Создаёт заказ доставки в СДЭК для уже ОПЛАЧЕННОГО заказа.
  * Идемпотентна: повторный вызов для того же order_id не создаст дубль.
  *
@@ -40,10 +78,14 @@ export async function fulfillPaidOrder(orderId: number, paymentId?: number): Pro
     return { status: "already", uuid: existing.cdek_order_uuid ?? undefined }
   }
 
-  // Добавляем shipment_point (код ПВЗ отправителя) — его нет в клиентском payload
+  // Добавляем shipment_point (код ПВЗ отправителя) — его нет в клиентском payload.
+  // Плюс обнуляем все суммы: заказ уже оплачен через CDEK Pay, накладная идёт на 0 руб.
   let payload: CdekOrderRequest
   try {
-    payload = { ...(draft.order_payload as unknown as CdekOrderRequest), shipment_point: getShipmentPoint() }
+    payload = {
+      ...zeroOutInvoiceAmounts(draft.order_payload as unknown as CdekOrderRequest),
+      shipment_point: getShipmentPoint(),
+    }
   } catch {
     await updateOrderStatus(orderId, "failed", { paymentId, error: "CDEK_SHIPMENT_POINT не задан" })
     return { status: "error", error: "CDEK_SHIPMENT_POINT не задан" }
