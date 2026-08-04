@@ -204,7 +204,7 @@ export function CdekMap({
                 { hintContent: pvzAddress(pvz) },
                 { preset: "islands#redDeliveryIcon" },
               )
-              // Клик по метке сразу выбирает пункт — без промежуточного ��одтверждения.
+              // Клик по метке сразу выбирает пункт — без промежуточного ����одтверждения.
               placemark.events.add("click", () => {
                 selectPvzRef.current(pvz)
               })
@@ -529,7 +529,10 @@ export function CdekMap({
   }
 
   return (
-    <div className={cn("min-w-0 max-w-full overflow-x-hidden", className)}>
+    {/* Ширину держим ограничителями (min-w-0 / max-w-full), без overflow-x-hidden:
+        сам DOM-узел карты позиционирован абсолютно и растянуть обёртку не может,
+        а клип срезал бы рамки полей поиска и подсказок внутри панели. */}
+    <div className={cn("w-full min-w-0 max-w-full", className)}>
       {/* Инлайн-панель всегда остаётся в потоке: пока карта развёрнута, её место
           занимает заглушка той же высоты — форма под ней не «прыгает». */}
       <div className="flex flex-col gap-2">
