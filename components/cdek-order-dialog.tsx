@@ -61,7 +61,8 @@ export function CdekOrderDialog({
   const [courierLocation, setCourierLocation] = useState<CourierLocation | null>(null)
   const [deliverySum, setDeliverySum] = useState(0)
   const [deliveryTariffCode, setDeliveryTariffCode] = useState(TARIFF_PVZ_TO_PVZ)
-  const [paymentMethod, setPaymentMethod] = useState<"cod" | "online" | null>(null)
+  // По умолчанию выбрана оплата на сайте (онлайн через CDEK Pay)
+  const [paymentMethod, setPaymentMethod] = useState<"cod" | "online" | null>("online")
   const [submitting, setSubmitting] = useState(false)
   const [submitError, setSubmitError] = useState<string | null>(null)
 
@@ -76,7 +77,7 @@ export function CdekOrderDialog({
         setCourierLocation(null)
         setDeliverySum(0)
         setDeliveryTariffCode(138)
-        setPaymentMethod(null)
+        setPaymentMethod("online")
         setSubmitting(false)
         setSubmitError(null)
       }, 300)
@@ -186,7 +187,7 @@ export function CdekOrderDialog({
           return
         }
 
-        // Сохраняем order_id, чтобы страница «Спасибо» могла ��роверить статус оплаты
+        // Сохраняем order_id, чтобы страница «Спасибо» могла ����роверить статус оплаты
         if (typeof window !== "undefined" && payJson.order_id) {
           window.sessionStorage.setItem("cdek_pay_order_id", String(payJson.order_id))
         }

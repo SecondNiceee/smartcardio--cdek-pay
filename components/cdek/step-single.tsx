@@ -786,7 +786,7 @@ export function StepSingle({
           {(
             [
               { method: "cod" as const, Icon: Banknote, title: "При получении" },
-              { method: "online" as const, Icon: CreditCard, title: "Сейчас онлайн" },
+              { method: "online" as const, Icon: CreditCard, title: "Оплата на сайте" },
             ]
           ).map(({ method, Icon, title }) => {
             const isSelected = paymentMethod === method
@@ -860,7 +860,7 @@ export function StepSingle({
         <span className="text-base font-semibold">
           Итого к оплате{" "}
           {paymentMethod === "online" ? (
-            <span className="font-medium text-primary">(онлайн)</span>
+            <span className="font-medium text-primary">(на сайте)</span>
           ) : paymentMethod === "cod" ? (
             <span className="font-medium text-muted-foreground">(при получении)</span>
           ) : null}
@@ -901,7 +901,7 @@ export function StepSingle({
         ) : paymentMethod === "online" ? (
           <>
             <CreditCard className="mr-2 h-4 w-4" />
-            Оформить и оплатить онлайн
+            Оформить и оплатить на сайте
           </>
         ) : (
           "Оформить заказ"
