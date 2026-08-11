@@ -27,6 +27,12 @@ import { log, logerr2, logwarn } from "lib/utils"
 
 const DEVICE_PRICE = 15600
 const CASE_PRICE = 300
+/**
+ * Комиссия сервиса оплаты при получении (6%) — её платит покупатель.
+ * Дублирует COD_SERVICE_FEE_RATE из lib/pricing.ts (тот модуль server-only,
+ * импортировать его в клиентский компонент нельзя). Менять надо в двух местах.
+ */
+const COD_SERVICE_FEE_RATE = 0.06
 const PVZ_TARIFF_CODE = 136 // ПВЗ→ПВЗ
 const COURIER_TARIFF_CODE = 137 // ПВЗ→дверь
 
@@ -315,7 +321,10 @@ export function StepSingle({
   const deviceBase = DEVICE_PRICE + (withCase ? CASE_PRICE : 0)
   const discountAmount = Math.round((deviceBase * discountPercent) / 100)
   const deviceTotal = deviceBase - discountAmount
-  const totalPrice = deviceTotal + Math.round(deliverySum)
+  // Комиссия сервиса оплаты при получении (6%) — платит покупатель.
+  // При оплате на сайте комиссии нет. Должно совпадать с lib/pricing.ts.
+  const codServiceFee = paymentMethod === "cod" ? Math.round(deviceTotal * COD_SERVICE_FEE_RATE) : 0
+  const totalPrice = deviceTotal + codServiceFee + Math.round(deliverySum)
   const itemName = withCase
     ? "Прибор СмартКардио® с чехлом для хранения"
     : "Прибор СмартКардио®"
@@ -353,11 +362,11 @@ export function StepSingle({
     )
   }
 
+  // min-w-0 / max-w-full не дают форме растянуться шире попапа, но НЕ обрезают
+  // содержимое: overflow-x-hidden здесь срезал бы border и focus-ring полей
+  // (а заодно превращал бы форму в вертикальный скролл-контейнер и обрезал
+  // выпадающие списки автокомплита).
   return (
-    {/* min-w-0 / max-w-full не дают форме растянуться шире попапа, но НЕ обрезают
-        содержимое: overflow-x-hidden здесь срезал бы border и focus-ring полей
-        (а заодно превращал бы форму в вертикальный скролл-контейнер и обрезал
-        выпадающие списки автокомплита). */}
     <form onSubmit={handleSubmit} className="flex w-full min-w-0 max-w-full flex-col gap-4">
       {/* Контактные данные */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -613,7 +622,7 @@ export function StepSingle({
             </p>
           )}
 
-          {/* "Нет вашего района?" */}
+          {/* "Нет вашего район��?" */}
           {!showNoPvz ? (
             <button
               type="button"
@@ -786,7 +795,7 @@ export function StepSingle({
           {(
             [
               { method: "cod" as const, Icon: Banknote, title: "При получении" },
-              { method: "online" as const, Icon: CreditCard, title: "Сейчас онлайн" },
+              { method: "online" as const, Icon: CreditCard, title: "Оплата на сайте" },
             ]
           ).map(({ method, Icon, title }) => {
             const isSelected = paymentMethod === method
@@ -830,6 +839,12 @@ export function StepSingle({
           {deliveryType && deliverySum > 0 ? `${Math.round(deliverySum).toLocaleString("ru-RU")} ₽` : "—"}
         </span>
       </div>
+      <div className="flex items-center justify-between rounded-xl border border-border bg-muted/40 px-4 py-3">
+        <span className="text-sm font-medium text-foreground">Сервис оплаты при получении</span>
+        <span className={cn("text-sm font-medium", codServiceFee === 0 && "text-green-600 dark:text-green-400")}>
+          {codServiceFee.toLocaleString("ru-RU")} ₽
+        </span>
+      </div>
 
       {/* Чехол */}
       <label
@@ -860,7 +875,7 @@ export function StepSingle({
         <span className="text-base font-semibold">
           Итого к оплате{" "}
           {paymentMethod === "online" ? (
-            <span className="font-medium text-primary">(онлайн)</span>
+            <span className="font-medium text-primary">(на сайте)</span>
           ) : paymentMethod === "cod" ? (
             <span className="font-medium text-muted-foreground">(при получении)</span>
           ) : null}
@@ -901,7 +916,7 @@ export function StepSingle({
         ) : paymentMethod === "online" ? (
           <>
             <CreditCard className="mr-2 h-4 w-4" />
-            Оформить и оплатить онлайн
+            Оформить и оплатить на сайте
           </>
         ) : (
           "Оформить заказ"

@@ -10,20 +10,41 @@ import "server-only"
  */
 export const DEVICE_PRICE = 15600 // цена прибора
 export const CASE_PRICE = 300 // доплата за чехол
-export const COMMISSION = 0.06 // комиссия СДЭК (6%)
+
+/**
+ * Комиссия сервиса оплаты при получении (наложенный платёж) — 6%.
+ * Её платит ПОКУПАТЕЛЬ: сумма прибавляется к заказу отдельной строкой
+ * «Сервис оплаты при получении». При оплате на сайте комиссия равна 0.
+ */
+export const COD_SERVICE_FEE_RATE = 0.06
+
+export type PaymentMethod = "cod" | "online"
+
+/** Комиссия сервиса оплаты при получении от цены товара (со скидкой). */
+export function computeCodServiceFee(itemPrice: number, paymentMethod: PaymentMethod): number {
+  if (paymentMethod !== "cod") return 0
+  return Math.round(itemPrice * COD_SERVICE_FEE_RATE)
+}
 
 export interface ComputedAmounts {
   /** Базовая цена товара до скидки (прибор + чехол) */
   base: number
   /** Применённая скидка в процентах (после серверной валидации промокода) */
   discountPercent: number
-  /** Цена товара со скидкой — то, что реально платит покупатель за товар */
+  /** Цена товара со скидкой — столько получает продавец за товар */
   itemPrice: number
-  /** Цена товара за вычетом комиссии СДЭК (сумма, уходящая продавцу) */
+  /** Комиссия сервиса оплаты при получении (0 при оплате на сайте) */
+  codServiceFee: number
+  /** Сколько покупатель платит за товар: цена со скидкой + комиссия сервиса */
+  buyerItemPrice: number
+  /**
+   * Сумма, уходящая продавцу за товар. Комиссию платит покупатель,
+   * поэтому продавец получает полную цену товара.
+   */
   sellerAmount: number
   /** Стоимость доставки */
   deliveryCost: number
-  /** Итоговая сумма платежа (товар + доставка) */
+  /** Итоговая сумма платежа (товар + комиссия сервиса + доставка) */
   total: number
 }
 
@@ -35,6 +56,7 @@ export function computeOrderAmounts(params: {
   withCase: boolean
   discountPercent: number
   deliveryCost: number
+  paymentMethod: PaymentMethod
 }): ComputedAmounts {
   const base = DEVICE_PRICE + (params.withCase ? CASE_PRICE : 0)
 
@@ -46,14 +68,52 @@ export function computeOrderAmounts(params: {
 
   const discountAmount = Math.round((base * discountPercent) / 100)
   const itemPrice = base - discountAmount
-  const sellerAmount = Math.round(itemPrice * (1 - COMMISSION) * 100) / 100
+
+  // Комиссия за наложенный платёж — на покупателе, поэтому продавцу идёт полная цена
+  const codServiceFee = computeCodServiceFee(itemPrice, params.paymentMethod)
+  const buyerItemPrice = Math.round((itemPrice + codServiceFee) * 100) / 100
+  const sellerAmount = itemPrice
 
   // Доставку берём как есть, но не даём уйти в минус
-  const deliveryCost = Number.isFinite(params.deliveryCost) && params.deliveryCost > 0
-    ? Math.round(params.deliveryCost * 100) / 100
-    : 0
+  const deliveryCost =
+    Number.isFinite(params.deliveryCost) && params.deliveryCost > 0
+      ? Math.round(params.deliveryCost * 100) / 100
+      : 0
 
-  const total = Math.round((itemPrice + deliveryCost) * 100) / 100
+  const total = Math.round((buyerItemPrice + deliveryCost) * 100) / 100
 
-  return { base, discountPercent, itemPrice, sellerAmount, deliveryCost, total }
+  return {
+    base,
+    discountPercent,
+    itemPrice,
+    codServiceFee,
+    buyerItemPrice,
+    sellerAmount,
+    deliveryCost,
+    total,
+  }
+}
+
+/**
+ * Проставляет авторитетные суммы в payload заказа доставки СДЭК.
+ * Мы НЕ доверяем ценам из браузера — переписываем их пересчитанными на сервере.
+ *
+ * payment.value — сколько СДЭК берёт с покупателя при выдаче (0 при онлайн-оплате),
+ * cost — объявленная стоимость товара (сумма, уходящая продавцу).
+ */
+export function applyAmountsToOrderPayload(
+  payload: Record<string, unknown>,
+  amounts: ComputedAmounts,
+): void {
+  payload.sum = amounts.buyerItemPrice
+  payload.delivery_recipient_cost = { value: amounts.deliveryCost }
+
+  const packages = payload.packages as Array<Record<string, unknown>> | undefined
+  const firstPackage = packages?.[0]
+  const items = firstPackage?.items as Array<Record<string, unknown>> | undefined
+  const firstItem = items?.[0]
+  if (firstItem) {
+    firstItem.payment = { value: amounts.buyerItemPrice, vat_sum: 0, vat_rate: 0 }
+    firstItem.cost = amounts.sellerAmount
+  }
 }

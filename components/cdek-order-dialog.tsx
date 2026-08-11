@@ -18,9 +18,8 @@ import { ResponsivePicture } from "./responsive-picture"
 
 // ─── Constants ────────────────────────────────────────────────────────────────
 
-const DEVICE_PRICE = 15600   // цена прибора (платит покупатель)
-const COMMISSION = 0.06      // комиссия СДЭК 6%
-const SELLER_AMOUNT = Math.round(DEVICE_PRICE * (1 - COMMISSION) * 100) / 100
+// Цены и комиссия — авторитетно считаются на сервере (lib/pricing.ts).
+// Здесь только имя товара и габариты посылки.
 
 // Тарифы: ПВЗ→ПВЗ = 136, ПВЗ→дверь = 137
 const TARIFF_PVZ_TO_PVZ = 136
@@ -61,7 +60,8 @@ export function CdekOrderDialog({
   const [courierLocation, setCourierLocation] = useState<CourierLocation | null>(null)
   const [deliverySum, setDeliverySum] = useState(0)
   const [deliveryTariffCode, setDeliveryTariffCode] = useState(TARIFF_PVZ_TO_PVZ)
-  const [paymentMethod, setPaymentMethod] = useState<"cod" | "online" | null>(null)
+  // По умолчанию выбрана оплата на сайте (онлайн через CDEK Pay)
+  const [paymentMethod, setPaymentMethod] = useState<"cod" | "online" | null>("online")
   const [submitting, setSubmitting] = useState(false)
   const [submitError, setSubmitError] = useState<string | null>(null)
 
@@ -76,7 +76,7 @@ export function CdekOrderDialog({
         setCourierLocation(null)
         setDeliverySum(0)
         setDeliveryTariffCode(138)
-        setPaymentMethod(null)
+        setPaymentMethod("online")
         setSubmitting(false)
         setSubmitError(null)
       }, 300)
@@ -85,32 +85,26 @@ export function CdekOrderDialog({
 
   async function handleSubmitOrder(
     withCase: boolean,
-    discountPercent = 0,
+    // скидка приходит из UI только для отображения — сервер считает её сам по promoCode
+    _discountPercent = 0,
     promocodeId: string | null = null,
     promoCode: string | null = null,
   ) {
     setSubmitting(true)
     setSubmitError(null)
 
-    const CASE_PRICE = 300
-    const fullPrice = DEVICE_PRICE + (withCase ? CASE_PRICE : 0)
-    // Цена с учётом промокода — именно её платит покупатель (payment.value в СДЭК)
-    const discount = discountPercent > 0 ? discountPercent : 0
-    const itemPrice = Math.round(fullPrice * (1 - discount / 100) * 100) / 100
     const itemName = withCase
       ? "Прибор СмартКардио® с чехлом для хранения"
       : "СмартКардио® прибор"
-    // Комиссия СДЭК (6%) удерживается в любом случае — считаем от цены со скидкой
-    const sellerAmount = Math.round(itemPrice * (1 - COMMISSION) * 100) / 100
     const deliveryCost = Math.round(deliverySum * 100) / 100
 
-    log("[order] discountPercent: " + discount + " | fullPrice: " + fullPrice + "| itemPrice (с учётом скидки):" + itemPrice + "| sellerAmount (после комиссии):" + sellerAmount)
-
+    // Все денежные поля ниже — заготовка: сервер перезапишет их пересчитанными
+    // значениями (цена со скидкой + комиссия сервиса оплаты при получении).
     const basePayload = {
       tariff_code: deliveryTariffCode,
       // Тарифы 136/137: отправитель сдаёт посылку на ПВЗ → shipment_point (код ПВЗ из env)
       // from_location НЕ передаём — он нужен только при вызове курьера от двери
-      sum: itemPrice,
+      sum: 0,
       delivery_recipient_cost: { value: deliveryCost },
       recipient: {
         name: formData.name,
@@ -128,8 +122,8 @@ export function CdekOrderDialog({
             {
               name: itemName,
               ware_key: withCase ? "SMARTCARDIO-001-CASE" : "SMARTCARDIO-001",
-              payment: { value: itemPrice, vat_sum: 0, vat_rate: 0 },
-              cost: sellerAmount,
+              payment: { value: 0, vat_sum: 0, vat_rate: 0 },
+              cost: 0,
               weight: 500,
               amount: 1,
             },
@@ -186,7 +180,7 @@ export function CdekOrderDialog({
           return
         }
 
-        // Сохраняем order_id, чтобы страница «Спасибо» могла ��роверить статус оплаты
+        // Сохраняем order_id, чтобы страница «Спасибо» могла ����роверить статус оплаты
         if (typeof window !== "undefined" && payJson.order_id) {
           window.sessionStorage.setItem("cdek_pay_order_id", String(payJson.order_id))
         }
@@ -197,7 +191,9 @@ export function CdekOrderDialog({
         const res = await fetch("/api/cdek/order", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(orderPayload),
+          // withCase / deliveryCost / promoCode — сервер по ним пересчитает
+          // суммы сам, включая комиссию сервиса оплаты при получении
+          body: JSON.stringify({ ...orderPayload, withCase, deliveryCost, promoCode }),
         })
 
         const json = (await res.json()) as { uuid?: string; error?: string }
