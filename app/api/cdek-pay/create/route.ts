@@ -94,6 +94,12 @@ export async function POST(req: NextRequest) {
         amounts.discountPercent +
         "% товар=" +
         amounts.itemPrice +
+        " сервис_оплаты=" +
+        amounts.serviceFee +
+        " к_оплате_за_товар=" +
+        amounts.itemPayment +
+        " продавцу=" +
+        amounts.sellerAmount +
         " доставка=" +
         amounts.deliveryCost +
         " ИТОГО=" +
@@ -104,6 +110,10 @@ export async function POST(req: NextRequest) {
     const orderPayload = { ...body.orderPayload }
     applyAmounts(orderPayload, amounts)
 
+    // Заказ доставки создастся позже (в вебхуке), но здесь видно, что именно
+    // сохранится в черновик — с уже подставленными серверными суммами.
+    log("[cdek-pay/create] payload заказа доставки (черновик): " + JSON.stringify(orderPayload))
+
     // 4. Создаём платёжную ссылку CDEK Pay (заказ доставки пока НЕ создаётся)
     const result = await createCdekPayLink({
       payFor: body.payFor ?? "Оплата заказа СмартКардио",
@@ -113,6 +123,12 @@ export async function POST(req: NextRequest) {
       returnUrlSuccess: body.returnUrlSuccess,
       returnUrlFail: body.returnUrlFail,
     })
+
+    log(
+      "[cdek-pay/create] платёжная ссылка создана: order_id=" + result.order_id +
+        " сумма=" + amounts.total + "₽ телефон=" + (body.userPhone ?? "—") +
+        " email=" + (body.userEmail ?? "—"),
+    )
 
     // 5. Сохраняем черновик заказа — вебхук достанет его по order_id после оплаты
     log(
