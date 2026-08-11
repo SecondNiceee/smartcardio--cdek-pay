@@ -30,9 +30,9 @@ interface CreatePayBody {
  */
 function applyAmounts(
   payload: Record<string, unknown>,
-  amounts: { itemPrice: number; sellerAmount: number; deliveryCost: number },
+  amounts: { itemPayment: number; sellerAmount: number; deliveryCost: number },
 ): void {
-  payload.sum = amounts.itemPrice
+  payload.sum = amounts.itemPayment
   payload.delivery_recipient_cost = { value: amounts.deliveryCost }
 
   const packages = payload.packages as Array<Record<string, unknown>> | undefined
@@ -40,7 +40,7 @@ function applyAmounts(
   const items = firstPackage?.items as Array<Record<string, unknown>> | undefined
   const firstItem = items?.[0]
   if (firstItem) {
-    firstItem.payment = { value: amounts.itemPrice, vat_sum: 0, vat_rate: 0 }
+    firstItem.payment = { value: amounts.itemPayment, vat_sum: 0, vat_rate: 0 }
     firstItem.cost = amounts.sellerAmount
   }
 }
@@ -74,10 +74,13 @@ export async function POST(req: NextRequest) {
     }
 
     // 2. Считаем итоговую сумму сами — игнорируем любые суммы из браузера
+    // Этот роут обслуживает только онлайн-оплату: сервисный сбор здесь всегда 0,
+    // комиссию СДЭК в этом случае платит продавец.
     const amounts = computeOrderAmounts({
       withCase: !!body.withCase,
       discountPercent,
       deliveryCost: Number(body.deliveryCost) || 0,
+      paymentMethod: "online",
     })
 
     if (amounts.total < 1) {
@@ -91,6 +94,12 @@ export async function POST(req: NextRequest) {
         amounts.discountPercent +
         "% товар=" +
         amounts.itemPrice +
+        " сервис_оплаты=" +
+        amounts.serviceFee +
+        " к_оплате_за_товар=" +
+        amounts.itemPayment +
+        " продавцу=" +
+        amounts.sellerAmount +
         " доставка=" +
         amounts.deliveryCost +
         " ИТОГО=" +
@@ -101,6 +110,10 @@ export async function POST(req: NextRequest) {
     const orderPayload = { ...body.orderPayload }
     applyAmounts(orderPayload, amounts)
 
+    // Заказ доставки создастся позже (в вебхуке), но здесь видно, что именно
+    // сохранится в черновик — с уже подставленными серверными суммами.
+    log("[cdek-pay/create] payload заказа доставки (черновик): " + JSON.stringify(orderPayload))
+
     // 4. Создаём платёжную ссылку CDEK Pay (заказ доставки пока НЕ создаётся)
     const result = await createCdekPayLink({
       payFor: body.payFor ?? "Оплата заказа СмартКардио",
@@ -110,6 +123,12 @@ export async function POST(req: NextRequest) {
       returnUrlSuccess: body.returnUrlSuccess,
       returnUrlFail: body.returnUrlFail,
     })
+
+    log(
+      "[cdek-pay/create] платёжная ссылка создана: order_id=" + result.order_id +
+        " сумма=" + amounts.total + "₽ телефон=" + (body.userPhone ?? "—") +
+        " email=" + (body.userEmail ?? "—"),
+    )
 
     // 5. Сохраняем черновик заказа — вебхук достанет его по order_id после оплаты
     log(

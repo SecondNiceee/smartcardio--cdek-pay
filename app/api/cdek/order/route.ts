@@ -1,7 +1,29 @@
 import { NextRequest, NextResponse } from "next/server"
 import { createOrder, type CdekOrderRequest } from "@/lib/cdek"
 import { getShipmentPoint } from "@/lib/cdek-config"
-import { logerr, logerr2 } from 'lib/utils'
+import { log, logerr, logerr2 } from 'lib/utils'
+
+/**
+ * Короткая сводка по деньгам и адресату заказа — чтобы в логах было видно
+ * главное, не вычитывая весь JSON.
+ */
+function describeOrder(p: CdekOrderRequest): string {
+  const item = p.packages?.[0]?.items?.[0]
+  return [
+    "тариф=" + p.tariff_code,
+    "ПВЗ_получателя=" + (p.delivery_point ?? "—"),
+    "адрес=" + (p.to_location?.address ?? "—"),
+    "город_код=" + (p.to_location?.code ?? "—"),
+    "товар=" + (item?.name ?? "—"),
+    "sum(объявленная)=" + (p.sum ?? "—"),
+    "payment(с покупателя)=" + (item?.payment?.value ?? "—"),
+    "cost(продавцу)=" + (item?.cost ?? "—"),
+    "доставка_с_получателя=" + (p.delivery_recipient_cost?.value ?? "—"),
+    "получатель=" + (p.recipient?.name ?? "—"),
+    "телефон=" + (p.recipient?.phones?.map((ph) => ph.number).join(",") ?? "—"),
+    "email=" + (p.recipient?.email ?? "—"),
+  ].join(" | ")
+}
 
 export async function POST(req: NextRequest) {
   let body: CdekOrderRequest
@@ -33,8 +55,15 @@ export async function POST(req: NextRequest) {
     shipment_point: shipmentPoint,
   }
 
+  // Оплата при получении (наложенный платёж): суммы в накладной РЕАЛЬНЫЕ,
+  // поэтому важно видеть, что именно ушло в СДЭК.
+  log("[cdek/order] создаю заказ (оплата при получении): " + describeOrder(payload))
+  log("[cdek/order] полный payload: " + JSON.stringify(payload))
+
   try {
     const result = await createOrder(payload)
+
+    log("[cdek/order] ответ СДЭК: " + JSON.stringify(result))
 
     const hasErrors = result.requests?.some((r) => r.errors?.length)
     if (hasErrors) {
@@ -47,6 +76,11 @@ export async function POST(req: NextRequest) {
     }
 
     const uuid = result.entity?.uuid
+    if (uuid) {
+      log("[cdek/order] заказ создан, uuid=" + uuid)
+    } else {
+      logerr("[cdek/order] СДЭК не вернул uuid, хотя ошибок нет")
+    }
 
     return NextResponse.json({ uuid })
   } catch (err) {
