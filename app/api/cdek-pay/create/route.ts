@@ -30,9 +30,9 @@ interface CreatePayBody {
  */
 function applyAmounts(
   payload: Record<string, unknown>,
-  amounts: { itemPrice: number; sellerAmount: number; deliveryCost: number },
+  amounts: { itemPayment: number; sellerAmount: number; deliveryCost: number },
 ): void {
-  payload.sum = amounts.itemPrice
+  payload.sum = amounts.itemPayment
   payload.delivery_recipient_cost = { value: amounts.deliveryCost }
 
   const packages = payload.packages as Array<Record<string, unknown>> | undefined
@@ -40,7 +40,7 @@ function applyAmounts(
   const items = firstPackage?.items as Array<Record<string, unknown>> | undefined
   const firstItem = items?.[0]
   if (firstItem) {
-    firstItem.payment = { value: amounts.itemPrice, vat_sum: 0, vat_rate: 0 }
+    firstItem.payment = { value: amounts.itemPayment, vat_sum: 0, vat_rate: 0 }
     firstItem.cost = amounts.sellerAmount
   }
 }
@@ -74,10 +74,13 @@ export async function POST(req: NextRequest) {
     }
 
     // 2. Считаем итоговую сумму сами — игнорируем любые суммы из браузера
+    // Этот роут обслуживает только онлайн-оплату: сервисный сбор здесь всегда 0,
+    // комиссию СДЭК в этом случае платит продавец.
     const amounts = computeOrderAmounts({
       withCase: !!body.withCase,
       discountPercent,
       deliveryCost: Number(body.deliveryCost) || 0,
+      paymentMethod: "online",
     })
 
     if (amounts.total < 1) {

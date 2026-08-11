@@ -27,6 +27,8 @@ import { log, logerr2, logwarn } from "lib/utils"
 
 const DEVICE_PRICE = 15600
 const CASE_PRICE = 300
+/** Комиссия СДЭК 6% — при оплате при получении её платит покупатель */
+const COMMISSION = 0.06
 const PVZ_TARIFF_CODE = 136 // ПВЗ→ПВЗ
 const COURIER_TARIFF_CODE = 137 // ПВЗ→дверь
 
@@ -315,7 +317,10 @@ export function StepSingle({
   const deviceBase = DEVICE_PRICE + (withCase ? CASE_PRICE : 0)
   const discountAmount = Math.round((deviceBase * discountPercent) / 100)
   const deviceTotal = deviceBase - discountAmount
-  const totalPrice = deviceTotal + Math.round(deliverySum)
+  // Оплата при получении: комиссию СДЭК (6%) платит покупатель отдельной строкой.
+  // Онлайн-оплата: сбор 0 ₽ — комиссию платит продавец.
+  const serviceFee = paymentMethod === "cod" ? Math.round(deviceTotal * COMMISSION) : 0
+  const totalPrice = deviceTotal + serviceFee + Math.round(deliverySum)
   const itemName = withCase
     ? "Прибор СмартКардио® с чехлом для хранения"
     : "Прибор СмартКардио®"
@@ -613,7 +618,7 @@ export function StepSingle({
             </p>
           )}
 
-          {/* "Нет вашего района?" */}
+          {/* "Нет вашего р��йона?" */}
           {!showNoPvz ? (
             <button
               type="button"
@@ -828,6 +833,12 @@ export function StepSingle({
         <span className="text-sm font-medium text-foreground">Доставка</span>
         <span className="text-sm font-medium">
           {deliveryType && deliverySum > 0 ? `${Math.round(deliverySum).toLocaleString("ru-RU")} ₽` : "—"}
+        </span>
+      </div>
+      <div className="flex items-center justify-between gap-3 rounded-xl border border-border bg-muted/40 px-4 py-3">
+        <span className="text-sm font-medium text-foreground">Сервис оплаты при получении</span>
+        <span className={cn("shrink-0 text-sm font-medium", serviceFee === 0 && "text-muted-foreground")}>
+          {serviceFee > 0 ? `${serviceFee.toLocaleString("ru-RU")} ₽` : "0 ₽"}
         </span>
       </div>
 

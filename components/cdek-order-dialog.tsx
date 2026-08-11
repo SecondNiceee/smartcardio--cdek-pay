@@ -100,17 +100,23 @@ export function CdekOrderDialog({
     const itemName = withCase
       ? "Прибор СмартКардио® с чехлом для хранения"
       : "СмартКардио® прибор"
-    // Комиссия СДЭК (6%) удерживается в любом случае — считаем от цены со скидкой
-    const sellerAmount = Math.round(itemPrice * (1 - COMMISSION) * 100) / 100
+    // Оплата при получении: 6% комиссии СДЭК перекладываем на покупателя
+    // отдельной строкой «Сервис оплаты при получении».
+    // Онлайн-оплата: сбор = 0, комиссию платит продавец.
+    const serviceFee = paymentMethod === "cod" ? Math.round(itemPrice * COMMISSION) : 0
+    // Сумма, которую СДЭК получает с покупателя за товар
+    const itemPayment = Math.round((itemPrice + serviceFee) * 100) / 100
+    // Комиссия СДЭК (6%) удерживается с суммы, собранной с покупателя
+    const sellerAmount = Math.round(itemPayment * (1 - COMMISSION) * 100) / 100
     const deliveryCost = Math.round(deliverySum * 100) / 100
 
-    log("[order] discountPercent: " + discount + " | fullPrice: " + fullPrice + "| itemPrice (с учётом скидки):" + itemPrice + "| sellerAmount (после комиссии):" + sellerAmount)
+    log("[order] discountPercent: " + discount + " | fullPrice: " + fullPrice + "| itemPrice (с учётом скидки):" + itemPrice + "| serviceFee:" + serviceFee + "| itemPayment:" + itemPayment + "| sellerAmount (после комиссии):" + sellerAmount)
 
     const basePayload = {
       tariff_code: deliveryTariffCode,
       // Тарифы 136/137: отправитель сдаёт посылку на ПВЗ → shipment_point (код ПВЗ из env)
       // from_location НЕ передаём — он нужен только при вызове курьера от двери
-      sum: itemPrice,
+      sum: itemPayment,
       delivery_recipient_cost: { value: deliveryCost },
       recipient: {
         name: formData.name,
@@ -128,7 +134,7 @@ export function CdekOrderDialog({
             {
               name: itemName,
               ware_key: withCase ? "SMARTCARDIO-001-CASE" : "SMARTCARDIO-001",
-              payment: { value: itemPrice, vat_sum: 0, vat_rate: 0 },
+              payment: { value: itemPayment, vat_sum: 0, vat_rate: 0 },
               cost: sellerAmount,
               weight: 500,
               amount: 1,
@@ -186,7 +192,7 @@ export function CdekOrderDialog({
           return
         }
 
-        // Сохраняем order_id, чтобы страница «Спасибо» могла ��роверить статус оплаты
+        // Сохраняем order_id, чтобы страница «Спасибо» могла ����роверить статус оплаты
         if (typeof window !== "undefined" && payJson.order_id) {
           window.sessionStorage.setItem("cdek_pay_order_id", String(payJson.order_id))
         }
