@@ -318,8 +318,10 @@ export function StepSingle({
   const discountAmount = Math.round((deviceBase * discountPercent) / 100)
   const deviceTotal = deviceBase - discountAmount
   // Оплата при получении: комиссию СДЭК (6%) платит покупатель отдельной строкой.
+  // Считаем gross-up (÷ 0.94), т.к. СДЭК удерживает 6% с собранной суммы.
   // Онлайн-оплата: сбор 0 ₽ — комиссию платит продавец.
-  const serviceFee = paymentMethod === "cod" ? Math.round(deviceTotal * COMMISSION) : 0
+  const serviceFee =
+    paymentMethod === "cod" ? Math.round(deviceTotal / (1 - COMMISSION)) - deviceTotal : 0
   const totalPrice = deviceTotal + serviceFee + Math.round(deliverySum)
   const itemName = withCase
     ? "Прибор СмартКардио® с чехлом для хранения"
@@ -358,11 +360,11 @@ export function StepSingle({
     )
   }
 
+  // min-w-0 / max-w-full не дают форме растянуться шире попапа, но НЕ обрезают
+  // содержимое: overflow-x-hidden здесь срезал бы border и focus-ring полей
+  // (а заодно превращал бы форму в вертикальный скролл-контейнер и обрезал
+  // выпадающие списки автокомплита).
   return (
-    {/* min-w-0 / max-w-full не дают форме растянуться шире попапа, но НЕ обрезают
-        содержимое: overflow-x-hidden здесь срезал бы border и focus-ring полей
-        (а заодно превращал бы форму в вертикальный скролл-контейнер и обрезал
-        выпадающие списки автокомплита). */}
     <form onSubmit={handleSubmit} className="flex w-full min-w-0 max-w-full flex-col gap-4">
       {/* Контактные данные */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
