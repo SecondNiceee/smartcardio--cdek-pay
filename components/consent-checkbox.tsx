@@ -54,9 +54,15 @@ export function ConsentCheckbox({
     <div className="flex flex-col gap-2">
       <div className="flex items-start gap-3">
         <Checkbox id={id} checked={checked} onCheckedChange={(v) => onCheckedChange(v === true)} className="mt-0.5" />
-        <Label htmlFor={id} className="text-sm font-normal leading-relaxed text-muted-foreground">
-          Я даю {PD_OPERATOR} согласие на обработку моих персональных данных {purpose} и подтверждаю, что ознакомился
-          с <PrivacyPolicyLink /> <span className="text-destructive">*</span>
+        {/*
+          block, а не наследуемый от Label flex: у shadcn-Label класс
+          `flex items-center gap-2`, из-за которого текст, ссылка и звёздочка
+          превращаются в отдельные флекс-колонки вместо цельного абзаца.
+        */}
+        <Label htmlFor={id} className="block text-sm font-normal leading-relaxed text-muted-foreground">
+          Я даю {PD_OPERATOR} согласие на обработку моих персональных данных {purpose} и подтверждаю, что ознакомился с{" "}
+          <PrivacyPolicyLink />
+          <span className="text-destructive"> *</span>
         </Label>
       </div>
       {extra}

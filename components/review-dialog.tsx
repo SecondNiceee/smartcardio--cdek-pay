@@ -198,10 +198,11 @@ export function ReviewDialog({ trigger }: { trigger: ReactNode }) {
                 />
                 <Label
                   htmlFor="review-publish-consent"
-                  className="text-sm font-normal leading-relaxed text-muted-foreground"
+                  className="block text-sm font-normal leading-relaxed text-muted-foreground"
                 >
-                  Согласен на публикацию отзыва на сайте: оценка, текст отзыва и указанное имя. Почта, серийный номер
-                  и дата покупки не публикуются. <span className="text-destructive">*</span>
+                  Согласен на публикацию отзыва на сайте: оценка, текст отзыва и указанное имя. Почта, серийный номер и
+                  дата покупки не публикуются.
+                  <span className="text-destructive"> *</span>
                 </Label>
               </div>
 
