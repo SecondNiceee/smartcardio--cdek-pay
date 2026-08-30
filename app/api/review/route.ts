@@ -5,7 +5,16 @@ import { log, logerr, logerr2, logwarn } from 'lib/utils'
 export async function POST(req: Request) {
   try {
     const body = await req.json()
-    const { name, serial, date, email, text, rating } = body
+    const { name, serial, date, email, text, rating, consent, publishConsent, consentAt } = body
+
+    // Согласие проверяем и на сервере: галочка в браузере легко обходится,
+    // а обработка без согласия — обработка без правового основания (ч. 1 ст. 6 152-ФЗ).
+    if (consent !== true || publishConsent !== true) {
+      return NextResponse.json(
+        { error: "Требуется согласие на обработку персональных данных и на публикацию отзыва" },
+        { status: 400 },
+      )
+    }
 
     const host = process.env.SMTP_HOST
     const port = Number(process.env.SMTP_PORT ?? 25)
@@ -52,6 +61,7 @@ export async function POST(req: Request) {
         `Email: ${email}`,
         `Серийный номер: ${serial}`,
         `Дата покупки: ${date}`,
+        `Согласие на обработку и публикацию получено: ${consentAt ?? "—"}`,
         ``,
         `Отзыв:`,
         text,

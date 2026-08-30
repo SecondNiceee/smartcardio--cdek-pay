@@ -14,12 +14,16 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
+import { Checkbox } from "@/components/ui/checkbox"
+import { ConsentCheckbox } from "@/components/consent-checkbox"
 
 export function ReviewDialog({ trigger }: { trigger: ReactNode }) {
   const [open, setOpen] = useState(false)
   const [rating, setRating] = useState(5)
   const [hovered, setHovered] = useState(0)
   const [submitted, setSubmitted] = useState(false)
+  const [consent, setConsent] = useState(false)
+  const [publishConsent, setPublishConsent] = useState(false)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
 
@@ -39,6 +43,10 @@ export function ReviewDialog({ trigger }: { trigger: ReactNode }) {
           email: fd.get("email"),
           text: fd.get("text"),
           rating,
+          consent,
+          publishConsent,
+          // Фиксируем момент согласия — оператор обязан доказать его наличие (ч. 1 ст. 9 152-ФЗ)
+          consentAt: new Date().toISOString(),
         }),
       })
       if (!res.ok) throw new Error("Ошибка отправки")
@@ -58,6 +66,8 @@ export function ReviewDialog({ trigger }: { trigger: ReactNode }) {
         setSubmitted(false)
         setRating(5)
         setHovered(0)
+        setConsent(false)
+        setPublishConsent(false)
       }, 200)
     }
   }
@@ -165,11 +175,41 @@ export function ReviewDialog({ trigger }: { trigger: ReactNode }) {
                 />
               </div>
 
+              {/*
+                Два разных согласия, потому что это две разные операции:
+                — обработка (получить отзыв, проверить покупку, ответить);
+                — распространение, т.е. публикация отзыва на сайте (ст. 10.1 152-ФЗ),
+                  которое требует отдельного согласия и не может быть «зашито»
+                  в согласие на обработку.
+              */}
+              <ConsentCheckbox
+                id="review-consent"
+                checked={consent}
+                onCheckedChange={setConsent}
+                purpose="(имя, адрес электронной почты, серийный номер и дата покупки прибора, текст отзыва) для проверки и рассмотрения отзыва и ответа мне"
+              />
+
+              <div className="flex items-start gap-3">
+                <Checkbox
+                  id="review-publish-consent"
+                  checked={publishConsent}
+                  onCheckedChange={(v) => setPublishConsent(v === true)}
+                  className="mt-0.5"
+                />
+                <Label
+                  htmlFor="review-publish-consent"
+                  className="text-sm font-normal leading-relaxed text-muted-foreground"
+                >
+                  Согласен на публикацию отзыва на сайте: оценка, текст отзыва и указанное имя. Почта, серийный номер
+                  и дата покупки не публикуются. <span className="text-destructive">*</span>
+                </Label>
+              </div>
+
               {error && (
                 <p className="text-sm text-destructive text-center">{error}</p>
               )}
               <DialogFooter>
-                <Button type="submit" className="w-full" disabled={loading}>
+                <Button type="submit" className="w-full" disabled={loading || !consent || !publishConsent}>
                   {loading ? "Отправка..." : "Отправить отзыв"}
                 </Button>
               </DialogFooter>

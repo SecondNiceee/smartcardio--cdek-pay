@@ -2,7 +2,16 @@ import { NextResponse } from "next/server"
 import nodemailer from "nodemailer"
 
 export async function POST(req: Request) {
-  const { name, phone, email, city, comment } = await req.json()
+  const { name, phone, email, city, comment, consent, consentAt } = await req.json()
+
+  // Согласие проверяем и на сервере: галочка в браузере легко обходится,
+  // а обработка без согласия — обработка без правового основания (ч. 1 ст. 6 152-ФЗ).
+  if (consent !== true) {
+    return NextResponse.json(
+      { error: "Требуется согласие на обработку персональных данных" },
+      { status: 400 },
+    )
+  }
 
   const host = process.env.SMTP_HOST
   const port = Number(process.env.SMTP_PORT ?? 25)
@@ -48,6 +57,7 @@ export async function POST(req: Request) {
       `Email: ${email || "—"}`,
       `Город: ${city || "—"}`,
       `Комментарий: ${comment || "—"}`,
+      `Согласие на обработку получено: ${consentAt ?? "—"}`,
     ].join("\n"),
     html: `
       <h2>Запрос: нет ПВЗ в районе</h2>
