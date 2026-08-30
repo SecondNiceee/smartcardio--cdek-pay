@@ -13,14 +13,16 @@ import {
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
-import { Checkbox } from "@/components/ui/checkbox"
 import { Textarea } from "@/components/ui/textarea"
+import { ConsentCheckbox } from "@/components/consent-checkbox"
 
 type ContactMode = "phone" | "email"
 
 export function QuestionDialog({ trigger }: { trigger: ReactNode }) {
   const [open, setOpen] = useState(false)
-  const [consent, setConsent] = useState(true)
+  // Галочка НЕ предустановлена: предустановленное согласие юридически
+  // равно отсутствию согласия (ч. 1 ст. 9 152-ФЗ — согласие сознательное).
+  const [consent, setConsent] = useState(false)
   const [submitted, setSubmitted] = useState(false)
   const [mode, setMode] = useState<ContactMode>("phone")
   const [loading, setLoading] = useState(false)
@@ -40,6 +42,9 @@ export function QuestionDialog({ trigger }: { trigger: ReactNode }) {
           phone: fd.get("phone") ?? null,
           email: fd.get("email") ?? null,
           question: fd.get("question") ?? null,
+          consent,
+          // Фиксируем момент согласия — оператор обязан доказать его наличие (ч. 1 ст. 9 152-ФЗ)
+          consentAt: new Date().toISOString(),
         }),
       })
       if (!res.ok) throw new Error("Ошибка отправки")
@@ -56,7 +61,7 @@ export function QuestionDialog({ trigger }: { trigger: ReactNode }) {
     if (!next) {
       setTimeout(() => {
         setSubmitted(false)
-        setConsent(true)
+        setConsent(false)
         setMode("phone")
       }, 200)
     }
@@ -166,17 +171,12 @@ export function QuestionDialog({ trigger }: { trigger: ReactNode }) {
                 </div>
               )}
 
-              <div className="flex items-start gap-3">
-                <Checkbox
-                  id="question-consent"
-                  checked={consent}
-                  onCheckedChange={(v) => setConsent(v === true)}
-                  className="mt-0.5"
-                />
-                <Label htmlFor="question-consent" className="text-sm font-normal leading-relaxed text-muted-foreground">
-                  Даю согласие на обработку персональных данных
-                </Label>
-              </div>
+              <ConsentCheckbox
+                id="question-consent"
+                checked={consent}
+                onCheckedChange={setConsent}
+                purpose={`(имя, ${mode === "phone" ? "номер телефона" : "адрес электронной почты"}, текст обращения) для обратной связи по моему вопросу`}
+              />
 
               {error && (
                 <p className="text-sm text-destructive text-center">{error}</p>

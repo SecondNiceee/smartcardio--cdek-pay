@@ -19,6 +19,7 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Checkbox } from "@/components/ui/checkbox"
+import { ConsentCheckbox, PrivacyPolicyLink } from "@/components/consent-checkbox"
 import { CityAutocomplete } from "./city-autocomplete"
 import { CdekMap } from "./cdek-map"
 import { cn } from "@/lib/utils"
@@ -140,6 +141,9 @@ export function StepSingle({
   const [noPvzSending, setNoPvzSending] = useState(false)
   const [noPvzSent, setNoPvzSent] = useState(false)
   const [noPvzError, setNoPvzError] = useState<string | null>(null)
+  // Своё согласие для формы «Нет вашего района?»: это отдельная отправка ПДн
+  // до оформления заказа, поэтому и согласие нужно отдельное.
+  const [noPvzConsent, setNoPvzConsent] = useState(false)
 
   // Upsell + promo
   const [withCase, setWithCase] = useState(true)
@@ -231,6 +235,13 @@ export function StepSingle({
 
   // ── No-PVZ notify ──
   async function handleNoPvzNotify() {
+    // Отдельная цель обработки (обратная связь по отсутствию ПВЗ), но данные те же
+    // и уходят в обход кнопки «Оформить заказ». Без согласия не отправляем:
+    // обработка без правового основания — ч. 1 ст. 6 152-ФЗ.
+    if (!noPvzConsent) {
+      setNoPvzError("Отметьте согласие на обработку персональных данных.")
+      return
+    }
     setNoPvzSending(true)
     setNoPvzError(null)
     try {
@@ -243,6 +254,9 @@ export function StepSingle({
           email: data.email,
           city: data.city,
           comment: data.comment,
+          consent: noPvzConsent,
+          // Фиксируем момент согласия — оператор обязан доказать его наличие (ч. 1 ст. 9 152-ФЗ)
+          consentAt: new Date().toISOString(),
         }),
       })
       if (!res.ok) throw new Error("Ошибка отправки")
@@ -318,7 +332,7 @@ export function StepSingle({
   const discountAmount = Math.round((deviceBase * discountPercent) / 100)
   const deviceTotal = deviceBase - discountAmount
   // Оплата при получении: комиссию СДЭК (6%) платит покупатель отдельной строкой.
-  // Онлайн-оплата: сбор 0 ₽ — комиссию платит продавец.
+  // Онлайн-оплата: сбор 0 ₽ — комиссию платит про��авец.
   const serviceFee = paymentMethod === "cod" ? Math.round(deviceTotal * COMMISSION) : 0
   const totalPrice = deviceTotal + serviceFee + Math.round(deliverySum)
   const itemName = withCase
@@ -652,7 +666,7 @@ export function StepSingle({
                       type="button"
                       variant="outline"
                       className="flex-1 justify-start gap-2"
-                      disabled={noPvzSending}
+                      disabled={noPvzSending || !noPvzConsent}
                       onClick={handleNoPvzNotify}
                     >
                       {noPvzSending ? (
@@ -662,6 +676,21 @@ export function StepSingle({
                       )}
                       Сообщить нам
                     </Button>
+                  </div>
+                  <div className="mt-3 flex items-start gap-3">
+                    <Checkbox
+                      id="cdek-no-pvz-consent"
+                      checked={noPvzConsent}
+                      onCheckedChange={(v) => setNoPvzConsent(v === true)}
+                      className="mt-0.5"
+                    />
+                    <Label
+                      htmlFor="cdek-no-pvz-consent"
+                      className="text-xs font-normal leading-relaxed text-muted-foreground"
+                    >
+                      Согласен на обработку указанных выше контактных данных для ответа по вопросу доставки —{" "}
+                      <PrivacyPolicyLink label="политика" /> <span className="text-destructive">*</span>
+                    </Label>
                   </div>
                   {noPvzError && <p className="mt-2 text-xs text-destructive">{noPvzError}</p>}
                 </>
@@ -881,20 +910,18 @@ export function StepSingle({
       </div>
 
       {/* Согласие */}
-      <div className="flex items-start gap-3">
-        <Checkbox
-          id="cdek-consent"
-          checked={data.consent}
-          onCheckedChange={(v) => onChange({ consent: v === true })}
-          className="mt-0.5"
-        />
-        <Label
-          htmlFor="cdek-consent"
-          className="text-sm font-normal leading-relaxed text-muted-foreground"
-        >
-          Даю согласие на обработку персональных данных
-        </Label>
-      </div>
+      <ConsentCheckbox
+        id="cdek-consent"
+        checked={data.consent}
+        onCheckedChange={(consent) => onChange({ consent })}
+        purpose="(имя и фамилия, телефон, e-mail, город и адрес доставки) для оформления, оплаты и доставки заказа"
+        extra={
+          <p className="pl-8 text-xs leading-relaxed text-muted-foreground">
+            Для доставки данные передаются в АО «СДЭК» (служба доставки), при онлайн-оплате — в платёжный сервис
+            СДЭК Pay. Адрес доставки передаётся сервису карт для определения координат пункта выдачи.
+          </p>
+        }
+      />
 
       {error && (
         <div className="rounded-xl border border-destructive/30 bg-destructive/5 px-4 py-3 text-sm text-destructive">
