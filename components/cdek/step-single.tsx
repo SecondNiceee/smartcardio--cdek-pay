@@ -686,10 +686,11 @@ export function StepSingle({
                     />
                     <Label
                       htmlFor="cdek-no-pvz-consent"
-                      className="text-xs font-normal leading-relaxed text-muted-foreground"
+                      className="block text-xs font-normal leading-relaxed text-muted-foreground"
                     >
                       Согласен на обработку указанных выше контактных данных для ответа по вопросу доставки —{" "}
-                      <PrivacyPolicyLink label="политика" /> <span className="text-destructive">*</span>
+                      <PrivacyPolicyLink label="политика" />
+                      <span className="text-destructive"> *</span>
                     </Label>
                   </div>
                   {noPvzError && <p className="mt-2 text-xs text-destructive">{noPvzError}</p>}
