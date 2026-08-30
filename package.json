@@ -7,8 +7,7 @@
     "prebuild": "node scripts/check-env.js",
     "build": "next build",
     "start": "node scripts/start.js",
-    "lint": "eslint .",
-    "pdf:previews": "node scripts/pdf-previews.mjs"
+    "lint": "eslint ."
   },
   "dependencies": {
     "@next/env": "^16.2.9",

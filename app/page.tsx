@@ -4,6 +4,7 @@ import { HowItWorksSection } from "@/components/how-it-works-section"
 import { AppSection } from "@/components/app-section"
 import { GenerationsSection } from "@/components/generations-section"
 import { AdvantagesSection } from "@/components/advantages-section"
+import { PracticalAdvantagesSection } from "@/components/practical-advantages-section"
 import { CtaFooter } from "@/components/cta-footer"
 import { FaqSection } from "@/components/faq-section"
 import { GradientDecorations } from "@/components/gradient-decorations"
@@ -13,7 +14,6 @@ import { RecordingsSection } from "@/components/recordings-section"
 import { ReviewsSection } from "@/components/reviews-section"
 import { OrderSection } from "@/components/order-section"
 import { ContactsSection } from "@/components/contacts-section"
-import { PracticalAdvantagesSection } from "@/components/practical-advantages-section"
 
 export default function Page() {
   return (
@@ -27,9 +27,9 @@ export default function Page() {
         <HowItWorksSection />
         <PracticalAdvantagesSection />
         <RecordingsSection />
-        <AdvantagesSection />
         <ReviewsSection />
         <PatentsSection />
+        <AdvantagesSection />
         <FaqSection />
         <OrderSection />
         <ContactsSection />

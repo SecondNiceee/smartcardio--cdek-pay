@@ -38,17 +38,12 @@ export interface ComputedAmounts {
 
 /**
  * Считает сервисный сбор за оплату при получении.
- *
- * Комиссия СДЭК удерживается с суммы, СОБРАННОЙ с покупателя, поэтому наценка
- * считается методом gross-up: itemPrice / (1 - COMMISSION), а не itemPrice * 1.06.
- * Иначе продавцу приходило бы меньше цены товара (на 15 900 ₽ — минус ~57 ₽).
- *
+ * Это те же 6% комиссии СДЭК, но переложенные на покупателя.
  * При онлайн-оплате сбор равен 0 — комиссию платит продавец.
  */
 export function computeServiceFee(itemPrice: number, paymentMethod: PaymentMethod): number {
   if (paymentMethod !== "cod") return 0
-  const grossedUp = Math.round(itemPrice / (1 - COMMISSION))
-  return grossedUp - itemPrice
+  return Math.round(itemPrice * COMMISSION)
 }
 
 /**

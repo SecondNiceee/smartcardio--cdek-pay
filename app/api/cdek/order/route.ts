@@ -12,7 +12,7 @@ function describeOrder(p: CdekOrderRequest): string {
   return [
     "тариф=" + p.tariff_code,
     "ПВЗ_получателя=" + (p.delivery_point ?? "—"),
-    "адрес=" + (p.to_location?.address ?? "—"),
+//    "адрес=" + (p.to_location?.address ?? "—"),
     "город_код=" + (p.to_location?.code ?? "—"),
     "товар=" + (item?.name ?? "—"),
     "sum(объявленная)=" + (p.sum ?? "—"),
@@ -20,8 +20,8 @@ function describeOrder(p: CdekOrderRequest): string {
     "cost(продавцу)=" + (item?.cost ?? "—"),
     "доставка_с_получателя=" + (p.delivery_recipient_cost?.value ?? "—"),
     "получатель=" + (p.recipient?.name ?? "—"),
-    "телефон=" + (p.recipient?.phones?.map((ph) => ph.number).join(",") ?? "—"),
-    "email=" + (p.recipient?.email ?? "—"),
+//    "телефон=" + (p.recipient?.phones?.map((ph) => ph.number).join(",") ?? "—"),
+//    "email=" + (p.recipient?.email ?? "—"),
   ].join(" | ")
 }
 
@@ -58,7 +58,7 @@ export async function POST(req: NextRequest) {
   // Оплата при получении (наложенный платёж): суммы в накладной РЕАЛЬНЫЕ,
   // поэтому важно видеть, что именно ушло в СДЭК.
   log("[cdek/order] создаю заказ (оплата при получении): " + describeOrder(payload))
-  log("[cdek/order] полный payload: " + JSON.stringify(payload))
+  // log("[cdek/order] полный payload: " + JSON.stringify(payload))
 
   try {
     const result = await createOrder(payload)

@@ -26,31 +26,31 @@ const researchPapers = [
     title:
       "При изучении более, чем 2000 ЭКГ было показано, что портативная шестиканальная ЭКГ репрезентативна для оценки интервала QT.",
     href: "/pdf/research1.pdf",
-    preview: "/images/research1.svg",
+    preview: "/pdf/preview/research1.png",
   },
   {
     title:
       "В исследовании с участием 220 пациентов продемонстрировано, что шестиканальная запись ЭКГ более информативна для выявления фибрилляции и, особенно, трепетания предсердий по сравнению с одноканальной записью.",
     href: "/pdf/research2.pdf",
-    preview: "/images/research2.svg",
+    preview: "/pdf/preview/research2.png",
   },
   {
     title:
       "В исследовании с участием 249 человек выявлено, что шестиканальная ЭКГ позволяет более точнее дифференцировать экстрасистолию и фибрилляцию предсердий, чем одноканальная ЭКГ или анализ пульсовой волны.",
     href: "/pdf/research3.pdf",
-    preview: "/images/research3.svg",
+    preview: "/pdf/preview/research3.png",
   },
   {
     title:
       "В международном экспертном консенсусе отмечено, что многоканальная ЭКГ значительно превосходит одноканальную запись для определения происхождения аритмии, а также отличия нарушения ритма от артефактов.",
     href: "/pdf/research4.pdf",
-    preview: "/images/research4.svg",
+    preview: "/pdf/preview/research4.png",
   },
   {
     title:
       "Шестиканальная ЭКГ превосходит по диагностической точности одноканальную запись, и сопоставима с 12-канальной ЭКГ.",
     href: "/pdf/research5.pdf",
-    preview: "/images/research5.svg",
+    preview: "/pdf/preview/research5.png",
   },
 ] as const
 

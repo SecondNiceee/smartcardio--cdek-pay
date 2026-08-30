@@ -27,10 +27,10 @@ import { log, logerr2, logwarn } from "lib/utils"
 
 const DEVICE_PRICE = 15600
 const CASE_PRICE = 300
-/** Комиссия СДЭК 6% — при оплате при получении её платит покупатель */
-const COMMISSION = 0.06
 const PVZ_TARIFF_CODE = 136 // ПВЗ→ПВЗ
 const COURIER_TARIFF_CODE = 137 // ПВЗ→дверь
+/** Комиссия СДЭК 6% — при оплате при получении её платит покупатель */
+const COMMISSION = 0.06
 
 interface RawPvz {
   code: string
@@ -318,10 +318,8 @@ export function StepSingle({
   const discountAmount = Math.round((deviceBase * discountPercent) / 100)
   const deviceTotal = deviceBase - discountAmount
   // Оплата при получении: комиссию СДЭК (6%) платит покупатель отдельной строкой.
-  // Считаем gross-up (÷ 0.94), т.к. СДЭК удерживает 6% с собранной суммы.
   // Онлайн-оплата: сбор 0 ₽ — комиссию платит продавец.
-  const serviceFee =
-    paymentMethod === "cod" ? Math.round(deviceTotal / (1 - COMMISSION)) - deviceTotal : 0
+  const serviceFee = paymentMethod === "cod" ? Math.round(deviceTotal * COMMISSION) : 0
   const totalPrice = deviceTotal + serviceFee + Math.round(deliverySum)
   const itemName = withCase
     ? "Прибор СмартКардио® с чехлом для хранения"
@@ -337,6 +335,7 @@ export function StepSingle({
     isValidRuPhone(data.phone) &&
     !!data.cityCode &&
     !!deliveryType &&
+    !!data.email.trim() &&
     deliveryReady &&
     !!paymentMethod &&
     data.consent &&
@@ -360,12 +359,8 @@ export function StepSingle({
     )
   }
 
-  // min-w-0 / max-w-full не дают форме растянуться шире попапа, но НЕ обрезают
-  // содержимое: overflow-x-hidden здесь срезал бы border и focus-ring полей
-  // (а заодно превращал бы форму в вертикальный скролл-контейнер и обрезал
-  // выпадающие списки автокомплита).
   return (
-    <form onSubmit={handleSubmit} className="flex w-full min-w-0 max-w-full flex-col gap-4">
+    <form onSubmit={handleSubmit} className="flex min-w-0 max-w-full flex-col gap-4">
       {/* Контактные данные */}
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div className="flex flex-col gap-1.5">
@@ -400,13 +395,16 @@ export function StepSingle({
       </div>
 
       <div className="flex flex-col gap-1.5">
-        <Label htmlFor="cdek-email">E-mail</Label>
+        <Label htmlFor="cdek-email">
+          E-mail <span className="text-destructive">*</span>
+        </Label>
         <Input
           id="cdek-email"
           type="email"
           value={data.email}
           onChange={(e) => onChange({ email: e.target.value })}
           placeholder="you@example.com"
+          required
         />
       </div>
 
@@ -620,7 +618,7 @@ export function StepSingle({
             </p>
           )}
 
-          {/* "Нет вашего р��йона?" */}
+          {/* "Нет вашего района?" */}
           {!showNoPvz ? (
             <button
               type="button"
@@ -753,7 +751,6 @@ export function StepSingle({
         </div>
         <div className="relative flex items-center gap-2">
           <Input
-            placeholder="Введите промокод"
             value={promoCode}
             onChange={(e) => handlePromoInput(e.target.value)}
             className={cn(
@@ -793,7 +790,7 @@ export function StepSingle({
           {(
             [
               { method: "cod" as const, Icon: Banknote, title: "При получении" },
-              { method: "online" as const, Icon: CreditCard, title: "Сейчас онлайн" },
+              { method: "online" as const, Icon: CreditCard, title: "Итого к оплате (на сайте)" },
             ]
           ).map(({ method, Icon, title }) => {
             const isSelected = paymentMethod === method

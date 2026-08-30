@@ -107,7 +107,7 @@ export function PlacementDialog({ trigger }: { trigger: ReactNode }) {
                           alt={slide.title}
                           fill
                           webpDir="/images/r"
-                          imgStyle={{ objectPosition: "top" }}
+                          imgStyle={{ objectPosition: slide.name !== "howto-applic-ankle" ? "top" : undefined }}
                           fetchPriority={i === 0 ? "high" : undefined}
                           loading={i === 0 ? "eager" : "lazy"}
                         />

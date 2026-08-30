@@ -1,12 +1,16 @@
 import Image from "next/image"
-import { FooterNav } from "@/components/footer-nav"
+import { FooterNav } from "./footer-nav"
 
 export function CtaFooter() {
   return (
     <footer id="contact" className="border-t border-border">
       <div className="mx-auto max-w-7xl px-4 md:px-8">
         <div className="flex flex-col items-center justify-between gap-4 py-6 sm:flex-row">
-          <div className="flex items-center gap-2.5">
+          <a
+            href="/"
+            aria-label="СмартКардио — на главную страницу"
+            className="flex items-center gap-2.5 rounded-md transition-opacity hover:opacity-80 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
+          >
             <Image
               src="/images/logo.jpg"
               alt="Логотип СмартКардио"
@@ -17,13 +21,13 @@ export function CtaFooter() {
             <span className="text-base font-semibold tracking-tight text-foreground">
               СмартКардио®
             </span>
-          </div>
+          </a>
           <p className="text-sm text-muted-foreground">
             © {new Date().getFullYear()} СмартКардио®. Все права защищены.
           </p>
         </div>
 
-        <FooterNav />
+         <FooterNav />
 
         <div className="border-t border-border py-6">
           <div className="text-sm leading-relaxed text-muted-foreground">
@@ -32,9 +36,10 @@ export function CtaFooter() {
                 ООО «АРИТМЕД»
               </p>
               <p>ОГРН 1227700287330 · ИНН 9726013334 · г. Москва</p>
-                <p className="text-foreground">
-                    ООО «СМАРТКАРДИО»
-                </p>
+              <p className="text-foreground">
+                ООО «СмартКардио»</p>
+              <p>ОГРН 1256400009580 · ИНН 6450120179 · г. Саратов
+            </p>
             </div>
           </div>
           <p className="mt-6 text-pretty text-xs leading-relaxed text-muted-foreground">

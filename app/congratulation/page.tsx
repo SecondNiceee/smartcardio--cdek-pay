@@ -8,7 +8,7 @@ export default function CongratulationPage() {
       {/* Background image — full width/height, darkened */}
       <div className="absolute inset-0">
         <ResponsivePicture
-          name="footerBg"
+          name="footerBg2"
           alt=""
           fill
           fetchPriority="high"
@@ -17,9 +17,17 @@ export default function CongratulationPage() {
         <div className="absolute inset-0 bg-black/60" />
       </div>
 
-      <Suspense fallback={null}>
-        <CongratulationStatus />
-      </Suspense>
+
+        {/* Text box — solid, non-transparent background */}
+        <div className="relative z-10 w-full max-w-lg rounded-2xl bg-white px-6 py-10 text-neutral-900 shadow-2xl sm:px-10">
+            <Suspense fallback={null}>
+                <CongratulationStatus />
+            </Suspense>
+        </div>
+
+      {/*<Suspense fallback={null}>*/}
+      {/*  <CongratulationStatus />*/}
+      {/*</Suspense>*/}
     </main>
   )
 }

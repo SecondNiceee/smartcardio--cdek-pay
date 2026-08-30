@@ -6,7 +6,7 @@ import { CdekOrderDialog } from "@/components/cdek-order-dialog"
 export function OrderSection() {
   return (
     <section
-      id="order"
+      id="order-section"
       aria-labelledby="order-heading"
       className="relative isolate overflow-hidden bg-white"
     >

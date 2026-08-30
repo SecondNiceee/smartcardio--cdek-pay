@@ -46,6 +46,9 @@ async function requestGeocoder(geocode: string, results: number) {
   const response = await fetch(`${GEOCODER_URL}?${params}`, {
     cache: "no-store",
     signal: AbortSignal.timeout(8_000),
+    headers: {
+      Referer: "https://smartcardio.ru",
+    },
   })
 
   if (!response.ok) {
