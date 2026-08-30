@@ -62,7 +62,8 @@ export function ConsentCheckbox({
         <Label htmlFor={id} className="block text-sm font-normal leading-relaxed text-muted-foreground">
           Я даю {PD_OPERATOR} согласие на обработку моих персональных данных {purpose} и подтверждаю, что ознакомился с{" "}
           <PrivacyPolicyLink />
-          <span className="text-destructive"> *</span>
+          {/* Неразрывный пробел: иначе звёздочка переносится на отдельную строку */}
+          <span className="text-destructive">{"\u00A0*"}</span>
         </Label>
       </div>
       {extra}
