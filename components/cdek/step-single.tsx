@@ -922,7 +922,7 @@ export function StepSingle({
           // Полные наименования, адреса, состав данных и цели — в политике.
           <p className="pl-8 text-xs leading-relaxed text-muted-foreground">
             Получатели данных: ООО «СДЭК-Глобал» и СДЭК Pay — доставка и оплата, ООО «ЯНДЕКС» — карта пунктов выдачи.
-            Состав передаваемых данных указан в политике.
+            Состав передаваемых данных указан в <PrivacyPolicyLink label="политике" />.
           </p>
         }
       />
@@ -942,7 +942,7 @@ export function StepSingle({
         ) : paymentMethod === "online" ? (
           <>
             <CreditCard className="mr-2 h-4 w-4" />
-            Оформить и оплатить онлайн
+            ��формить и оплатить онлайн
           </>
         ) : (
           "Оформить заказ"
