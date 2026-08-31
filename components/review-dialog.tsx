@@ -43,10 +43,10 @@ export function ReviewDialog({ trigger }: { trigger: ReactNode }) {
           email: fd.get("email"),
           text: fd.get("text"),
           rating,
+          // Момент согласия проставляет сервер: часы браузера недостоверны.
+          // Доказывать наличие согласия обязан оператор (ч. 3 ст. 9 152-ФЗ).
           consent,
           publishConsent,
-          // Фиксируем момент согласия — оператор обязан доказать его наличие (ч. 1 ст. 9 152-ФЗ)
-          consentAt: new Date().toISOString(),
         }),
       })
       if (!res.ok) throw new Error("Ошибка отправки")

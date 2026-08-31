@@ -254,9 +254,9 @@ export function StepSingle({
           email: data.email,
           city: data.city,
           comment: data.comment,
+          // Момент согласия проставляет сервер: часы браузера недостоверны.
+          // Доказывать наличие согласия обязан оператор (ч. 3 ст. 9 152-ФЗ).
           consent: noPvzConsent,
-          // Фиксируем момент согласия — оператор обязан доказать его наличие (ч. 1 ст. 9 152-ФЗ)
-          consentAt: new Date().toISOString(),
         }),
       })
       if (!res.ok) throw new Error("Ошибка отправки")

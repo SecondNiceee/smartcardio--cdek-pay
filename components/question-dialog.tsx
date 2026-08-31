@@ -42,9 +42,9 @@ export function QuestionDialog({ trigger }: { trigger: ReactNode }) {
           phone: fd.get("phone") ?? null,
           email: fd.get("email") ?? null,
           question: fd.get("question") ?? null,
+          // Момент согласия проставляет сервер: часы браузера недостоверны.
+          // Доказывать наличие согласия обязан оператор (ч. 3 ст. 9 152-ФЗ).
           consent,
-          // Фиксируем момент согласия — оператор обязан доказать его наличие (ч. 1 ст. 9 152-ФЗ)
-          consentAt: new Date().toISOString(),
         }),
       })
       if (!res.ok) throw new Error("Ошибка отправки")

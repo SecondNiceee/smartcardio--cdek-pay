@@ -2,7 +2,7 @@ import { NextResponse } from "next/server"
 import nodemailer from "nodemailer"
 
 export async function POST(req: Request) {
-  const { name, phone, email, city, comment, consent, consentAt } = await req.json()
+  const { name, phone, email, city, comment, consent } = await req.json()
 
   // Согласие проверяем и на сервере: галочка в браузере легко обходится,
   // а обработка без согласия — обработка без правового основания (ч. 1 ст. 6 152-ФЗ).
@@ -12,6 +12,11 @@ export async function POST(req: Request) {
       { status: 400 },
     )
   }
+
+  // Время фиксируем на сервере, а не берём из браузера: часы клиента можно
+  // перевести или подменить в запросе, и такая метка ничего не доказывает.
+  // Доказывать наличие согласия обязан оператор (ч. 3 ст. 9 152-ФЗ).
+  const consentAt = new Date().toLocaleString("ru-RU", { timeZone: "Europe/Moscow" }) + " МСК"
 
   const host = process.env.SMTP_HOST
   const port = Number(process.env.SMTP_PORT ?? 25)
@@ -69,6 +74,7 @@ export async function POST(req: Request) {
         <tr><td style="padding:4px 12px 4px 0"><b>Город:</b></td><td>${city || "—"}</td></tr>
         <tr><td style="padding:4px 12px 4px 0"><b>Комментарий:</b></td><td>${comment || "—"}</td></tr>
       </table>
+      <p style="color:#666;font-size:12px">Согласие на обработку персональных данных получено: ${consentAt}</p>
     `,
   })
 

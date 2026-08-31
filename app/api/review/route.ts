@@ -5,7 +5,7 @@ import { log, logerr, logerr2, logwarn } from 'lib/utils'
 export async function POST(req: Request) {
   try {
     const body = await req.json()
-    const { name, serial, date, email, text, rating, consent, publishConsent, consentAt } = body
+    const { name, serial, date, email, text, rating, consent, publishConsent } = body
 
     // Согласие проверяем и на сервере: галочка в браузере легко обходится,
     // а обработка без согласия — обработка без правового основания (ч. 1 ст. 6 152-ФЗ).
@@ -15,6 +15,11 @@ export async function POST(req: Request) {
         { status: 400 },
       )
     }
+
+    // Время фиксируем на сервере, а не берём из браузера: часы клиента можно
+    // перевести или подменить в запросе, и такая метка ничего не доказывает.
+    // Доказывать наличие согласия обязан оператор (ч. 3 ст. 9 152-ФЗ).
+    const consentAt = new Date().toLocaleString("ru-RU", { timeZone: "Europe/Moscow" }) + " МСК"
 
     const host = process.env.SMTP_HOST
     const port = Number(process.env.SMTP_PORT ?? 25)
@@ -76,6 +81,9 @@ export async function POST(req: Request) {
         <hr/>
         <p><b>Отзыв:</b></p>
         <p style="white-space:pre-wrap">${text}</p>
+        <p style="color:#666;font-size:12px">
+          Согласие на обработку персональных данных и на публикацию отзыва получено: ${consentAt}
+        </p>
       `,
     })
 
