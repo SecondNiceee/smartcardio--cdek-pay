@@ -204,7 +204,7 @@ export function CdekMap({
                 { hintContent: pvzAddress(pvz) },
                 { preset: "islands#redDeliveryIcon" },
               )
-              // Клик по метке сразу выбирает пункт — без промежуточного подтверждения.
+              // Клик по метке сразу выбирает пункт — без промежуточного ��одтверждения.
               placemark.events.add("click", () => {
                 selectPvzRef.current(pvz)
               })

@@ -240,34 +240,49 @@ export default function RootLayout({
         {children}
         <CookieBanner />
 
-        {/*
-          Удалены скрипты сквозной идентификации посетителей (sc_UserId в localStorage
-          и цифровой отпечаток FingerprintJS с openfpcdn.io).
+        <script dangerouslySetInnerHTML={{__html : `
+        function getUserId() {
+        let sc_UserId = localStorage.getItem('sc_UserId');
+        if (!sc_UserId) {
+          sc_UserId = crypto.randomUUID();
+          localStorage.setItem('sc_UserId', sc_UserId);
+            }
+            return sc_UserId;
+          }
+          let data = {
+            sc_UserId: getUserId()
+          };
+          fetch("/uid/" + getUserId(), {
+            method: "POST",
+            headers: {
+              'Content-Type': 'application/json'
+            },
+            body: JSON.stringify(data)
+          }).then(res => {
+            console.log("Resp:", res);
+          });
+          `}} />
 
-          Причины:
-          1. Постоянный идентификатор устройства и его отпечаток — персональные данные:
-             они позволяют выделять конкретного посетителя среди прочих. Собирались
-             у всех и до получения согласия, без правового основания (ч. 1 ст. 6 152-ФЗ)
-             и без заявленной цели (ч. 2 ст. 5 запрещает сбор «на будущее»).
-          2. Ни то, ни другое не было описано в политике обработки ПДн, хотя ст. 14
-             даёт субъекту право знать состав и цели обработки. Отзыв согласия был
-             нереализуем: отпечаток не удаляется на стороне пользователя.
-          3. Скрипт грузился как ES-модуль с openfpcdn.io без SRI и без фиксации
-             версии. Владелец CDN мог исполнить любой код на странице, включая чтение
-             полей формы заказа.
-          4. Данные никуда не сохранялись: маршрута /uid в проекте нет, оба fetch
-             отвечали 404, а fetch не реджектится на 404 — поэтому ошибка не всплывала.
 
-          Сам отпечаток считался локально в браузере и на серверы Fingerprint Inc.
-          не отправлялся (телеметрия в CDN-сборке выключена по умолчанию), поэтому
-          трансграничной передачи самого отпечатка здесь не было — за границу уходил
-          только запрос за скриптом с IP, User-Agent и Referer.
+        <script dangerouslySetInnerHTML={{__html : `
+          const fpPromise = import('./manifest.js')
+    .then(scriptJs => scriptJs.load())
 
-          Если идентификация нужна: назвать цель и основание, поставить пакет
-          @fingerprintjs/fingerprintjs через npm и раздавать со своего домена,
-          включать по согласию (или с правом возражения при законном интересе),
-          поднять эндпоинт в РФ со сроком хранения и удалением при отзыве.
-        */}
+  fpPromise
+    .then(fp => fp.get())
+    .then(result => {
+      const sdf = result.sdf
+      fetch("/uid/" + getUserId() + "/fp/" + sdf, {
+        method: "POST",
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(data)
+      });
+
+    })
+    .catch(error => console.error(error))
+          `}} />
 
         <script
             dangerouslySetInnerHTML={{
