@@ -37,15 +37,22 @@ export function CtaFooter() {
 
         <div className="border-t border-border py-6">
           <div className="text-sm leading-relaxed text-muted-foreground">
-            <div>
-              <p className="text-foreground">
-                ООО «АРИТМЕД»
-              </p>
-              <p>ОГРН 1227700287330 · ИНН 9726013334 · г. Москва</p>
-              <p className="text-foreground">
-                ООО «СмартКардио»</p>
-              <p>ОГРН 1256400009580 · ИНН 6450120179 · г. Саратов
-            </p>
+            <div className="flex flex-col gap-3">
+              {/*
+                Роли подписаны явно: из двух юрлиц покупателю должно быть
+                понятно, с кем он заключает договор и кому предъявлять
+                требования (ст. 9 Закона «О защите прав потребителей»).
+              */}
+              <div>
+                <p className="text-foreground">
+                  ООО «АРИТМЕД» — продавец, оператор персональных данных
+                </p>
+                <p>ОГРН 1227700287330 · ИНН 9726013334 · г. Москва</p>
+              </div>
+              <div>
+                <p className="text-foreground">ООО «СмартКардио»</p>
+                <p>ОГРН 1256400009580 · ИНН 6450120179 · г. Саратов</p>
+              </div>
             </div>
           </div>
           <p className="mt-6 text-pretty text-xs leading-relaxed text-muted-foreground">
