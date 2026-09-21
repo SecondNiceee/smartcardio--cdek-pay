@@ -231,7 +231,7 @@ export function CdekOrderDialog({
     const orderPayload = { ...basePayload, ...deliveryFields }
 
     // Согласие отправляем отдельно от payload СДЭК: сервер обязан проверить его
-    // сам и зафиксировать версию текста, на которую согласился покупатель.
+    // сам, а не полагаться на галочку в браузере.
     const consent = buildConsentRecord("order")
 
     try {

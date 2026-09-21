@@ -124,6 +124,10 @@ export function StepSingle({
   // Validation
   const [phoneError, setPhoneError] = useState(false)
   const phoneDebounceRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+  // Ошибка появляется только после попытки отправки: подсвечивать
+  // неотмеченную галочку до первого клика по кнопке было бы враньём.
+  const [consentError, setConsentError] = useState(false)
+  const consentRef = useRef<HTMLDivElement>(null)
 
   // Delivery data
   const [pvzList, setPvzList] = useState<RawPvz[]>([])
@@ -344,6 +348,10 @@ export function StepSingle({
     (deliveryType === "pvz" && !!selectedPvz) ||
     (deliveryType === "courier" && courierAddress.trim().length > 0)
 
+  // Согласие намеренно НЕ входит в canSubmit: заблокированная кнопка на клик не
+  // реагирует и не объясняет причину, поэтому покупатели не понимали, что от них
+  // требуется. Кнопка остаётся активной, а отсутствие галочки показывается
+  // явной ошибкой при отправке.
   const canSubmit =
     !!data.name.trim() &&
     isValidRuPhone(data.phone) &&
@@ -352,7 +360,6 @@ export function StepSingle({
     !!data.email.trim() &&
     deliveryReady &&
     !!paymentMethod &&
-    data.consent &&
     !loading &&
     !isChecking
 
@@ -360,6 +367,13 @@ export function StepSingle({
     e.preventDefault()
     if (!isValidRuPhone(data.phone)) {
       setPhoneError(true)
+      return
+    }
+    if (!data.consent) {
+      setConsentError(true)
+      // Галочка стоит в конце длинной формы и на экране телефона может быть
+      // за пределами видимой области — подводим к ней, иначе ошибка не видна.
+      consentRef.current?.scrollIntoView({ behavior: "smooth", block: "center" })
       return
     }
     if (deliveryType === "courier") {
@@ -915,12 +929,19 @@ export function StepSingle({
         в отдельный документ — форма даёт на него ссылку, а не пересказывает
         его в чекбоксе.
       */}
-      <ConsentCheckbox
-        id="cdek-consent"
-        checked={data.consent}
-        onCheckedChange={(consent) => onChange({ consent })}
-        scope="order"
-      />
+      <div ref={consentRef}>
+        <ConsentCheckbox
+          id="cdek-consent"
+          checked={data.consent}
+          onCheckedChange={(consent) => {
+            onChange({ consent })
+            if (consent) setConsentError(false)
+          }}
+          scope="order"
+          emphasis
+          invalid={consentError}
+        />
+      </div>
 
       {error && (
         <div className="rounded-xl border border-destructive/30 bg-destructive/5 px-4 py-3 text-sm text-destructive">
