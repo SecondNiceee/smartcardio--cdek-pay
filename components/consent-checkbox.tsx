@@ -2,8 +2,10 @@
 
 import type { ReactNode } from "react"
 import Link from "next/link"
+import { AlertCircle } from "lucide-react"
 import { Checkbox } from "@/components/ui/checkbox"
 import { Label } from "@/components/ui/label"
+import { cn } from "@/lib/utils"
 import { CONSENT_SCOPES, LEGAL_URLS, OPERATOR, type ConsentScope } from "@/lib/legal"
 
 /**
@@ -65,6 +67,8 @@ export function ConsentCheckbox({
   onCheckedChange,
   scope,
   extra,
+  emphasis = false,
+  invalid = false,
 }: {
   id: string
   checked: boolean
@@ -73,21 +77,68 @@ export function ConsentCheckbox({
   scope: ConsentScope
   /** Дополнительный текст под основным (например, про публикацию отзыва). */
   extra?: ReactNode
+  /**
+   * Оформить блок как отдельную карточку. Нужно там, где галочка стоит в конце
+   * длинной формы и иначе теряется среди полей (оформление заказа).
+   */
+  emphasis?: boolean
+  /** Пользователь отправил форму, не отметив галочку. */
+  invalid?: boolean
 }) {
+  const errorId = `${id}-error`
+
   return (
     <div className="flex flex-col gap-2">
-      <div className="flex items-start gap-3">
-        <Checkbox id={id} checked={checked} onCheckedChange={(v) => onCheckedChange(v === true)} className="mt-0.5" />
+      <div
+        className={cn(
+          "flex flex-col gap-2",
+          emphasis && "rounded-xl border px-4 py-3 transition-colors",
+          // Непроставленная галочка подсвечивается как незавершённое действие,
+          // проставленная — уходит в спокойный фон, чтобы не спорить с кнопкой.
+          emphasis && !checked && !invalid && "border-primary/60 bg-primary/10",
+          emphasis && checked && "border-border bg-muted/40",
+          invalid && "border-destructive bg-destructive/5 ring-2 ring-destructive/20",
+        )}
+      >
+        <div className="flex items-start gap-3">
+          <Checkbox
+            id={id}
+            checked={checked}
+            onCheckedChange={(v) => onCheckedChange(v === true)}
+            aria-invalid={invalid}
+            aria-describedby={invalid ? errorId : undefined}
+            className={cn("mt-0.5", emphasis && "size-5")}
+          />
+          {/*
+            block, а не наследуемый от Label flex: у shadcn-Label класс
+            `flex items-center gap-2`, из-за которого текст, ссылка и звёздочка
+            превращаются в отдельные флекс-колонки вместо цельного абзаца.
+          */}
+          <Label
+            htmlFor={id}
+            className={cn(
+              "block cursor-pointer text-sm font-normal leading-relaxed",
+              emphasis ? "text-foreground" : "text-muted-foreground",
+            )}
+          >
+            Я даю {PD_OPERATOR} <ConsentTextLink scope={scope} /> на обработку персональных данных и ознакомлен с{" "}
+            <PrivacyPolicyLink label="политикой" />
+            <span className="text-destructive"> *</span>
+          </Label>
+        </div>
         {/*
-          block, а не наследуемый от Label flex: у shadcn-Label класс
-          `flex items-center gap-2`, из-за которого текст, ссылка и звёздочка
-          превращаются в отдельные флекс-колонки вместо цельного абзаца.
+          Подсказка видна, пока галочка не отмечена: покупатели не догадывались,
+          что шаг обязателен, и упирались в неактивную кнопку.
         */}
-        <Label htmlFor={id} className="block text-sm font-normal leading-relaxed text-muted-foreground">
-          Я даю {PD_OPERATOR} <ConsentTextLink scope={scope} /> на обработку персональных данных и ознакомлен с{" "}
-          <PrivacyPolicyLink label="политикой" />
-          <span className="text-destructive"> *</span>
-        </Label>
+        {emphasis && !checked && !invalid && (
+          <p className="pl-8 text-sm font-medium text-primary">Обязательно для оформления заказа</p>
+        )}
+        {invalid && (
+          <p id={errorId} className="flex items-center gap-2 text-sm font-medium text-destructive">
+            <AlertCircle className="size-4 shrink-0" />
+            Отметьте согласие — без него мы не можем оформить заказ
+          </p>
+        )}
       </div>
       {extra}
     </div>
