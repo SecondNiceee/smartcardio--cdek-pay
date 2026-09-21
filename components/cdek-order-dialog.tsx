@@ -10,7 +10,6 @@ import {
 } from "@/components/ui/dialog"
 import { StepSingle } from "@/components/cdek/step-single"
 import type { FormData, PvzLocation, CourierLocation, DeliveryType } from "@/components/cdek/types"
-import { buildConsentRecord } from "@/lib/legal"
 // shipment_point берётся из env CDEK_SHIPMENT_POINT через API route
 
 import { log, logerr, logerr2, logwarn } from 'lib/utils'
@@ -216,7 +215,7 @@ export function CdekOrderDialog({
 
     // Append delivery-type-specific fields
     // Тариф 136 (ПВЗ→ПВЗ): delivery_point = код ПВЗ получателя
-    // Тариф 137 (ПВЗ→дверь): to_location = город+адрес полу��ателя
+    // Тариф 137 (ПВЗ→дверь): to_location = город+адрес получателя
     const deliveryFields =
       deliveryType === "pvz" && selectedPvz
         ? { delivery_point: selectedPvz.code }
@@ -230,10 +229,6 @@ export function CdekOrderDialog({
     // Полные данные заказа доставки (без shipment_point — его добавит сервер)
     const orderPayload = { ...basePayload, ...deliveryFields }
 
-    // Согласие отправляем отдельно от payload СДЭК: сервер обязан проверить его
-    // сам, а не полагаться на галочку в браузере.
-    const consent = buildConsentRecord("order")
-
     try {
       if (paymentMethod === "online") {
         // ─── Онлайн-оплата: сначала оплата, заказ доставки создаётся в вебхуке ───
@@ -241,11 +236,6 @@ export function CdekOrderDialog({
         // подтверждения оплаты (webhook /api/cdek-pay/notify). Это исключает
         // создание неоплаченных заказов и «сгорание» промокодов без оплаты.
         const origin = typeof window !== "undefined" ? window.location.origin : ""
-        // Сбрасываем order_id предыдущей (незавершённой) попытки оплаты,
-        // чтобы страница «Спасибо» не проверяла статус чужого заказа.
-        if (typeof window !== "undefined") {
-          window.sessionStorage.removeItem("cdek_pay_order_id")
-        }
         const payRes = await fetch("/api/cdek-pay/create", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -260,7 +250,6 @@ export function CdekOrderDialog({
             returnUrlSuccess: `${origin}/congratulation`,
             returnUrlFail: `${origin}/congratulation?payment=failed`,
             orderPayload,
-            consent,
           }),
         })
 
@@ -274,7 +263,6 @@ export function CdekOrderDialog({
         // Сохраняем order_id, чтобы страница «Спасибо» могла проверить статус оплаты
         if (typeof window !== "undefined" && payJson.order_id) {
           window.sessionStorage.setItem("cdek_pay_order_id", String(payJson.order_id))
-          window.sessionStorage.setItem("cdek_pay_order_ts", String(Date.now()))
         }
 
         window.location.href = payJson.link
@@ -283,7 +271,7 @@ export function CdekOrderDialog({
         const res = await fetch("/api/cdek/order", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ ...orderPayload, consent }),
+          body: JSON.stringify(orderPayload),
         })
 
         const json = (await res.json()) as { uuid?: string; error?: string }
@@ -310,12 +298,7 @@ export function CdekOrderDialog({
           }
         }
 
-        // COD-заказ уже создан: гасим возможную брошенную онлайн-попытку и явно
-        // сообщаем странице «Спасибо», что проверять оплату не нужно.
-        if (typeof window !== "undefined") {
-          window.sessionStorage.removeItem("cdek_pay_order_id")
-        }
-        window.location.href = "/congratulation?payment=cod"
+        window.location.href = "/congratulation"
       }
     } catch {
       setSubmitError("Ошибка соединения с сервером. Попробуйте ещё раз.")
