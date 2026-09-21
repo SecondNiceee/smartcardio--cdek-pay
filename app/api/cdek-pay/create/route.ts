@@ -68,7 +68,7 @@ export async function POST(req: NextRequest) {
       { status: 400 },
     )
   }
-  log("[cdek-pay/create] согласие получено: версия=" + body.consent.version + " время=" + body.consent.at)
+  log("[cdek-pay/create] согласие получено: время=" + body.consent.at)
 
   try {
     // 1. Перепроверяем промокод на сервере (клиенту доверять нельзя)

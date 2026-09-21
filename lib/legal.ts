@@ -26,13 +26,6 @@ export const OPERATOR = {
  */
 export const LEGAL_REVISION = "21 сентября 2026 г."
 
-/**
- * Версия текста согласия. Отправляется вместе с формами и сохраняется вместе с
- * заявкой — оператор обязан доказать не только факт согласия, но и то, на какой
- * текст человек соглашался (ч. 1 ст. 9 152-ФЗ).
- */
-export const CONSENT_VERSION = "2026-09-21"
-
 export const LEGAL_URLS = {
   privacy: "/legal/privacy",
   consent: "/legal/consent",
@@ -74,20 +67,17 @@ export const CONSENT_SCOPES: Record<
 }
 
 /**
- * Отметка о согласии, которая уходит на сервер вместе с формой.
- *
- * Доказать нужно не только сам факт согласия, но и то, на какой текст человек
- * соглашался и когда, — поэтому версия и момент фиксируются рядом с заявкой.
+ * Отметка о согласии, которая уходит на сервер вместе с формой. Фиксируем факт
+ * согласия, его цель и момент — рядом с заявкой (ч. 1 ст. 9 152-ФЗ).
  */
 export interface ConsentRecord {
   accepted: true
   scope: ConsentScope
-  version: string
   at: string
 }
 
 export function buildConsentRecord(scope: ConsentScope): ConsentRecord {
-  return { accepted: true, scope, version: CONSENT_VERSION, at: new Date().toISOString() }
+  return { accepted: true, scope, at: new Date().toISOString() }
 }
 
 /**
@@ -101,7 +91,6 @@ export function isValidConsent(value: unknown): value is ConsentRecord {
     record.accepted === true &&
     typeof record.scope === "string" &&
     record.scope in CONSENT_SCOPES &&
-    typeof record.version === "string" &&
     typeof record.at === "string"
   )
 }

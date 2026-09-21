@@ -1,7 +1,7 @@
 import type { Metadata } from "next"
 import Link from "next/link"
 import { LegalDefinitions, LegalList, LegalPage, LegalSection } from "@/components/legal/legal-page"
-import { CONSENT_SCOPES, CONSENT_VERSION, LEGAL_URLS, OPERATOR } from "@/lib/legal"
+import { CONSENT_SCOPES, LEGAL_URLS, OPERATOR } from "@/lib/legal"
 
 export const metadata: Metadata = {
   title: "Согласие на обработку персональных данных",
@@ -42,12 +42,11 @@ export default function ConsentPage() {
                 </a>
               ),
             },
-            { term: "Версия текста согласия", value: CONSENT_VERSION },
           ]}
         />
         <p>
           Согласие даётся свободно, своей волей и в своём интересе. Галочка в форме не проставлена заранее: пока вы не
-          отметите её сами, форма не отправляется. Версия текста и момент его принятия фиксируются вместе с заявкой.
+          отметите её сами, форма не отправляется. Момент принятия согласия фиксируется вместе с заявкой.
         </p>
       </LegalSection>
 
@@ -115,7 +114,7 @@ export default function ConsentPage() {
           получения отзыва.
         </p>
         <p>
-          После отзыва согласия оператор продолжит хранить только те сведения, для которых закон предусматривает иное
+          После отзыва согласия оператор продолжит хранить то��ько те сведения, для которых закон предусматривает иное
           основание обработки: данные о совершённых покупках — в объёме, необходимом для налогового и бухгалтерского
           учёта.
         </p>

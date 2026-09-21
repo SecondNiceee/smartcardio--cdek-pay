@@ -16,7 +16,6 @@ import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
 import { Checkbox } from "@/components/ui/checkbox"
 import { ConsentCheckbox } from "@/components/consent-checkbox"
-import { CONSENT_VERSION } from "@/lib/legal"
 
 export function ReviewDialog({ trigger }: { trigger: ReactNode }) {
   const [open, setOpen] = useState(false)
@@ -46,10 +45,8 @@ export function ReviewDialog({ trigger }: { trigger: ReactNode }) {
           rating,
           consent,
           publishConsent,
-          // Фиксируем момент и версию текста согласия — доказывать нужно и его
-          // наличие, и то, на что именно человек согласился (ч. 1 ст. 9 152-ФЗ)
+          // Фиксируем момент согласия рядом с заявкой (ч. 1 ст. 9 152-ФЗ)
           consentAt: new Date().toISOString(),
-          consentVersion: CONSENT_VERSION,
         }),
       })
       if (!res.ok) throw new Error("Ошибка отправки")

@@ -43,7 +43,7 @@ export async function POST(req: NextRequest) {
       { status: 400 },
     )
   }
-  log("[cdek/order] согласие получено: версия=" + consent.version + " время=" + consent.at)
+  log("[cdek/order] согласие получено: время=" + consent.at)
 
   // Basic validation — either delivery_point (PVZ→PVZ) or to_location (PVZ→door) must be present
   if ((!body.delivery_point && !body.to_location) || !body.recipient?.phones?.length || !body.packages?.length) {
