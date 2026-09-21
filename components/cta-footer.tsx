@@ -1,6 +1,5 @@
 import Image from "next/image"
 import Link from "next/link"
-import { CookieSettingsButton } from "@/components/cookie-banner"
 import { LEGAL_URLS } from "@/lib/legal"
 import { FooterNav } from "./footer-nav"
 
@@ -71,7 +70,6 @@ export function CtaFooter() {
             <Link href={LEGAL_URLS.consent} className={legalLinkClass}>
               Согласие на обработку данных
             </Link>
-            <CookieSettingsButton className={legalLinkClass} />
           </div>
         </div>
       </div>
