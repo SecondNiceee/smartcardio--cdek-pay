@@ -3,6 +3,7 @@
 import { useState, useEffect } from "react"
 
 const STORAGE_KEY = "sc_cookieAccepted"
+const OPEN_EVENT = "sc:open-cookie-settings"
 
 export function CookieBanner() {
   const [visible, setVisible] = useState(false)
@@ -12,6 +13,13 @@ export function CookieBanner() {
     if (!accepted) {
       setVisible(true)
     }
+
+    function handleOpen() {
+      setVisible(true)
+    }
+
+    window.addEventListener(OPEN_EVENT, handleOpen)
+    return () => window.removeEventListener(OPEN_EVENT, handleOpen)
   }, [])
 
   function handleAccept() {
@@ -58,5 +66,17 @@ export function CookieBanner() {
         </div>
       </div>
     </div>
+  )
+}
+
+export function CookieSettingsButton({ className }: { className?: string }) {
+  function handleClick() {
+    window.dispatchEvent(new Event(OPEN_EVENT))
+  }
+
+  return (
+    <button type="button" onClick={handleClick} className={className}>
+      Настройки cookie
+    </button>
   )
 }
