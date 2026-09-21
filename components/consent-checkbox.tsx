@@ -1,29 +1,53 @@
 "use client"
 
 import type { ReactNode } from "react"
+import Link from "next/link"
 import { Checkbox } from "@/components/ui/checkbox"
 import { Label } from "@/components/ui/label"
+import { CONSENT_SCOPES, LEGAL_URLS, OPERATOR, type ConsentScope } from "@/lib/legal"
 
 /**
  * Оператор персональных данных. Указывается в тексте согласия — требование
  * ч. 4 ст. 9 152-ФЗ: субъект должен видеть, кому именно он даёт согласие.
  */
-export const PD_OPERATOR = "ООО «АРИТМЕД»"
+export const PD_OPERATOR = OPERATOR.short
 
 /** Политика обработки персональных данных (ст. 18.1 152-ФЗ). */
-export const PRIVACY_POLICY_URL = "/pdf/confidential.pdf"
+export const PRIVACY_POLICY_URL = LEGAL_URLS.privacy
 
-export function PrivacyPolicyLink({ label = "Политикой обработки персональных данных" }: { label?: string }) {
+const linkClass = "underline underline-offset-2 hover:text-foreground"
+
+export function PrivacyPolicyLink({ label = "политикой обработки персональных данных" }: { label?: string }) {
   return (
-    <a
+    <Link
       href={PRIVACY_POLICY_URL}
       target="_blank"
       rel="noopener noreferrer"
-      className="underline underline-offset-2 hover:text-foreground"
+      className={linkClass}
       onClick={(event) => event.stopPropagation()}
     >
       {label}
-    </a>
+    </Link>
+  )
+}
+
+/**
+ * Ссылка на текст согласия — отдельный документ, а не часть оферты.
+ * С 01.09.2025 согласие оформляется отдельно от иных документов (ч. 1 ст. 9
+ * 152-ФЗ), поэтому в форме остаётся одна строка, а состав данных, цели,
+ * получатели и срок живут в документе, на который она ссылается.
+ */
+export function ConsentTextLink({ scope, label = "согласие" }: { scope: ConsentScope; label?: string }) {
+  return (
+    <Link
+      href={`${LEGAL_URLS.consent}#${CONSENT_SCOPES[scope].anchor}`}
+      target="_blank"
+      rel="noopener noreferrer"
+      className={linkClass}
+      onClick={(event) => event.stopPropagation()}
+    >
+      {label}
+    </Link>
   )
 }
 
@@ -39,14 +63,14 @@ export function ConsentCheckbox({
   id,
   checked,
   onCheckedChange,
-  purpose,
+  scope,
   extra,
 }: {
   id: string
   checked: boolean
   onCheckedChange: (checked: boolean) => void
-  /** Конкретная цель обработки — она у каждой формы своя. */
-  purpose: string
+  /** Цель обработки — определяет, на какой раздел текста согласия ведёт ссылка. */
+  scope: ConsentScope
   /** Дополнительный текст под основным (например, про публикацию отзыва). */
   extra?: ReactNode
 }) {
@@ -60,8 +84,8 @@ export function ConsentCheckbox({
           превращаются в отдельные флекс-колонки вместо цельного абзаца.
         */}
         <Label htmlFor={id} className="block text-sm font-normal leading-relaxed text-muted-foreground">
-          Я даю {PD_OPERATOR} согласие на обработку моих персональных данных {purpose} и подтверждаю, что ознакомился с{" "}
-          <PrivacyPolicyLink />
+          Я даю {PD_OPERATOR} <ConsentTextLink scope={scope} /> на обработку персональных данных и ознакомлен с{" "}
+          <PrivacyPolicyLink label="политикой" />
           <span className="text-destructive"> *</span>
         </Label>
       </div>

@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server"
 import { createCdekPayLink } from "@/lib/cdek-pay"
 import { saveDraftOrder } from "@/lib/db"
+import { isValidConsent } from "@/lib/legal"
 import { findPromocodeByCode } from "@/lib/partner"
 import { computeOrderAmounts } from "@/lib/pricing"
 import { log, logerr2 } from "lib/utils"
@@ -22,6 +23,8 @@ interface CreatePayBody {
   deliveryCost?: number
   /** Промокод (строка) — сервер сам перепроверит его и посчитает скидку */
   promoCode?: string | null
+  /** Отметка о согласии на обработку персональных данных */
+  consent?: unknown
 }
 
 /**
@@ -56,6 +59,16 @@ export async function POST(req: NextRequest) {
   if (!body.orderPayload || typeof body.orderPayload !== "object") {
     return NextResponse.json({ error: "Не переданы данные заказа доставки" }, { status: 422 })
   }
+
+  // Без согласия обработка данных покупателя не имеет правового основания
+  // (ч. 1 ст. 6 152-ФЗ), поэтому проверяем его до создания платежа.
+  if (!isValidConsent(body.consent)) {
+    return NextResponse.json(
+      { error: "Требуется согласие на обработку персональных данных" },
+      { status: 400 },
+    )
+  }
+  log("[cdek-pay/create] согласие получено: версия=" + body.consent.version + " время=" + body.consent.at)
 
   try {
     // 1. Перепроверяем промокод на сервере (клиенту доверять нельзя)

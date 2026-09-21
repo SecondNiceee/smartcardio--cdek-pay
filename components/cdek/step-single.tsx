@@ -19,10 +19,11 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Checkbox } from "@/components/ui/checkbox"
-import { ConsentCheckbox, PrivacyPolicyLink } from "@/components/consent-checkbox"
+import { ConsentCheckbox, ConsentTextLink, PrivacyPolicyLink } from "@/components/consent-checkbox"
 import { CityAutocomplete } from "./city-autocomplete"
 import { CdekMap } from "./cdek-map"
 import { cn } from "@/lib/utils"
+import { CONSENT_VERSION } from "@/lib/legal"
 import type { FormData, PvzLocation, CourierLocation, DeliveryType, Tariff } from "./types"
 import { log, logerr2, logwarn } from "lib/utils"
 
@@ -255,8 +256,10 @@ export function StepSingle({
           city: data.city,
           comment: data.comment,
           consent: noPvzConsent,
-          // Фиксируем момент согласия — оператор обязан доказать его наличие (ч. 1 ст. 9 152-ФЗ)
+          // Фиксируем момент и версию текста согласия — оператор обязан доказать
+          // не только его наличие, но и на что именно согласился человек (ч. 1 ст. 9 152-ФЗ)
           consentAt: new Date().toISOString(),
+          consentVersion: CONSENT_VERSION,
         }),
       })
       if (!res.ok) throw new Error("Ошибка отправки")
@@ -688,8 +691,8 @@ export function StepSingle({
                       htmlFor="cdek-no-pvz-consent"
                       className="block text-xs font-normal leading-relaxed text-muted-foreground"
                     >
-                      Согласен на обработку указанных выше контактных данных для ответа по вопросу доставки —{" "}
-                      <PrivacyPolicyLink label="политика" />
+                      Даю <ConsentTextLink scope="delivery-request" /> на обработку персональных данных и ознакомлен с{" "}
+                      <PrivacyPolicyLink label="политикой" />
                       <span className="text-destructive"> *</span>
                     </Label>
                   </div>
@@ -910,18 +913,16 @@ export function StepSingle({
         </span>
       </div>
 
-      {/* Согласие */}
+      {/*
+        Согласие. Состав данных, цели, получатели и срок хранения вынесены
+        в отдельный документ — форма даёт на него ссылку, а не пересказывает
+        его в чекбоксе.
+      */}
       <ConsentCheckbox
         id="cdek-consent"
         checked={data.consent}
         onCheckedChange={(consent) => onChange({ consent })}
-        purpose="(имя и фамилия, телефон, e-mail, город и адрес доставки) для оформления, оплаты и доставки заказа"
-        extra={
-          <p className="pl-8 text-xs leading-relaxed text-muted-foreground">
-            Для доставки данные передаются в ООО «СДЭК-ГЛОБАЛ» (служба доставки), при онлайн-оплате — в платёжный сервис
-            СДЭК Pay. Адрес доставки передаётся сервису карт для определения координат пункта выдачи.
-          </p>
-        }
+        scope="order"
       />
 
       {error && (

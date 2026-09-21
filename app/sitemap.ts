@@ -24,5 +24,25 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "never",
       priority: 0.1,
     },
+    // Политика должна быть в открытом доступе (ч. 2 ст. 18.1 152-ФЗ) —
+    // значит, и доступной поисковикам, а не спрятанной в подвале.
+    {
+      url: `${siteUrl}/legal/offer`,
+      lastModified,
+      changeFrequency: "yearly",
+      priority: 0.3,
+    },
+    {
+      url: `${siteUrl}/legal/privacy`,
+      lastModified,
+      changeFrequency: "yearly",
+      priority: 0.3,
+    },
+    {
+      url: `${siteUrl}/legal/consent`,
+      lastModified,
+      changeFrequency: "yearly",
+      priority: 0.3,
+    },
   ]
 }
