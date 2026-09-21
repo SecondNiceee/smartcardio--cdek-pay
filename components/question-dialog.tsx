@@ -15,7 +15,6 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
 import { ConsentCheckbox } from "@/components/consent-checkbox"
-import { CONSENT_VERSION } from "@/lib/legal"
 
 type ContactMode = "phone" | "email"
 
@@ -44,10 +43,8 @@ export function QuestionDialog({ trigger }: { trigger: ReactNode }) {
           email: fd.get("email") ?? null,
           question: fd.get("question") ?? null,
           consent,
-          // Фиксируем момент и версию текста согласия — доказывать нужно и его
-          // наличие, и то, на что именно человек согласился (ч. 1 ст. 9 152-ФЗ)
+          // Фиксируем момент согласия рядом с заявкой (ч. 1 ст. 9 152-ФЗ)
           consentAt: new Date().toISOString(),
-          consentVersion: CONSENT_VERSION,
         }),
       })
       if (!res.ok) throw new Error("Ошибка отправки")

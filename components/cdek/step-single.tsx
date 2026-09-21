@@ -23,7 +23,6 @@ import { ConsentCheckbox, ConsentTextLink, PrivacyPolicyLink } from "@/component
 import { CityAutocomplete } from "./city-autocomplete"
 import { CdekMap } from "./cdek-map"
 import { cn } from "@/lib/utils"
-import { CONSENT_VERSION } from "@/lib/legal"
 import type { FormData, PvzLocation, CourierLocation, DeliveryType, Tariff } from "./types"
 import { log, logerr2, logwarn } from "lib/utils"
 
@@ -256,10 +255,8 @@ export function StepSingle({
           city: data.city,
           comment: data.comment,
           consent: noPvzConsent,
-          // Фиксируем момент и версию текста согласия — оператор обязан доказать
-          // не только его наличие, но и на что именно согласился человек (ч. 1 ст. 9 152-ФЗ)
+          // Фиксируем момент согласия рядом с заявкой (ч. 1 ст. 9 152-ФЗ)
           consentAt: new Date().toISOString(),
-          consentVersion: CONSENT_VERSION,
         }),
       })
       if (!res.ok) throw new Error("Ошибка отправки")
