@@ -236,6 +236,11 @@ export function CdekOrderDialog({
         // подтверждения оплаты (webhook /api/cdek-pay/notify). Это исключает
         // создание неоплаченных заказов и «сгорание» промокодов без оплаты.
         const origin = typeof window !== "undefined" ? window.location.origin : ""
+        // Сбрасываем order_id предыдущей (незавершённой) попытки оплаты,
+        // чтобы страница «Спасибо» не проверяла статус чужого заказа.
+        if (typeof window !== "undefined") {
+          window.sessionStorage.removeItem("cdek_pay_order_id")
+        }
         const payRes = await fetch("/api/cdek-pay/create", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
@@ -263,6 +268,7 @@ export function CdekOrderDialog({
         // Сохраняем order_id, чтобы страница «Спасибо» могла проверить статус оплаты
         if (typeof window !== "undefined" && payJson.order_id) {
           window.sessionStorage.setItem("cdek_pay_order_id", String(payJson.order_id))
+          window.sessionStorage.setItem("cdek_pay_order_ts", String(Date.now()))
         }
 
         window.location.href = payJson.link
@@ -298,7 +304,12 @@ export function CdekOrderDialog({
           }
         }
 
-        window.location.href = "/congratulation"
+        // COD-заказ уже создан: гасим возможную брошенную онлайн-попытку и явно
+        // сообщаем странице «Спасибо», что проверять оплату не нужно.
+        if (typeof window !== "undefined") {
+          window.sessionStorage.removeItem("cdek_pay_order_id")
+        }
+        window.location.href = "/congratulation?payment=cod"
       }
     } catch {
       setSubmitError("Ошибка соединения с сервером. Попробуйте ещё раз.")

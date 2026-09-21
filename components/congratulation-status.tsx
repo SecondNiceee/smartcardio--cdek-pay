@@ -10,17 +10,39 @@ type View = "loading" | "success" | "processing" | "failed"
 
 export function CongratulationStatus() {
   const searchParams = useSearchParams()
-  const failedParam = searchParams.get("payment") === "failed"
-  const [view, setView] = useState<View>(failedParam ? "failed" : "loading")
+  const paymentParam = searchParams.get("payment")
+  const failedParam = paymentParam === "failed"
+  // COD: заказ уже создан, проверять онлайн-оплату не нужно
+  const codParam = paymentParam === "cod"
+  const [view, setView] = useState<View>(failedParam ? "failed" : codParam ? "success" : "loading")
 
   useEffect(() => {
-    if (failedParam) return
+    function clearStoredOrder() {
+      window.sessionStorage.removeItem("cdek_pay_order_id")
+      window.sessionStorage.removeItem("cdek_pay_order_ts")
+    }
+
+    // Оплата провалилась — заказ не создан, следы попытки больше не нужны
+    if (failedParam) {
+      clearStoredOrder()
+      return
+    }
+
+    if (codParam) {
+      clearStoredOrder()
+      setView("success")
+      return
+    }
 
     const orderId =
       typeof window !== "undefined" ? window.sessionStorage.getItem("cdek_pay_order_id") : null
+    const startedAt = Number(window.sessionStorage.getItem("cdek_pay_order_ts") ?? 0)
+    // Страховка: попытка оплаты старше 30 минут считается брошенной
+    const isStale = !startedAt || Date.now() - startedAt > 30 * 60 * 1000
 
-    // Нет order_id — это наложенный платёж (COD) или прямой заход: показываем успех
-    if (!orderId) {
+    // Нет order_id (или он устарел) — это COD/прямой заход: показываем успех
+    if (!orderId || isStale) {
+      clearStoredOrder()
       setView("success")
       return
     }
@@ -45,11 +67,12 @@ export function CongratulationStatus() {
         if (cancelled) return
 
         if (json.status === "fulfilled") {
-          window.sessionStorage.removeItem("cdek_pay_order_id")
+          clearStoredOrder()
           setView("success")
           return
         }
         if (json.status === "failed" || json.status === "not_found") {
+          clearStoredOrder()
           setView("failed")
           return
         }
@@ -73,7 +96,7 @@ export function CongratulationStatus() {
       if (timer) clearTimeout(timer)
       controller?.abort()
     }
-  }, [failedParam])
+  }, [failedParam, codParam])
 
   if (view === "loading") {
     return (
