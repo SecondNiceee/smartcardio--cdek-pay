@@ -1,5 +1,11 @@
 import Image from "next/image"
+import Link from "next/link"
+import { CookieSettingsButton } from "@/components/cookie-banner"
+import { LEGAL_URLS } from "@/lib/legal"
 import { FooterNav } from "./footer-nav"
+
+const legalLinkClass =
+  "rounded-full border border-border px-4 py-1.5 text-xs font-medium text-muted-foreground transition-colors hover:border-foreground/30 hover:text-foreground"
 
 export function CtaFooter() {
   return (
@@ -44,27 +50,22 @@ export function CtaFooter() {
           </div>
           <p className="mt-6 text-pretty text-xs leading-relaxed text-muted-foreground">
             Не является медицинским устройством, перед применением проконсультируйтесь со специалистом.
-            Для расшифровки результата также обратитесь к специалисту. Обращаем Ваше внимание, что согласно
-            действующему российскому законодательству технически сложный товар надлежащего качества возврату
-            и обмену не подлежит.
+            Для расшифровки результата также обратитесь к специалисту. Товар приобретается дистанционным
+            способом: от него можно отказаться в любое время до передачи, а после передачи — в течение 7 дней
+            при сохранении товарного вида и потребительских свойств (п. 4 ст. 26.1 Закона «О защите прав
+            потребителей»). Порядок возврата описан в оферте.
           </p>
           <div className="mt-4 flex flex-wrap gap-3">
-            <a
-              href="/pdf/oferta.pdf"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="rounded-full border border-border px-4 py-1.5 text-xs font-medium text-muted-foreground transition-colors hover:border-foreground/30 hover:text-foreground"
-            >
-              Договор оферты
-            </a>
-            <a
-              href="/pdf/confidential.pdf"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="rounded-full border border-border px-4 py-1.5 text-xs font-medium text-muted-foreground transition-colors hover:border-foreground/30 hover:text-foreground"
-            >
-              Политика конфиденциальности
-            </a>
+            <Link href={LEGAL_URLS.offer} className={legalLinkClass}>
+              Публичная оферта
+            </Link>
+            <Link href={LEGAL_URLS.privacy} className={legalLinkClass}>
+              Политика обработки персональных данных
+            </Link>
+            <Link href={LEGAL_URLS.consent} className={legalLinkClass}>
+              Согласие на обработку данных
+            </Link>
+            <CookieSettingsButton className={legalLinkClass} />
           </div>
         </div>
       </div>

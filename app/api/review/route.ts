@@ -5,7 +5,7 @@ import { log, logerr, logerr2, logwarn } from 'lib/utils'
 export async function POST(req: Request) {
   try {
     const body = await req.json()
-    const { name, serial, date, email, text, rating, consent, publishConsent, consentAt } = body
+    const { name, serial, date, email, text, rating, consent, publishConsent, consentAt, consentVersion } = body
 
     // Согласие проверяем и на сервере: галочка в браузере легко обходится,
     // а обработка без согласия — обработка без правового основания (ч. 1 ст. 6 152-ФЗ).
@@ -61,7 +61,7 @@ export async function POST(req: Request) {
         `Email: ${email}`,
         `Серийный номер: ${serial}`,
         `Дата покупки: ${date}`,
-        `Согласие на обработку и публикацию получено: ${consentAt ?? "—"}`,
+        `Согласие на обработку и публикацию получено: ${consentAt ?? "—"} (редакция текста ${consentVersion ?? "—"})`,
         ``,
         `Отзыв:`,
         text,

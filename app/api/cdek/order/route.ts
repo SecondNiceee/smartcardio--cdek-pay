@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server"
 import { createOrder, type CdekOrderRequest } from "@/lib/cdek"
 import { getShipmentPoint } from "@/lib/cdek-config"
+import { isValidConsent } from "@/lib/legal"
 import { log, logerr, logerr2 } from 'lib/utils'
 
 /**
@@ -26,12 +27,23 @@ function describeOrder(p: CdekOrderRequest): string {
 }
 
 export async function POST(req: NextRequest) {
-  let body: CdekOrderRequest
+  let raw: CdekOrderRequest & { consent?: unknown }
   try {
-    body = (await req.json()) as CdekOrderRequest
+    raw = (await req.json()) as CdekOrderRequest & { consent?: unknown }
   } catch {
     return NextResponse.json({ error: "Некорректный JSON" }, { status: 400 })
   }
+
+  // Согласие проверяем на сервере и НЕ пропускаем его в payload СДЭК:
+  // галочка в браузере обходится, а лишнее поле сломает схему запроса.
+  const { consent, ...body } = raw
+  if (!isValidConsent(consent)) {
+    return NextResponse.json(
+      { error: "Требуется согласие на обработку персональных данных" },
+      { status: 400 },
+    )
+  }
+  log("[cdek/order] согласие получено: версия=" + consent.version + " время=" + consent.at)
 
   // Basic validation — either delivery_point (PVZ→PVZ) or to_location (PVZ→door) must be present
   if ((!body.delivery_point && !body.to_location) || !body.recipient?.phones?.length || !body.packages?.length) {

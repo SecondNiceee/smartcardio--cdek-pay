@@ -10,6 +10,7 @@ import {
 } from "@/components/ui/dialog"
 import { StepSingle } from "@/components/cdek/step-single"
 import type { FormData, PvzLocation, CourierLocation, DeliveryType } from "@/components/cdek/types"
+import { buildConsentRecord } from "@/lib/legal"
 // shipment_point берётся из env CDEK_SHIPMENT_POINT через API route
 
 import { log, logerr, logerr2, logwarn } from 'lib/utils'
@@ -215,7 +216,7 @@ export function CdekOrderDialog({
 
     // Append delivery-type-specific fields
     // Тариф 136 (ПВЗ→ПВЗ): delivery_point = код ПВЗ получателя
-    // Тариф 137 (ПВЗ→дверь): to_location = город+адрес получателя
+    // Тариф 137 (ПВЗ→дверь): to_location = город+адрес полу��ателя
     const deliveryFields =
       deliveryType === "pvz" && selectedPvz
         ? { delivery_point: selectedPvz.code }
@@ -228,6 +229,10 @@ export function CdekOrderDialog({
 
     // Полные данные заказа доставки (без shipment_point — его добавит сервер)
     const orderPayload = { ...basePayload, ...deliveryFields }
+
+    // Согласие отправляем отдельно от payload СДЭК: сервер обязан проверить его
+    // сам и зафиксировать версию текста, на которую согласился покупатель.
+    const consent = buildConsentRecord("order")
 
     try {
       if (paymentMethod === "online") {
@@ -255,6 +260,7 @@ export function CdekOrderDialog({
             returnUrlSuccess: `${origin}/congratulation`,
             returnUrlFail: `${origin}/congratulation?payment=failed`,
             orderPayload,
+            consent,
           }),
         })
 
@@ -277,7 +283,7 @@ export function CdekOrderDialog({
         const res = await fetch("/api/cdek/order", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(orderPayload),
+          body: JSON.stringify({ ...orderPayload, consent }),
         })
 
         const json = (await res.json()) as { uuid?: string; error?: string }
