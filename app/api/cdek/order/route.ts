@@ -1,5 +1,6 @@
-import { NextRequest, NextResponse } from "next/server"
+import { NextRequest, NextResponse, after } from "next/server"
 import { createOrder, type CdekOrderRequest } from "@/lib/cdek"
+import { notifyCustomerWhenCdekNumberReady } from "@/lib/order-notification"
 import { getShipmentPoint } from "@/lib/cdek-config"
 import { log, logerr, logerr2 } from 'lib/utils'
 
@@ -78,6 +79,14 @@ export async function POST(req: NextRequest) {
     const uuid = result.entity?.uuid
     if (uuid) {
       log("[cdek/order] заказ создан, uuid=" + uuid)
+      // Письмо покупателю — в фоне, после ответа браузеру
+      after(() =>
+        notifyCustomerWhenCdekNumberReady({
+          uuid,
+          email: payload.recipient?.email,
+          name: payload.recipient?.name,
+        }),
+      )
     } else {
       logerr("[cdek/order] СДЭК не вернул uuid, хотя ошибок нет")
     }

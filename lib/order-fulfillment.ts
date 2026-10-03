@@ -1,4 +1,6 @@
 import "server-only"
+import { after } from "next/server"
+import { notifyCustomerWhenCdekNumberReady } from "@/lib/order-notification"
 import { createOrder, type CdekOrderRequest } from "@/lib/cdek"
 import { getShipmentPoint } from "@/lib/cdek-config"
 import { claimForFulfillment, getDraftOrder, updateOrderStatus } from "@/lib/db"
@@ -116,6 +118,15 @@ export async function fulfillPaidOrder(orderId: number, paymentId?: number): Pro
 
     if (!uuid) {
       logerr("[fulfill] СДЭК не вернул uuid для order_id " + orderId)
+    } else {
+      // Письмо покупателю — в фоне, после ответа CDEK Pay / странице «Спасибо»
+      after(() =>
+        notifyCustomerWhenCdekNumberReady({
+          uuid,
+          email: payload.recipient?.email,
+          name: payload.recipient?.name,
+        }),
+      )
     }
 
     // Продажу по промокоду регистрируем только после успешной оплаты
