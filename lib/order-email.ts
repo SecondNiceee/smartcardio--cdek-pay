@@ -1,5 +1,5 @@
 import "server-only"
-import { createMailTransport, getFromHeader } from "@/lib/mailer"
+import nodemailer from "nodemailer"
 import { log } from "lib/utils"
 
 const SUPPORT_EMAIL = "support@smartcardio.ru"
@@ -54,8 +54,33 @@ export async function sendOrderConfirmationEmail(params: {
     <p>С уважением,<br/>Команда СмартКардио</p>
   `
 
-  const info = await createMailTransport().sendMail({
-    from: getFromHeader("СмартКардио"),
+  const host = process.env.SMTP_HOST
+  if (!host) throw new Error("SMTP_HOST не задан")
+
+  const port = Number(process.env.SMTP_PORT ?? 25)
+  const user = process.env.SMTP_USER
+  const pass = process.env.SMTP_PASS
+  const from = process.env.SMTP_FROM ?? (user ?? "noreply@smartcardio.ru")
+  const fromName = process.env.SMTP_FROM_NAME ?? "СмартКардио"
+
+  // SMTP_SECURE: "true" = всегда SSL (порт 465), "false" или не задано при порте != 465 = без SSL/TLS
+  const secure =
+    process.env.SMTP_SECURE === "true" ? true
+    : process.env.SMTP_SECURE === "false" ? false
+    : port === 465
+
+  const transporter = nodemailer.createTransport({
+    host,
+    port,
+    secure,
+    auth: user && pass ? { user, pass } : undefined,
+    // Если соединение не зашифровано — полностью запрещаем STARTTLS-апгрейд
+    ignoreTLS: !secure,
+    requireTLS: false,
+  })
+
+  const info = await transporter.sendMail({
+    from: `"${fromName}" <${from}>`,
     to,
     replyTo: SUPPORT_EMAIL,
     subject: `Ваш заказ СмартКардио №${cdekNumber}`,
