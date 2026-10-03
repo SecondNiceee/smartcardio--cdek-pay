@@ -1,6 +1,6 @@
 import "server-only"
 import nodemailer from "nodemailer"
-import { log } from "lib/utils"
+import { log, logerr2 } from "lib/utils"
 
 const SUPPORT_EMAIL = "support@smartcardio.ru"
 
@@ -55,7 +55,10 @@ export async function sendOrderConfirmationEmail(params: {
   `
 
   const host = process.env.SMTP_HOST
-  if (!host) throw new Error("SMTP_HOST не задан")
+  if (!host) {
+    logerr2("[order-email] SMTP_HOST не задан — письмо не отправлено", null)
+    throw new Error("SMTP_HOST не задан")
+  }
 
   const port = Number(process.env.SMTP_PORT ?? 25)
   const user = process.env.SMTP_USER
@@ -79,14 +82,26 @@ export async function sendOrderConfirmationEmail(params: {
     requireTLS: false,
   })
 
-  const info = await transporter.sendMail({
-    from: `"${fromName}" <${from}>`,
-    to,
-    replyTo: SUPPORT_EMAIL,
-    subject: `Ваш заказ СмартКардио №${cdekNumber}`,
-    text,
-    html,
-  })
+  log(
+    `[order-email] отправляю на ${to}: host=${host}, port=${port}, secure=${secure}, ` +
+      `auth=${user && pass ? `user=${user}` : "нет"}, from=${from}`,
+  )
 
-  log(`[order-email] письмо отправлено на ${to} (СДЭК №${cdekNumber}): ${info.messageId}`)
+  try {
+    const info = await transporter.sendMail({
+      from: `"${fromName}" <${from}>`,
+      to,
+      replyTo: SUPPORT_EMAIL,
+      subject: `Ваш заказ СмартКардио №${cdekNumber}`,
+      text,
+      html,
+    })
+    log(
+      `[order-email] письмо отправлено на ${to} (СДЭК №${cdekNumber}): messageId=${info.messageId}, ` +
+        `accepted=${JSON.stringify(info.accepted)}, rejected=${JSON.stringify(info.rejected)}, response=${info.response}`,
+    )
+  } catch (err) {
+    logerr2(`[order-email] ошибка SMTP при отправке на ${to}:`, err)
+    throw err
+  }
 }
