@@ -26,6 +26,7 @@ export async function notifyCustomerWhenCdekNumberReady(params: {
   name?: string
 }): Promise<void> {
   const { uuid } = params
+  log(`[order-notify] старт фонового ожидания номера: uuid=${uuid}, email=${params.email ?? "—"}, name=${params.name ?? "—"}`)
 
   if (!params.email) {
     log(`[order-notify] у заказа ${uuid} нет email получателя — письмо не отправляем`)
@@ -46,6 +47,10 @@ export async function notifyCustomerWhenCdekNumberReady(params: {
 
       const errors = order.requests?.flatMap((r) => r.errors ?? []) ?? []
       const invalid = order.requests?.some((r) => r.state === "INVALID")
+      log(
+        `[order-notify] попытка ${attempt + 1}/${RETRY_DELAYS_MS.length} для ${uuid}: ` +
+          `cdek_number=${cdekNumber ?? "—"}, states=${order.requests?.map((r) => r.state).join(",") ?? "—"}`,
+      )
       if (invalid) {
         logerr(`[order-notify] СДЭК отклонил заказ ${uuid}: ${errors.map((e) => e.message).join("; ")}`)
         return
