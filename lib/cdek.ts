@@ -272,6 +272,21 @@ export async function calcDelivery(
   return data.tariff_codes ?? []
 }
 
+export interface CdekOrderInfo {
+  entity?: {
+    uuid: string
+    /** Номер накладной СДЭК — появляется только после регистрации заказа */
+    cdek_number?: string
+    recipient?: { name?: string; email?: string }
+  }
+  requests?: { state: string; errors?: { code: string; message: string }[] }[]
+}
+
+/** Get order info by uuid (GET /v2/orders/{uuid}) — отсюда берётся cdek_number */
+export async function getOrder(uuid: string): Promise<CdekOrderInfo> {
+  return cdekFetch<CdekOrderInfo>(`/orders/${encodeURIComponent(uuid)}`)
+}
+
 /** Create an order */
 export async function createOrder(
   payload: CdekOrderRequest,
