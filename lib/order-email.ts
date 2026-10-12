@@ -44,14 +44,15 @@ export async function sendOrderConfirmationEmail(params: {
     "Команда СмартКардио",
   ].join("\n")
 
+  const p = `style="margin:0 0 16px 0;"`
   const html = `
-    <p>${escapeHtml(greeting)}</p>
-    <p>Спасибо за заказ СмартКардио.</p>
-    <p>Ваш заказ №<b>${escapeHtml(cdekNumber)}</b> будет передан в службу доставки СДЭК в течение 3-х рабочих дней.</p>
-    <p>Отследить доставку можно по ссылке:<br/><a href="${trackingUrl}">${trackingUrl}</a></p>
-    <p>Официальный контакт для вопросов по заказу, доставке, комплектации и гарантии:<br/>
+    <p ${p}>${escapeHtml(greeting)}</p>
+    <p ${p}>Спасибо за заказ СмартКардио.<br/>
+      Ваш заказ №<b>${escapeHtml(cdekNumber)}</b> будет передан в службу доставки СДЭК в течение 3-х рабочих дней.</p>
+    <p ${p}>Отследить доставку можно по ссылке:<br/><a href="${trackingUrl}">${trackingUrl}</a></p>
+    <p ${p}>Официальный контакт для вопросов по заказу, доставке, комплектации и гарантии:<br/>
       <a href="mailto:${SUPPORT_EMAIL}">${SUPPORT_EMAIL}</a></p>
-    <p>С уважением,<br/>Команда СмартКардио</p>
+    <p style="margin:0;">С уважением,<br/>Команда СмартКардио</p>
   `
 
   const host = process.env.SMTP_HOST
